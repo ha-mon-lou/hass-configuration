@@ -1,0 +1,23 @@
+tuya_switch_toggle_explicit:
+  alias: Toggle explícito de switch Tuya
+  description: Cambia un switch Tuya con turn_on o turn_off según su estado actual
+  fields:
+    entity_id:
+      description: Entity ID del switch Tuya
+      required: true
+      example: switch.enchufe_habitacion_socket_1
+  sequence:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ is_state(entity_id, 'on') }}"
+          sequence:
+            - action: switch.turn_off
+              target:
+                entity_id: "{{ entity_id }}"
+      default:
+        - action: switch.turn_on
+          target:
+            entity_id: "{{ entity_id }}"
+  mode: queued
+  max: 20

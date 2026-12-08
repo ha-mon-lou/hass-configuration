@@ -23,12 +23,14 @@ secuencia_of_switches:
     - repeat:
         for_each: "{{ switches }}"
         sequence:
-          - service: >-
-              {% if my_estado in ['on', 'off'] %}
-                switch.turn_{{ my_estado }}
-              {% else %}
-                switch.toggle
-              {% endif %}
-            data:
-              entity_id: "{{ repeat.item }}"
+          - choose:
+              - conditions: "{{ my_estado in ['on', 'off'] }}"
+                sequence:
+                  - action: "switch.turn_{{ my_estado }}"
+                    target:
+                      entity_id: "{{ repeat.item }}"
+            default:
+              - action: script.tuya_switch_toggle_explicit
+                data:
+                  entity_id: "{{ repeat.item }}"
           - delay: "00:00:01"

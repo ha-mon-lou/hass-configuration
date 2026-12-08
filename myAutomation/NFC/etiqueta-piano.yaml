@@ -8,8 +8,6 @@
       tag_id: !secret nfc_tag_ha_piano
 
   action:
-    - action: switch.toggle
-      metadata: {}
-      data: {}
-      target:
+    - action: script.tuya_switch_toggle_explicit
+      data:
         entity_id: switch.enchufe_habitacion_socket_1

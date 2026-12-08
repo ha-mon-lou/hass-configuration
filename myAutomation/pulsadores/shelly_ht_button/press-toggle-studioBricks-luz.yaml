@@ -18,10 +18,8 @@
   conditions: []
   actions:
     - sequence:
-        - action: switch.toggle
-          metadata: {}
-          data: {}
-          target:
+        - action: script.tuya_switch_toggle_explicit
+          data:
             entity_id: switch.regleta_antela_socket_3
   mode: single
 
@@ -37,9 +35,7 @@
   conditions: []
   actions:
     - sequence:
-        - action: switch.toggle
-          metadata: {}
-          data: {}
-          target:
+        - action: script.tuya_switch_toggle_explicit
+          data:
             entity_id: switch.enchufe_habitacion_socket_1
   mode: single

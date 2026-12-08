@@ -8,8 +8,6 @@
       value_template: >
         {{ trigger.to_state.attributes.event_type == 'double_press' }}
   action:
-    - action: switch.toggle
-      metadata: {}
-      data: {}
-      target:
+    - action: script.tuya_switch_toggle_explicit
+      data:
         entity_id: switch.enchufe_habitacion_socket_1

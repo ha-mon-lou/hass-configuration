@@ -1,6 +1,5 @@
 moes_zt_b_eu2_01_event:
   alias: MOES Scene Switch 01 Evento
-  mode: single
   fields:
     evento:
       description: "tipo evento: X_single/double/hold"
@@ -8,17 +7,19 @@ moes_zt_b_eu2_01_event:
     - choose:
         - conditions: "{{ evento == '1_single' }}"
           sequence:
-            - service: switch.toggle
-              target:
+            - action: script.tuya_switch_toggle_explicit
+              data:
                 entity_id: switch.regleta_antela_socket_3
 
         - conditions: "{{ evento == '2_single' }}"
           sequence:
-            - service: switch.toggle
-              target:
+            - action: script.tuya_switch_toggle_explicit
+              data:
                 entity_id: switch.enchufe_doble_socket_1
 
         - conditions: "{{ evento == '2_double' }}"
           sequence:
             - delay: 00:00:01
             - service: script.escena_living_dormir
+  mode: queued
+  max: 10

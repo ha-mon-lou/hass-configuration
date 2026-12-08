@@ -18,7 +18,14 @@ secuencia_by_area:
           {{ entidades | map(attribute='entity_id') | list }}
         sequence:
           - delay: 00:00:02
-          - action: switch.{{ my_estado }}
-            target:
-              entity_id: "{{ repeat.item }}"
+          - choose:
+              - conditions: "{{ my_estado == 'toggle' }}"
+                sequence:
+                  - action: script.tuya_switch_toggle_explicit
+                    data:
+                      entity_id: "{{ repeat.item }}"
+            default:
+              - action: "switch.{{ my_estado }}"
+                target:
+                  entity_id: "{{ repeat.item }}"
   mode: single

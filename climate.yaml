@@ -2,7 +2,7 @@
   name: "Termostato virtual"
   unique_id: "termostato_virtual"
   heater: switch.alias_caldera
-  target_sensor: sensor.temperatura_caldera ## alias a temperatura minima de radiadores en marcha
+  target_sensor: sensor.temperatura_real_min
   min_temp: 0
   max_temp: 35
   ac_mode: false

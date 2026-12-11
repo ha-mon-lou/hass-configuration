@@ -1,40 +1,12 @@
 ############################################################
-# PACKAGE DEFINITIVO 2025.x
+# PACKAGE DEFINITIVO
 # CONTROL CENTRALIZADO DE CALEFACCIÓN CON TRVs
-# ✅ template-moderno 14/02/2026
 ############################################################
 
 ############################################################
 # 1) TEMPLATE ENTITIES
 ############################################################
 template:
-  ##########################################################
-  # DEMANDA REAL DE CALEFACCIÓN
-  ##########################################################
-  - binary_sensor:
-      - name: "Demanda de calefacción"
-        unique_id: demanda_calefaccion
-        device_class: heat
-        state: >
-          {% set margen = 0.3 %}
-          {% set trvs = expand('group.lista_trvs') %}
-          {% set activa = namespace(valor=false) %}
-
-          {% for trv in trvs %}
-            {% set modo = states(trv.entity_id) | lower %}
-            {% set t_actual = state_attr(trv.entity_id, 'current_temperature') %}
-            {% set t_objetivo = state_attr(trv.entity_id, 'temperature') %}
-
-            {% if modo in ['heat','auto']
-                  and t_actual is number
-                  and t_objetivo is number
-                  and t_actual < (t_objetivo - margen) %}
-              {% set activa.valor = true %}
-            {% endif %}
-          {% endfor %}
-
-          {{ activa.valor }}
-
   ##########################################################
   # TEMPERATURAS AGREGADAS TRVs
   ##########################################################
@@ -49,6 +21,7 @@ template:
           {% for trv in trvs %}
             {% set modo = states(trv.entity_id) | lower %}
             {% set valor = state_attr(trv.entity_id, 'current_temperature') %}
+
             {% if modo in ['heat','auto'] and valor is number %}
               {% set valores.lista = valores.lista + [valor] %}
             {% endif %}
@@ -67,6 +40,7 @@ template:
           {% for trv in trvs %}
             {% set modo = states(trv.entity_id) | lower %}
             {% set valor = state_attr(trv.entity_id, 'current_temperature') %}
+
             {% if modo in ['heat','auto'] and valor is number %}
               {% set valores.lista = valores.lista + [valor] %}
             {% endif %}
@@ -76,47 +50,9 @@ template:
              else states('sensor.temperatura_interior') | float(0) }}
 
 ############################################################
-# 2) CONTROL DE CALDERA (DESACOPLADO)
+# 2) SCHEDULER → CONTROLA EL CLIMATE VIRTUAL
 ############################################################
 automation:
-  - alias: "Caldera - Control por demanda TRVs"
-    id: caldera_control_por_demanda_trvs
-    mode: single
-
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.demanda_calefaccion
-
-    action:
-      - choose:
-          ##################################################
-          # ENCENDER CALDERA
-          ##################################################
-          - conditions:
-              - condition: state
-                entity_id: binary_sensor.demanda_calefaccion
-                state: "on"
-            sequence:
-              - action: switch.turn_on
-                target:
-                  entity_id: switch.alias_caldera
-
-          ##################################################
-          # APAGAR CALDERA
-          ##################################################
-          - conditions:
-              - condition: state
-                entity_id: binary_sensor.demanda_calefaccion
-                state: "off"
-            sequence:
-              - action: switch.turn_off
-                target:
-                  entity_id: switch.alias_caldera
-
-  ############################################################
-  # 3) SCHEDULER → CONTROLA EL CLIMATE VIRTUAL
-  ############################################################
-
   - id: scheduler_calefaccion_on
     alias: Scheduler calefacción ON
     mode: single
@@ -132,17 +68,50 @@ automation:
         state: "on"
 
     action:
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.termostato_virtual
-        data:
-          hvac_mode: heat
-
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.termostato_virtual
-        data:
-          temperature: "{{ states('input_number.nivel_sensacion_termica_ideal') | float }}"
+      - variables:
+          trvs_activas: >-
+            {% set ns = namespace(lista=[]) %}
+            {% for trv in expand('group.lista_trvs') %}
+              {% if trv.state in ['heat', 'heating', 'auto'] %}
+                {% set ns.lista = ns.lista + [trv.entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.lista }}
+          objetivos_activos: >-
+            {% set ns = namespace(lista=[]) %}
+            {% for trv in expand('group.lista_trvs') %}
+              {% if trv.state in ['heat', 'heating', 'auto'] %}
+                {% set objetivo = state_attr(trv.entity_id, 'temperature') %}
+                {% if objetivo is number %}
+                  {% set ns.lista = ns.lista + [objetivo] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.lista }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trvs_activas | count > 0 }}"
+            sequence:
+              - action: climate.set_temperature
+                target:
+                  entity_id: climate.termostato_virtual
+                data:
+                  temperature: >-
+                    {{ objetivos_activos | max
+                       if objetivos_activos | count > 0
+                       else states('sensor.temperatura_objetivo_max') | float(20) }}
+              - action: climate.set_hvac_mode
+                target:
+                  entity_id: climate.termostato_virtual
+                data:
+                  hvac_mode: heat
+        default:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.termostato_virtual
+            data:
+              hvac_mode: off
 
   - id: scheduler_calefaccion_off
     alias: Scheduler calefacción OFF
@@ -158,4 +127,4 @@ automation:
         target:
           entity_id: climate.termostato_virtual
         data:
-          hvac_mode: "off"
+          hvac_mode: off

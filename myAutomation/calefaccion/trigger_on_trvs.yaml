@@ -1,7 +1,8 @@
-- id: "trigger_on_trvs"
-  alias: Controlar calefacción según las TRVs individuales
-  trigger:
-    - platform: state
+- id: "control_central_calefaccion_trvs"
+  alias: "Control central calefacción según las TRVs"
+  description: "La caldera sigue a las TRVs: mínima temperatura real como medida, máximo objetivo como setpoint y apagado si todas están inactivas"
+  triggers:
+    - trigger: state
       entity_id:
         - climate.zigbee_sonoff_trvzb_01
         - climate.zigbee_sonoff_trvzb_02
@@ -9,38 +10,63 @@
         - climate.zigbee_sonoff_trvzb_04
       for:
         seconds: 10
-  condition:
-    - condition: state
-      entity_id: input_boolean.invierno
-      state: "on"
-
-  action:
+    - trigger: state
+      entity_id:
+        - sensor.temperatura_real_min
+        - sensor.temperatura_objetivo_max
+        - sensor.demanda_calefaccion
+    - trigger: state
+      entity_id:
+        - schedule.calefaccion_schedule
+        - input_boolean.invierno
+  conditions: []
+  actions:
+    - variables:
+        trvs_activas: >-
+          {% set ns = namespace(lista=[]) %}
+          {% for trv in expand('group.lista_trvs') %}
+            {% if trv.state in ['heat', 'heating', 'auto'] %}
+              {% set ns.lista = ns.lista + [trv.entity_id] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.lista }}
+        objetivos_activos: >-
+          {% set ns = namespace(lista=[]) %}
+          {% for trv in expand('group.lista_trvs') %}
+            {% if trv.state in ['heat', 'heating', 'auto'] %}
+              {% set objetivo = state_attr(trv.entity_id, 'temperature') %}
+              {% if objetivo is number %}
+                {% set ns.lista = ns.lista + [objetivo] %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.lista }}
+        calor_permitido: >-
+          {{ is_state('input_boolean.invierno', 'on')
+             and is_state('schedule.calefaccion_schedule', 'on') }}
     - choose:
-        # Si alguna TRV está en "heat" o "cool" → Encender calefacción
         - conditions:
             - condition: template
-              value_template: >
-                {% set trvs = state_attr('group.lista_trvs', 'entity_id') %}
-                {{ trvs | map('states') | select('in', ['heat', 'heating', 'auto']) | list | count > 0 }}
+              value_template: "{{ calor_permitido and trvs_activas | count > 0 }}"
           sequence:
-            - delay: 00:00:05
+            - action: climate.set_temperature
+              target:
+                entity_id: climate.termostato_virtual
+              data:
+                temperature: >-
+                  {% set objetivo_max = states('sensor.temperatura_objetivo_max') | float(20) %}
+                  {{ objetivos_activos | max | float(objetivo_max)
+                     if objetivos_activos | count > 0
+                     else objetivo_max }}
             - action: climate.set_hvac_mode
               target:
                 entity_id: climate.termostato_virtual
               data:
-                hvac_mode: "heat"
-
-        # Si **ninguna TRV** está activada → Apagar calefacción
-        - conditions:
-            - condition: template
-              value_template: >
-                {% set trvs = state_attr('group.lista_trvs', 'entity_id') %}
-                {{ trvs | map('states') | select('in', ['heat', 'heating', 'auto']) | list | count == 0 }}
-          sequence:
-            - delay: 00:00:05
-            - action: climate.set_hvac_mode
-              target:
-                entity_id: climate.termostato_virtual
-              data:
-                hvac_mode: "off"
-  mode: single
+                hvac_mode: heat
+      default:
+        - action: climate.set_hvac_mode
+          target:
+            entity_id: climate.termostato_virtual
+          data:
+            hvac_mode: off
+  mode: restart

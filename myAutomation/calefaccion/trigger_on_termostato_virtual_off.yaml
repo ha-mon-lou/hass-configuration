@@ -3,16 +3,9 @@
 #
 
 - id: "trigger_on_termostato_virtual_off"
-  alias: "Apagar TRVs cuando el termostato virtual se apaga"
-  triggers:
-    - trigger: state
-      entity_id: climate.termostato_virtual
-      to: "off"
-  actions:
-    - sequence:
-        - action: climate.set_hvac_mode
-          target:
-            entity_id: group.lista_trvs
-          data:
-            hvac_mode: "off"
+  alias: "Obsoleta - Sincronizar termostato virtual después de apagarse"
+  description: "Desactivada: el control central de las TRVs es la única fuente de modo HVAC"
+  triggers: []
+  conditions: []
+  actions: []
   mode: single

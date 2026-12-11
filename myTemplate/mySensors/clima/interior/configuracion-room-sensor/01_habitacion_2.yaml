@@ -4,7 +4,7 @@
       device_class: temperature
       unit_of_measurement: "°C"
       state: >
-        {% set temp = states('sensor.sensor.healthy_home_coach_temperature_sensor') %}
+        {% set temp = states('sensor.healthy_home_coach_temperature_sensor') %}
         {{ temp | float(none) if temp not in ['unknown', 'unavailable'] else none }}
       icon: mdi:thermometer
 

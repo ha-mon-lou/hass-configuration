@@ -21,3 +21,16 @@ _doc/private
 zigbee2mqtt/state.json
 zigbee2mqtt/state.json
 _doc/history.txt
+
+# Home Assistant - runtime
+/.cache/
+/.HA_VERSION
+/.ha_run.lock
+/.cloud/
+/disk.usage.txt
+
+# Zigbee2MQTT - externalizado en LXC 106
+/zigbee2mqtt/
+
+# Meteocat - datos locales
+/meteocat_files/

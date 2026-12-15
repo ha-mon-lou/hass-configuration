@@ -34,3 +34,7 @@ _doc/history.txt
 
 # Meteocat - datos locales
 /meteocat_files/
+
+# Blueprints predeterminados de Home Assistant
+/blueprints/automation/homeassistant/
+/blueprints/script/homeassistant/

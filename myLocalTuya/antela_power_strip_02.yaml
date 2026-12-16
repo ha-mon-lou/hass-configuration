@@ -1,0 +1,102 @@
+- switch:
+    friendly_name: Socket 1 2
+    entity_category: None
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '1'
+    platform: switch
+    icon: ''
+- switch:
+    friendly_name: Socket 2 2
+    entity_category: None
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '2'
+    platform: switch
+    icon: ''
+- switch:
+    friendly_name: Socket 3 2
+    entity_category: None
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '3'
+    platform: switch
+    icon: ''
+- switch:
+    friendly_name: Socket 4 2
+    entity_category: None
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '4'
+    platform: switch
+    icon: ''
+- switch:
+    friendly_name: Socket 5 2
+    entity_category: None
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '5'
+    platform: switch
+    icon: ''
+- sensor:
+    friendly_name: Power 2
+    entity_category: None
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    scaling: 0.1
+    id: '19'
+    platform: sensor
+    icon: ''
+- sensor:
+    friendly_name: Current 2
+    entity_category: None
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    scaling: 0.001
+    id: '18'
+    platform: sensor
+    icon: ''
+- sensor:
+    friendly_name: Voltage 2
+    entity_category: None
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    scaling: 0.1
+    id: '20'
+    platform: sensor
+    icon: ''
+- switch:
+    friendly_name: Child lock
+    entity_category: config
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '41'
+    platform: switch
+    icon: ''
+- select:
+    friendly_name: Power on behavior 2
+    entity_category: config
+    select_options:
+      'off': 'off'
+      'on': 'on'
+      memory: last
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '38'
+    platform: select
+    icon: ''
+- select:
+    friendly_name: Indicator light mode 2
+    entity_category: config
+    select_options:
+      none: none
+      relay: relay
+      pos: pos
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '40'
+    platform: select
+    icon: ''

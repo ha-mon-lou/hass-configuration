@@ -38,3 +38,6 @@ _doc/history.txt
 # Blueprints predeterminados de Home Assistant
 /blueprints/automation/homeassistant/
 /blueprints/script/homeassistant/
+
+# LocalTuya gestionado por Marketplace
+/custom_components/localtuya/

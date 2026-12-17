@@ -1,0 +1,233 @@
+- binary_sensor:
+    friendly_name: Occupancy
+    entity_category: None
+    device_class: occupancy
+    state_on: presence
+    reset_timer: 0
+    id: '1'
+    platform: binary_sensor
+    icon: ''
+
+- sensor:
+    friendly_name: Closest target distance
+    entity_category: None
+    device_class: distance
+    state_class: measurement
+    unit_of_measurement: m
+    scaling: 0.01
+    id: '9'
+    platform: sensor
+    icon: ''
+
+- sensor:
+    friendly_name: Illuminance
+    entity_category: None
+    device_class: illuminance
+    state_class: measurement
+    unit_of_measurement: lx
+    scaling: 0.1
+    id: '104'
+    platform: sensor
+    icon: ''
+
+- sensor:
+    friendly_name: Checking result
+    entity_category: diagnostic
+    id: '6'
+    platform: sensor
+    icon: ''
+
+- sensor:
+    friendly_name: Parameter result
+    entity_category: diagnostic
+    id: '113'
+    platform: sensor
+    icon: ''
+
+- number:
+    friendly_name: Sensitivity
+    entity_category: config
+    min_value: 1
+    max_value: 9
+    step_size: 1
+    scaling: 1
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '2'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Near detection
+    entity_category: config
+    min_value: 0
+    max_value: 1000
+    step_size: 10
+    scaling: 0.01
+    unit_of_measurement: m
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '3'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Far detection
+    entity_category: config
+    min_value: 150
+    max_value: 1000
+    step_size: 10
+    scaling: 0.01
+    unit_of_measurement: m
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '4'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Confirm delay
+    entity_category: config
+    min_value: 0
+    max_value: 200
+    step_size: 1
+    scaling: 0.01
+    unit_of_measurement: s
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '101'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Fading time
+    entity_category: config
+    min_value: 5
+    max_value: 1500
+    step_size: 1
+    scaling: 1
+    unit_of_measurement: s
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '102'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Trigger sensitivity
+    entity_category: config
+    min_value: 1
+    max_value: 9
+    step_size: 1
+    scaling: 1
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '105'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Trigger distance
+    entity_category: config
+    min_value: 0
+    max_value: 1000
+    step_size: 10
+    scaling: 0.01
+    unit_of_measurement: m
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '106'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Illuminance threshold
+    entity_category: config
+    min_value: 0
+    max_value: 10000
+    step_size: 25
+    scaling: 0.1
+    unit_of_measurement: lx
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '110'
+    platform: number
+    icon: ''
+
+- number:
+    friendly_name: Block time
+    entity_category: config
+    min_value: 1
+    max_value: 600
+    step_size: 1
+    scaling: 0.1
+    unit_of_measurement: s
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '112'
+    platform: number
+    icon: ''
+
+- select:
+    friendly_name: Relay mode
+    entity_category: config
+    select_options:
+      standard: standard
+      local: local
+      force: force
+      none: none
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '107'
+    platform: select
+    icon: ''
+
+- select:
+    friendly_name: Relay state
+    entity_category: config
+    select_options:
+      'off': 'off'
+      'on': 'on'
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '108'
+    platform: select
+    icon: ''
+
+- select:
+    friendly_name: Status indicator
+    entity_category: config
+    select_options:
+      'off': 'off'
+      'on': 'on'
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '109'
+    platform: select
+    icon: ''
+
+- select:
+    friendly_name: Relay polarity
+    entity_category: config
+    select_options:
+      close: close
+      open: open
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '111'
+    platform: select
+    icon: ''
+
+- select:
+    friendly_name: Sensor control
+    entity_category: config
+    select_options:
+      'no': 'no'
+      'off': 'off'
+      occupy: occupy
+      unoccupy: unoccupy
+    restore_on_reconnect: false
+    is_passive_entity: false
+    id: '115'
+    platform: select
+    icon: ''

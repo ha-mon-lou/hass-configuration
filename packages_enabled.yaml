@@ -2,3 +2,5 @@
 # Activación progresiva durante la migración
 
 cfg_clima_habitacion_2: !include myPackages/configuracion/clima_habitacion_2.yaml
+
+cfg_clima_habitacion_1: !include myPackages/configuracion/clima_habitacion_1.yaml

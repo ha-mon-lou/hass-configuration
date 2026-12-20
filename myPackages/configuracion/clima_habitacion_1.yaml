@@ -1,5 +1,29 @@
 template:
   - sensor:
+      - name: "CFG Sensacion Termica Habitacion 1"
+        unique_id: cfg_sensacion_termica_habitacion_1
+        default_entity_id: sensor.cfg_sensacion_termica_habitacion_1
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer-lines
+        availability: >-
+          {% set t = states('sensor.cfg_temperatura_habitacion_1') %}
+          {% set h = states('sensor.cfg_humedad_habitacion_1') %}
+          {{ is_number(t) and is_number(h)
+             and 0 <= (h | float(-1)) <= 100 }}
+        state: >-
+          {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+          {{ macro_sensacion_termica(
+            'sensor.cfg_temperatura_habitacion_1',
+            'sensor.cfg_humedad_habitacion_1'
+          ) | trim | float(none) }}
+        attributes:
+          algoritmo: "Heat Index historico"
+          temperatura_fuente: sensor.cfg_temperatura_habitacion_1
+          humedad_fuente: sensor.cfg_humedad_habitacion_1
+
+  - sensor:
       - name: "CFG Temperatura Habitacion 1"
         unique_id: cfg_temperatura_habitacion_1
         default_entity_id: sensor.cfg_temperatura_habitacion_1

@@ -10,3 +10,10 @@ switch:
     unique_id: alias_ventilador_living_1
     entities:
       - switch.wifi_muvit_miosmp009_01_socket_2
+
+  # Ventilador Habitacion 1
+  - platform: group
+    name: "Alias Ventilador Habitacion 1"
+    unique_id: alias_ventilador_habitacion_1
+    entities:
+      - switch.zigbee_nous_enchufe_01

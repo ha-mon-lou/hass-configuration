@@ -6,3 +6,5 @@ cfg_clima_habitacion_2: !include myPackages/configuracion/clima_habitacion_2.yam
 cfg_clima_habitacion_1: !include myPackages/configuracion/clima_habitacion_1.yaml
 
 alias_ventilacion: !include myPackages/shadow/ventilacion.yaml
+
+termostato_habitacion_1: !include myPackages/ventilacion/termostato_habitacion_1.yaml

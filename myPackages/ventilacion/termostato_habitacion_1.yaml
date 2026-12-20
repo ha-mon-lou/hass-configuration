@@ -1,0 +1,28 @@
+############################################################
+# VENTILACION - TERMOSTATO HABITACION 1
+#
+# Regulacion mediante sensacion termica CFG.
+# Actuador desacoplado mediante alias funcional.
+############################################################
+
+climate:
+  - platform: generic_thermostat
+    name: Ventilador Habitacion 1
+    unique_id: ventilador_habitacion_1
+
+    heater: switch.alias_ventilador_habitacion_1
+    target_sensor: sensor.cfg_sensacion_termica_habitacion_1
+
+    ac_mode: true
+
+    target_temp: 22
+    min_temp: 18
+    max_temp: 35
+
+    cold_tolerance: 0.3
+    hot_tolerance: 0.3
+
+    min_cycle_duration:
+      minutes: 3
+
+    initial_hvac_mode: "off"

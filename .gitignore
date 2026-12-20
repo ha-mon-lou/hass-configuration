@@ -39,5 +39,5 @@ _doc/history.txt
 /blueprints/automation/homeassistant/
 /blueprints/script/homeassistant/
 
-# LocalTuya gestionado por Marketplace
-/custom_components/localtuya/
+# Integraciones externas gestionadas por Marketplace
+/custom_components/

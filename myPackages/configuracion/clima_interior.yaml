@@ -1,0 +1,182 @@
+# GREEN · 200C · Agregación de solo lectura
+# Etiquetar únicamente sensor.cfg_temperatura_<zona> como referencia_interior.
+# 0 = observar. Con límite positivo, excluir comunicaciones antiguas o sin fecha.
+# last_seen indica comunicación del dispositivo, no la fecha de cada magnitud.
+input_number:
+  cfg_limite_comunicacion_min:
+    name: CFG Límite de comunicación
+    icon: mdi:timer-outline
+    unit_of_measurement: min
+    min: 0
+    max: 1440
+    step: 1
+    mode: box
+
+template:
+  - sensor:
+      - name: CFG Referencias interior
+        unique_id: cfg_referencias_interior
+        default_entity_id: sensor.cfg_referencias_interior
+        icon: mdi:home-analytics
+        state: >-
+          {{ label_entities('referencia_interior')
+             | select('match', '^sensor[.]cfg_temperatura_.+')
+             | reject('in', ['sensor.cfg_temperatura_interior','sensor.cfg_temperatura_dispersion'])
+             | list | count }}
+        attributes:
+          muestras: >-
+            {% set limite = states('input_number.cfg_limite_comunicacion_min') | int(0) %}
+            {% set ahora = as_timestamp(now()) %}
+            {% set ns = namespace(filas=[]) %}
+            {% for t in label_entities('referencia_interior') | sort
+                if t.startswith('sensor.cfg_temperatura_')
+                and t not in ['sensor.cfg_temperatura_interior','sensor.cfg_temperatura_dispersion'] %}
+              {% set zona = t | replace('sensor.cfg_temperatura_', '', 1) %}
+              {% for tipo, id, unidad in [('temperatura', t, '°C'), ('humedad', 'sensor.cfg_humedad_' ~ zona, '%')] %}
+                {% set valor = states(id) %}
+                {% set fuente = state_attr(id, 'fuente_activa') or '' %}
+                {% set dispositivo = device_id(fuente) if fuente.startswith('sensor.') else none %}
+                {% set relojes = device_entities(dispositivo) | select('match','^sensor[.].*_last_seen$') | list if dispositivo else [] %}
+                {% set fecha = states(relojes[0]) if relojes | count == 1 else none %}
+                {% set ts = as_timestamp(fecha, none) if fecha else none %}
+                {% set tiempo = 'sin_fecha' if ts is none else 'fecha_futura' if ts > ahora + 60
+                    else 'antigua' if limite > 0 and ahora - ts > limite * 60 else 'con_fecha' %}
+                {% set motivo = 'sin_valor' if not is_number(valor)
+                    else 'unidad' if state_attr(id,'unit_of_measurement') != unidad
+                    else 'fuera_de_rango' if tipo == 'humedad' and not (0 <= valor | float <= 100)
+                    else tiempo if limite > 0 and tiempo != 'con_fecha' else 'ok' %}
+                {% set ns.filas = ns.filas + [dict(zona=zona, tipo=tipo, fuente=fuente,
+                    valor=valor|float(none), ultima_comunicacion=fecha, tiempo=tiempo, motivo=motivo)] %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.filas }}
+          limite_min: "{{ states('input_number.cfg_limite_comunicacion_min') | int(0) }}"
+
+      - name: CFG Termometros Disponibles
+        unique_id: cfg_termometros_disponibles
+        default_entity_id: sensor.cfg_termometros_disponibles
+        state: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {{ ok | count }}
+        attributes:
+          incluidas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ ok | map(attribute='zona') | list }}
+          descartadas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ grupo | rejectattr('motivo','eq','ok') | map(attribute='zona') | list }}
+          calidad: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ 'insuficiente' if ok | count < 2 else 'degradada' if ok | count == 2 else 'completa' if ok | count == grupo | count else 'parcial' }}
+
+      - name: CFG Temperatura Interior
+        unique_id: cfg_temperatura_interior
+        default_entity_id: sensor.cfg_temperatura_interior
+        state_class: measurement
+        device_class: temperature
+        unit_of_measurement: "°C"
+        availability: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {{ ok | count >= 2 }}
+        state: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {% set v = ok | map(attribute='valor') | list %}
+          {{ (v | median) | round(2) if v | count >= 2 else none }}
+        attributes:
+          incluidas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ ok | map(attribute='zona') | list }}
+          descartadas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ grupo | rejectattr('motivo','eq','ok') | map(attribute='zona') | list }}
+          calidad: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ 'insuficiente' if ok | count < 2 else 'degradada' if ok | count == 2 else 'completa' if ok | count == grupo | count else 'parcial' }}
+
+      - name: CFG Temperatura Dispersion
+        unique_id: cfg_temperatura_dispersion
+        default_entity_id: sensor.cfg_temperatura_dispersion
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {{ ok | count >= 2 }}
+        state: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','temperatura') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {% set v = ok | map(attribute='valor') | list %}
+          {{ ((v | max) - (v | min)) | round(2) if v | count >= 2 else none }}
+
+      - name: CFG Humedad Interior
+        unique_id: cfg_humedad_interior
+        default_entity_id: sensor.cfg_humedad_interior
+        state_class: measurement
+        device_class: humidity
+        unit_of_measurement: "%"
+        availability: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','humedad') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {{ ok | count >= 2 }}
+        state: >-
+          {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+          {% set grupo = filas | selectattr('tipo','eq','humedad') | list %}
+          {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+          {% set v = ok | map(attribute='valor') | list %}
+          {{ (v | median) | round(2) if v | count >= 2 else none }}
+        attributes:
+          incluidas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','humedad') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ ok | map(attribute='zona') | list }}
+          descartadas: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','humedad') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ grupo | rejectattr('motivo','eq','ok') | map(attribute='zona') | list }}
+          calidad: >-
+            {% set filas = state_attr('sensor.cfg_referencias_interior','muestras') or [] %}
+            {% set grupo = filas | selectattr('tipo','eq','humedad') | list %}
+            {% set ok = grupo | selectattr('motivo','eq','ok') | list %}
+            {{ 'insuficiente' if ok | count < 2 else 'degradada' if ok | count == 2 else 'completa' if ok | count == grupo | count else 'parcial' }}
+
+      - name: CFG Sensacion Termica Interior
+        unique_id: cfg_sensacion_termica_interior
+        default_entity_id: sensor.cfg_sensacion_termica_interior
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: >-
+          {{ is_number(states('sensor.cfg_temperatura_interior'))
+             and is_number(states('sensor.cfg_humedad_interior')) }}
+        state: >-
+          {% if is_number(states('sensor.cfg_temperatura_interior')) and is_number(states('sensor.cfg_humedad_interior')) %}
+            {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+            {{ macro_sensacion_termica('sensor.cfg_temperatura_interior', 'sensor.cfg_humedad_interior') | trim | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          metodo: "Heat Index histórico sobre las medianas de temperatura y humedad"

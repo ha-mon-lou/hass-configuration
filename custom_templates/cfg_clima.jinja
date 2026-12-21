@@ -1,0 +1,31 @@
+{# Solo fuentes físicas. No etiquetar entidades CFG como termometro. #}
+{% macro fuente(zona, clase) -%}
+  {%- set ns = namespace(ids=[]) -%}
+  {%- for t in label_entities('termometro') if t.startswith('sensor.') and not t.startswith('sensor.cfg_') -%}
+    {%- if area_id(t) == zona and state_attr(t,'device_class') == 'temperature' -%}
+      {%- set d = device_id(t) -%}
+      {%- if d and clase == 'temperature' -%}
+        {%- set ns.ids = ns.ids + [t] -%}
+      {%- elif d and clase == 'humidity' -%}
+        {%- for e in device_entities(d) if e.startswith('sensor.') and not e.startswith('sensor.cfg_') -%}
+          {%- if area_id(e) == zona and state_attr(e,'device_class') == 'humidity' -%}
+            {%- set ns.ids = ns.ids + [e] -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- set ids = ns.ids | unique | list -%}
+  {{- ids[0] if ids|length == 1 else ('ambigua' if ids else 'ninguna') -}}
+{%- endmacro %}
+
+{% macro lectura(zona, clase) -%}
+  {%- set id = fuente(zona, clase) | trim -%}
+  {%- if id.startswith('sensor.') -%}
+    {%- set v = states(id) -%}
+    {%- set unidad = state_attr(id,'unit_of_measurement') -%}
+    {%- if is_number(v) and ((clase == 'temperature' and unidad == '°C') or (clase == 'humidity' and unidad == '%' and 0 <= v|float <= 100)) -%}
+      {{- v|float -}}
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}

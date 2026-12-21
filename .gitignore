@@ -41,3 +41,6 @@ _doc/history.txt
 
 # Integraciones externas gestionadas por Marketplace
 /custom_components/
+
+# Recursos Lovelace gestionados por Marketplace
+/www/community/

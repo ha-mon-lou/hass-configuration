@@ -1,0 +1,7 @@
+dashboard-laboratorio:
+  mode: yaml
+  title: Laboratorio
+  icon: mdi:flask-outline
+  show_in_sidebar: true
+  require_admin: true
+  filename: myDashboards/laboratorio/dashboard.yaml

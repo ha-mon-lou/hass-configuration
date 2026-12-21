@@ -1,0 +1,6 @@
+title: Laboratorio
+decluttering_templates:
+  trv_shadow: !include ../components/calefaccion/trv_shadow.yaml
+views:
+  - !include views/shadow.yaml
+  - !include views/calefaccion.yaml

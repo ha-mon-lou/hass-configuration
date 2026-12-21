@@ -1,0 +1,19 @@
+|-
+  {% set id = config.entity_id[0] -%}
+  {% set zona = {'01':'Living 1','02':'Habitación 1','03':'Despacho','04':'Living 2'} -%}
+  {% set n = id[-2:] -%}
+  {% set m = states(id) -%}
+  {% set h = state_attr(id,'hvac_action') -%}
+  {% set t = state_attr(id,'current_temperature') -%}
+  {% set c = state_attr(id,'temperature') -%}
+  **{{ zona.get(n,n) }}** · {{ n }}
+
+  {% if m in ['unknown','unavailable'] -%}
+  ⚠️ Sin conexión
+  {% else -%}
+  **{{ t if t is number else '—' }} °C** · {{ m }}
+
+  Consigna {{ c if c is number else '—' }} °C
+
+  {{ '⚪ Apagada' if m == 'off' else '🔥 Pide calor' if m in ['auto','heat'] and h == 'heating' else '🟢 En espera' if h == 'idle' else 'Sin dato de demanda' }}
+  {% endif %}

@@ -10,7 +10,7 @@ alias_ventilacion: !include myPackages/shadow/ventilacion.yaml
 termostato_habitacion_1: !include myPackages/ventilacion/termostato_habitacion_1.yaml
 
 # Calefacción
-alias_caldera: !include myPackages/shadow/calefaccion.yaml
+alias_caldera: !include myPackages/test/calefaccion.yaml
 cfg_calefaccion: !include myPackages/calefaccion/configuracion.yaml
 control_trvs_shadow: !include myPackages/calefaccion/control_trvs.yaml
 

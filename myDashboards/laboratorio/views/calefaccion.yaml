@@ -7,8 +7,8 @@ cards:
     cards:
       - type: markdown
         content: |
-          ### <ha-icon icon="mdi:flask-outline"></ha-icon> GREEN · Calefacción Shadow
-          Lecturas reales · Caldera simulada
+          ### <ha-icon icon="mdi:flask-outline"></ha-icon> GREEN · Calefacción Laboratorio
+          Lecturas reales · Caldera de laboratorio
 
           {% set invierno = states('input_boolean.invierno') -%}
           {% set general = states('input_boolean.calefaccion') -%}
@@ -17,13 +17,13 @@ cards:
           {% set grupo = expand('group.lista_trvs') | list -%}
           {% set n = state_attr('binary_sensor.demanda_calefaccion','radiadores') or [] -%}
           {% set orden = states('binary_sensor.orden_caldera_shadow') -%}
-          {% set salida = states('switch.shadow_caldera') -%}
-          **{{ '🔥 Encendida' if salida == 'on' else 'Apagada' if salida == 'off' else 'Simulador sin datos' }}** · {{ n | count }}/{{ grupo | count }} radiadores piden calor
+          {% set salida = states('switch.alias_caldera') -%}
+          **{{ '🔥 Encendida' if salida == 'on' else 'Apagada' if salida == 'off' else 'Actuador sin datos' }}** · {{ n | count }}/{{ grupo | count }} radiadores piden calor
 
           {{ 'Faltan datos de permisos' if [invierno,general,horario] | reject('in',['on','off']) | list else 'Invierno desactivado' if invierno == 'off' else 'Pausa manual' if general == 'off' else 'Fuera de horario' if horario == 'off' else 'Grupo sin datos' if not grupo else 'Demanda sin datos' if demanda not in ['on','off'] else 'Demanda autorizada' if demanda == 'on' else 'Sin demanda detectada' }}
           {% if orden != salida %}
 
-          ⚠️ La orden y el simulador no coinciden.
+          ⚠️ La orden y el actuador no coinciden.
           {% endif %}
       - type: grid
         columns: 2
@@ -63,5 +63,5 @@ cards:
             name: Demanda
           - entity: binary_sensor.orden_caldera_shadow
             name: Orden
-          - entity: switch.shadow_caldera
-            name: Simulación
+          - entity: switch.alias_caldera
+            name: Actuador

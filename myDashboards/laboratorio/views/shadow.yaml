@@ -7,16 +7,16 @@ cards:
     cards:
       - type: custom:mushroom-template-card
         primary: >-
-          GREEN · {{ {'on':'Caldera simulada encendida','off':'Caldera simulada apagada'}.get(states('switch.shadow_caldera'),'Simulador sin datos') }}
+          GREEN · {{ {'on':'Caldera de laboratorio encendida','off':'Caldera de laboratorio apagada'}.get(states('switch.alias_caldera'),'Actuador sin datos') }}
         secondary: |-
           {% set ids = state_attr('group.lista_trvs','entity_id') or [] -%}
           {% set ok = expand(ids) | selectattr('state','in',['auto','off','heat']) | list | count -%}
           {% set n = state_attr('binary_sensor.demanda_calefaccion','radiadores') -%}
           {% set next = state_attr('schedule.calefaccion_schedule','next_event') -%}
           {{ ok }}/{{ ids|count }} disponibles · {{ n|count if n is not none and ok else '—' }} con demanda
-          {{ 'Revisar simulador' if not has_value('binary_sensor.orden_caldera_shadow') or states('binary_sensor.orden_caldera_shadow') != states('switch.shadow_caldera') else 'Sin datos de permisos' if not (has_value('input_boolean.invierno') and has_value('input_boolean.calefaccion') and has_value('schedule.calefaccion_schedule')) else 'Invierno desactivado' if is_state('input_boolean.invierno','off') else 'Pausa manual' if is_state('input_boolean.calefaccion','off') else 'Fuera de horario' if is_state('schedule.calefaccion_schedule','off') else 'Permiso activo' }}{{ ' · Cambio ' ~ (as_timestamp(next) | timestamp_custom('%H:%M')) if next else '' }}
+          {{ 'Revisar actuador' if not has_value('binary_sensor.orden_caldera_shadow') or states('binary_sensor.orden_caldera_shadow') != states('switch.alias_caldera') else 'Sin datos de permisos' if not (has_value('input_boolean.invierno') and has_value('input_boolean.calefaccion') and has_value('schedule.calefaccion_schedule')) else 'Invierno desactivado' if is_state('input_boolean.invierno','off') else 'Pausa manual' if is_state('input_boolean.calefaccion','off') else 'Fuera de horario' if is_state('schedule.calefaccion_schedule','off') else 'Permiso activo' }}{{ ' · Cambio ' ~ (as_timestamp(next) | timestamp_custom('%H:%M')) if next else '' }}
         icon: mdi:flask-outline
-        color: "{{ 'deep-orange' if is_state('switch.shadow_caldera','on') else 'teal' }}"
+        color: "{{ 'deep-orange' if is_state('switch.alias_caldera','on') else 'teal' }}"
         multiline_secondary: true
         tap_action: {action: none}
         card_mod:
@@ -93,4 +93,4 @@ cards:
         entities:
           - {entity: binary_sensor.calefaccion_permitida, name: Permiso}
           - {entity: binary_sensor.demanda_calefaccion, name: Demanda}
-          - {entity: switch.shadow_caldera, name: Simulación}
+          - {entity: switch.alias_caldera, name: Actuador}

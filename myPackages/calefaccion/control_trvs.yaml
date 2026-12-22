@@ -1,4 +1,4 @@
-# GREEN • Shadow. Ninguna acción sobre climate, MQTT, alias ni relés.
+# GREEN · El paquete activo define switch.alias_caldera. IDs históricos por compatibilidad.
 template:
   - binary_sensor:
       - name: Calefacción permitida
@@ -36,7 +36,7 @@ template:
 
 automation:
   - id: green_caldera_solo_shadow
-    alias: GREEN · Caldera simulada
+    alias: GREEN · Control de caldera por alias
     mode: restart
     triggers:
       - trigger: homeassistant
@@ -44,20 +44,25 @@ automation:
       - trigger: state
         entity_id:
           - binary_sensor.orden_caldera_shadow
-          - input_boolean.shadow_caldera
+          - switch.alias_caldera
         to: null
       - trigger: time_pattern
         minutes: "/1"
     actions:
+      - condition: template
+        value_template: >-
+          {% set actual = states("switch.alias_caldera") %}
+          {% set objetivo = "on" if is_state("binary_sensor.orden_caldera_shadow", "on") else "off" %}
+          {{ actual in ["on", "off"] and actual != objetivo }}
       - if:
           - condition: state
             entity_id: binary_sensor.orden_caldera_shadow
             state: "on"
         then:
-          - action: input_boolean.turn_on
+          - action: switch.turn_on
             target:
-              entity_id: input_boolean.shadow_caldera
+              entity_id: switch.alias_caldera
         else:
-          - action: input_boolean.turn_off
+          - action: switch.turn_off
             target:
-              entity_id: input_boolean.shadow_caldera
+              entity_id: switch.alias_caldera

@@ -4,3 +4,4 @@ decluttering_templates:
 views:
   - !include views/shadow.yaml
   - !include views/calefaccion.yaml
+  - !include views/clima.yaml

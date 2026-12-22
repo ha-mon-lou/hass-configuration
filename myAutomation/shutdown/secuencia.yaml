@@ -21,15 +21,15 @@
         title: "Shut down"
         message: "{{ states('input_text.resumen_shutdown') }}"
 
-    - action: script.control_calefaccion
-      data:
-        mode: "off"
-        temperatura: "{{ states('sensor.temperatura_exterior') }}"
-    - service: input_text.set_value
-      data:
-        entity_id: input_text.resumen_shutdown
-        value: >
-          {{ "\n· Calefacción apagada (" ~ states('sensor.temperatura_interior') ~ "°C)" }}
+#     - action: script.control_calefaccion
+#       data:
+#         mode: "off"
+#         temperatura: "{{ states('sensor.temperatura_exterior') }}"
+#     - service: input_text.set_value
+#       data:
+#         entity_id: input_text.resumen_shutdown
+#         value: >
+#           {{ "\n· Calefacción apagada (" ~ states('sensor.temperatura_interior') ~ "°C)" }}
 
     - service: input_text.set_value
       data:

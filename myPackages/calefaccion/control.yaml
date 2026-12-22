@@ -78,84 +78,84 @@ template:
 ############################################################
 # 2) CONTROL DE CALDERA (DESACOPLADO)
 ############################################################
-automation:
-  - alias: "Caldera - Control por demanda TRVs"
-    id: caldera_control_por_demanda_trvs
-    mode: single
-
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.demanda_calefaccion
-
-    action:
-      - choose:
-          ##################################################
-          # ENCENDER CALDERA
-          ##################################################
-          - conditions:
-              - condition: state
-                entity_id: binary_sensor.demanda_calefaccion
-                state: "on"
-            sequence:
-              - action: switch.turn_on
-                target:
-                  entity_id: switch.alias_caldera
-
-          ##################################################
-          # APAGAR CALDERA
-          ##################################################
-          - conditions:
-              - condition: state
-                entity_id: binary_sensor.demanda_calefaccion
-                state: "off"
-            sequence:
-              - action: switch.turn_off
-                target:
-                  entity_id: switch.alias_caldera
-
-  ############################################################
-  # 3) SCHEDULER → CONTROLA EL CLIMATE VIRTUAL
-  ############################################################
-
-  - id: scheduler_calefaccion_on
-    alias: Scheduler calefacción ON
-    mode: single
-
-    trigger:
-      - platform: state
-        entity_id: schedule.calefaccion_schedule
-        to: "on"
-
-    condition:
-      - condition: state
-        entity_id: input_boolean.invierno
-        state: "on"
-
-    action:
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.termostato_virtual
-        data:
-          hvac_mode: heat
-
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.termostato_virtual
-        data:
-          temperature: "{{ states('input_number.nivel_sensacion_termica_ideal') | float }}"
-
-  - id: scheduler_calefaccion_off
-    alias: Scheduler calefacción OFF
-    mode: single
-
-    trigger:
-      - platform: state
-        entity_id: schedule.calefaccion_schedule
-        to: "off"
-
-    action:
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.termostato_virtual
-        data:
-          hvac_mode: "off"
+# automation:
+#   - alias: "Caldera - Control por demanda TRVs"
+#     id: caldera_control_por_demanda_trvs
+#     mode: single
+# 
+#     trigger:
+#       - platform: state
+#         entity_id: binary_sensor.demanda_calefaccion
+# 
+#     action:
+#       - choose:
+#           ##################################################
+#           # ENCENDER CALDERA
+#           ##################################################
+#           - conditions:
+#               - condition: state
+#                 entity_id: binary_sensor.demanda_calefaccion
+#                 state: "on"
+#             sequence:
+#               - action: switch.turn_on
+#                 target:
+#                   entity_id: switch.alias_caldera
+# 
+#           ##################################################
+#           # APAGAR CALDERA
+#           ##################################################
+#           - conditions:
+#               - condition: state
+#                 entity_id: binary_sensor.demanda_calefaccion
+#                 state: "off"
+#             sequence:
+#               - action: switch.turn_off
+#                 target:
+#                   entity_id: switch.alias_caldera
+# 
+#   ############################################################
+#   # 3) SCHEDULER → CONTROLA EL CLIMATE VIRTUAL
+#   ############################################################
+# 
+#   - id: scheduler_calefaccion_on
+#     alias: Scheduler calefacción ON
+#     mode: single
+# 
+#     trigger:
+#       - platform: state
+#         entity_id: schedule.calefaccion_schedule
+#         to: "on"
+# 
+#     condition:
+#       - condition: state
+#         entity_id: input_boolean.invierno
+#         state: "on"
+# 
+#     action:
+#       - action: climate.set_hvac_mode
+#         target:
+#           entity_id: climate.termostato_virtual
+#         data:
+#           hvac_mode: heat
+# 
+#       - action: climate.set_temperature
+#         target:
+#           entity_id: climate.termostato_virtual
+#         data:
+#           temperature: "{{ states('input_number.nivel_sensacion_termica_ideal') | float }}"
+# 
+#   - id: scheduler_calefaccion_off
+#     alias: Scheduler calefacción OFF
+#     mode: single
+# 
+#     trigger:
+#       - platform: state
+#         entity_id: schedule.calefaccion_schedule
+#         to: "off"
+# 
+#     action:
+#       - action: climate.set_hvac_mode
+#         target:
+#           entity_id: climate.termostato_virtual
+#         data:
+#           hvac_mode: "off"

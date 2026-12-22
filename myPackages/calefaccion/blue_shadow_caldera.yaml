@@ -1,0 +1,28 @@
+############################################################
+# BLUE - Caldera virtual
+# Migración del control físico a GREEN
+# 22/12/2026
+############################################################
+
+input_boolean:
+  shadow_caldera:
+    name: Shadow Caldera
+    icon: mdi:ghost
+    initial: false
+
+template:
+  - switch:
+      - name: Shadow Caldera
+        unique_id: shadow_caldera
+        default_entity_id: switch.shadow_caldera
+        icon: mdi:fire
+        state: >
+          {{ is_state('input_boolean.shadow_caldera', 'on') }}
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.shadow_caldera
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.shadow_caldera

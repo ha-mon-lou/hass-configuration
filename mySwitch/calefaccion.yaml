@@ -2,7 +2,7 @@
   name: "Alias Caldera"
   unique_id: "alias_caldera"
   entities:
-    - switch.shelly1minig3_3030f9e91908_switch_0
+    - switch.shadow_caldera
 
 - platform: group
   name: "Alias Calefactor"

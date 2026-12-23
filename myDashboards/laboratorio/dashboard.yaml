@@ -6,3 +6,4 @@ views:
   - !include views/calefaccion.yaml
   - !include views/clima.yaml
   - !include views/radiadores.yaml
+  - !include views/cortesia.yaml

@@ -17,3 +17,4 @@ control_trvs_shadow: !include myPackages/calefaccion/control_trvs.yaml
 cfg_clima_despacho: !include myPackages/configuracion/clima_despacho.yaml
 cfg_clima_living_2: !include myPackages/configuracion/clima_living_2.yaml
 cfg_clima_interior: !include myPackages/configuracion/clima_interior.yaml
+luz_cortesia_real: !include myPackages/iluminacion/cortesia_real.yaml

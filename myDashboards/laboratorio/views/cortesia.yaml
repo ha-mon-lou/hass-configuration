@@ -2,6 +2,13 @@ title: Cortesía
 path: cortesia
 icon: mdi:lightbulb-auto
 cards:
+  - type: entities
+    title: Control de actuación
+    show_header_toggle: false
+    entities:
+      - entity: input_boolean.light01_real
+        name: Activar iluminación REAL
+        icon: mdi:lightbulb-auto
   - type: markdown
     content: |
       ## LIGHT-01 · Piloto REAL

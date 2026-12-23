@@ -1,0 +1,125 @@
+title: Cortesía
+path: cortesia
+icon: mdi:lightbulb-auto
+
+cards:
+
+  - type: vertical-stack
+    cards:
+
+      - type: markdown
+        content: |
+          ## 💡 Iluminación de cortesía
+          **GREEN · Shadow Mode**
+          Simulación sin actuación física.
+
+      - type: markdown
+        content: |
+          ### Entorno real
+
+          {% set puerta = states('binary_sensor.matter_yale_linus_01_door') %}
+          {% set yale = states('lock.matter_yale_linus_01') %}
+          {% set tv = states('media_player.my_box_2') %}
+
+          🚪 **Puerta:** {{ {'on':'Abierta','off':'Cerrada'}.get(puerta, 'Sin datos') }}
+
+          🔐 **Cerradura:** {{ {'locked':'Bloqueada','unlocked':'Desbloqueada'}.get(yale, yale) }}
+
+          📺 **Televisión · my Box:** {{ {'on':'Encendida','off':'Apagada'}.get(tv, 'Sin datos') }}
+
+          ---
+
+          {% if tv == 'off' %}
+          🟢 Cortesía Living 2 permitida
+          {% elif tv == 'on' %}
+          🔴 Cortesía Living 2 inhibida por TV
+          {% else %}
+          🟠 Cortesía Living 2 inhibida por incertidumbre
+          {% endif %}
+
+      - type: markdown
+        content: |
+          ### Luces reales de cortesía
+
+          {% for e in label_entities('cortesia') | sort %}
+          {% set s = states(e) %}
+          {{ '🟡' if s == 'on' else '⚪' if s == 'off' else '🟠' }}
+          **{{ area_name(e) }}** · {{ {'on':'Encendida','off':'Apagada'}.get(s, s) }}
+
+          `{{ e }}`
+
+          {% else %}
+          No hay entidades etiquetadas.
+          {% endfor %}
+
+  - type: vertical-stack
+    cards:
+
+      - type: markdown
+        content: |
+          ### 🚪 Entrada · Simulación
+          {% set e = states('input_text.cortesia_entrada_shadow') %}
+          {% if e in ['unknown','unavailable'] %}
+          🟠 Simulación no disponible
+          {% elif e == '-' %}
+          ⚪ Sin cortesía activa
+          {% else %}
+          🟢 Cortesía simulada activa
+
+          `{{ e }}`
+          {% endif %}
+
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: timer.cortesia_entrada_shadow
+            name: Tiempo restante
+            icon: mdi:timer-outline
+          - entity: input_number.cortesia_entrada_segundos
+            name: Duración (s)
+            icon: mdi:timer-cog-outline
+
+      - type: markdown
+        content: |
+          ### 📺 Living 2 · Simulación
+          {% set e = states('input_text.cortesia_living_2_shadow') %}
+          {% if e in ['unknown','unavailable'] %}
+          🟠 Simulación no disponible
+          {% elif e == '-' %}
+          ⚪ Sin cortesía activa
+          {% else %}
+          🟢 Cortesía simulada activa
+
+          `{{ e }}`
+          {% endif %}
+
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: timer.cortesia_living_2_shadow
+            name: Tiempo restante
+            icon: mdi:timer-outline
+          - entity: input_number.cortesia_living_2_segundos
+            name: Duración (s)
+            icon: mdi:timer-cog-outline
+
+      - type: markdown
+        content: |
+          ### Reglas de funcionamiento
+
+          **Entrada**
+          Cuenta atrás desde el cierre de la puerta.
+
+          **Living 2**
+          Cuenta atrás desde la apertura.
+          Cancelación inmediata al encender la TV.
+
+          **Protección manual**
+          Se respetan las luces previamente encendidas.
+
+          ---
+
+          Duración 0 recupera el valor predeterminado
+          de 15 s o 180 s.
+
+          **LIGHT-01 · Solo simulación**

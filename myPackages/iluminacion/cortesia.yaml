@@ -1,0 +1,264 @@
+# LIGHT-01 · GREEN · Solo simulación. 0 usa el valor por defecto de cada zona.
+input_number:
+  cortesia_entrada_segundos:
+    name: Cortesía Entrada · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+  cortesia_living_2_segundos:
+    name: Cortesía Living 2 · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+input_text:
+  cortesia_entrada_shadow:
+    name: Entrada · objetivo simulado
+    initial: '-'
+    max: 255
+  cortesia_living_2_shadow:
+    name: Living 2 · objetivo simulado
+    initial: '-'
+    max: 255
+timer:
+  cortesia_entrada_shadow:
+    name: Entrada · cortesía simulada
+    duration: 00:00:15
+    restore: false
+  cortesia_living_2_shadow:
+    name: Living 2 · cortesía simulada
+    duration: 00:03:00
+    restore: false
+automation:
+- id: light01_entrada_shadow
+  alias: LIGHT-01 · Entrada · Simulación
+  mode: queued
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    from: 'off'
+    to: 'on'
+    id: abrir
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.cortesia_entrada_shadow
+    id: fin
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: template
+    value_template: '{% set e = states(''input_text.cortesia_entrada_shadow'') %}{{ e not in [''-'', ''unknown'', ''unavailable''] and not is_state(e, ''off'')
+      }}'
+    id: intervencion
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    from: 'on'
+    to: 'off'
+    id: cerrar
+  actions:
+  - variables:
+      candidato: |-
+        {% set ns = namespace(ids=[]) %}
+        {% for e in label_entities('cortesia') %}
+          {% if area_id(e) == 'entrada' and e.split('.')[0] in ['light', 'switch'] and is_state(e, 'off') %}
+            {% set ns.ids = ns.ids + [e] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.ids[0] if ns.ids | length == 1 else '-' }}
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - dormir
+        - intervencion
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.cortesia_entrada_shadow
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_entrada_shadow
+        data:
+          value: '-'
+    - conditions:
+      - condition: trigger
+        id: fin
+      - condition: state
+        entity_id: timer.cortesia_entrada_shadow
+        state: idle
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_entrada_shadow
+        data:
+          value: '-'
+    - conditions:
+      - condition: trigger
+        id: cerrar
+      - '{{ states(''input_text.cortesia_entrada_shadow'') != ''-'' and states(''input_text.cortesia_entrada_shadow'') not in [''unknown'',''unavailable'']
+        }}'
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.cortesia_entrada_shadow
+        data:
+          duration: '{{ states(''input_number.cortesia_entrada_segundos'') | int(0) or 15 }}'
+    - conditions:
+      - condition: trigger
+        id: abrir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.cortesia_entrada_shadow
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_entrada_shadow
+        data:
+          value: '-'
+      - if:
+        - condition: state
+          entity_id: binary_sensor.matter_yale_linus_01_door
+          state: 'on'
+        - '{{ candidato != ''-'' }}'
+        then:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.cortesia_entrada_shadow
+          data:
+            value: '{{ candidato }}'
+- id: light01_living_2_shadow
+  alias: LIGHT-01 · Living 2 · Simulación
+  mode: queued
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    from: 'off'
+    to: 'on'
+    id: abrir
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.cortesia_living_2_shadow
+    id: fin
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: template
+    value_template: '{% set e = states(''input_text.cortesia_living_2_shadow'') %}{{ e not in [''-'', ''unknown'', ''unavailable''] and not is_state(e,
+      ''off'') }}'
+    id: intervencion
+  - trigger: state
+    entity_id: media_player.my_box_2
+    to: 'on'
+    id: tv
+  actions:
+  - variables:
+      candidato: |-
+        {% set ns = namespace(ids=[]) %}
+        {% for e in label_entities('cortesia') %}
+          {% if area_id(e) == 'living_2' and e.split('.')[0] in ['light', 'switch'] and is_state(e, 'off') %}
+            {% set ns.ids = ns.ids + [e] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.ids[0] if ns.ids | length == 1 else '-' }}
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - dormir
+        - intervencion
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.cortesia_living_2_shadow
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_living_2_shadow
+        data:
+          value: '-'
+    - conditions:
+      - condition: trigger
+        id: fin
+      - condition: state
+        entity_id: timer.cortesia_living_2_shadow
+        state: idle
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_living_2_shadow
+        data:
+          value: '-'
+    - conditions:
+      - condition: trigger
+        id: tv
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.cortesia_living_2_shadow
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_living_2_shadow
+        data:
+          value: '-'
+    - conditions:
+      - condition: trigger
+        id: abrir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.cortesia_living_2_shadow
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.cortesia_living_2_shadow
+        data:
+          value: '-'
+      - if:
+        - condition: state
+          entity_id: binary_sensor.matter_yale_linus_01_door
+          state: 'on'
+        - '{{ candidato != ''-'' }}'
+        - condition: state
+          entity_id: media_player.my_box_2
+          state: 'off'
+        then:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.cortesia_living_2_shadow
+          data:
+            value: '{{ candidato }}'
+        - action: timer.start
+          target:
+            entity_id: timer.cortesia_living_2_shadow
+          data:
+            duration: '{{ states(''input_number.cortesia_living_2_segundos'') | int(0) or 180 }}'
+- id: light01_inicializar
+  alias: LIGHT-01 · Inicializar duraciones sin configurar
+  triggers:
+  - trigger: homeassistant
+    event: start
+  actions:
+  - if:
+    - '{{ states(''input_number.cortesia_entrada_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.cortesia_entrada_segundos
+      data:
+        value: 15
+  - if:
+    - '{{ states(''input_number.cortesia_living_2_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.cortesia_living_2_segundos
+      data:
+        value: 180

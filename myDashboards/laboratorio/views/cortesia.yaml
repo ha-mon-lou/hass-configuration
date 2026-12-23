@@ -1,4 +1,4 @@
-# LIGHT-01 · REAL · Etiqueta de entidad cortesia en luces y tomas de iluminación.
+# LIGHT-01 · REAL · Etiquetas de entidad luz y cortesia en luces y tomas de iluminación.
 title: Cortesía
 path: cortesia
 icon: mdi:lightbulb-auto
@@ -31,8 +31,11 @@ cards:
 
     TV · {{ states('media_player.my_box_2') }}
 
+    **Cortesía** · Requiere las etiquetas de entidad `luz` y `cortesia`.
+
+    {% set luces = label_entities('luz') %}
     {% for e in label_entities('cortesia') | sort if e.split('.')[0] in ['light','switch'] %}
-    **{{ area_name(e) or 'Sin área' }}** · {{ state_attr(e, 'friendly_name') or e }} · {{ states(e) }}
+    **{{ area_name(e) or 'Sin área' }}** · {{ state_attr(e, 'friendly_name') or e }} · {{ states(e) }}{% if e not in luces %} · ⚠️ Excluida, falta `luz`{% endif %}
 
     {% endfor %}
 - type: entities

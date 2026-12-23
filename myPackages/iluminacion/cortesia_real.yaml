@@ -1,4 +1,4 @@
-# LIGHT-01 · REAL · Etiqueta de entidad cortesia en luces y tomas de iluminación.
+# LIGHT-01 · REAL · Etiquetas de entidad luz y cortesia en luces y tomas de iluminación.
 input_boolean:
   light01_real:
     name: LIGHT-01 · Permitir iluminación real
@@ -165,8 +165,12 @@ automation:
       - variables:
           destinos: |-
             {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
             {% for e in label_entities('cortesia') %}
-              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) == 'entrada' and is_state(e,'off') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) == 'entrada'
+                    and is_state(e, 'off') %}
                 {% set ns.ids = ns.ids + [e] %}
               {% endif %}
             {% endfor %}
@@ -300,8 +304,12 @@ automation:
       - variables:
           destinos: |-
             {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
             {% for e in label_entities('cortesia') %}
-              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) == 'living_2' and is_state(e,'off') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) == 'living_2'
+                    and is_state(e, 'off') %}
                 {% set ns.ids = ns.ids + [e] %}
               {% endif %}
             {% endfor %}
@@ -429,8 +437,12 @@ automation:
       - variables:
           destinos: |-
             {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
             {% for e in label_entities('cortesia') %}
-              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) not in ['entrada','living_2'] and is_state(e,'off') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) not in ['entrada','living_2']
+                    and is_state(e, 'off') %}
                 {% set ns.ids = ns.ids + [e] %}
               {% endif %}
             {% endfor %}
@@ -555,7 +567,10 @@ script:
     sequence:
     - condition: template
       value_template: |-
-        {{ is_state('input_boolean.light01_real','on') and destino in label_entities('cortesia') and destino.split('.')[0] in ['light','switch'] and destino not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01']
+        {{ is_state('input_boolean.light01_real','on')
+           and destino in label_entities('cortesia')
+           and destino in label_entities('luz')
+           and destino.split('.')[0] in ['light', 'switch']
            and is_state(destino,'off')
            and is_state(pendiente,'on')
            and (area_id(destino) != 'living_2' or is_state('media_player.my_box_2','off')) }}
@@ -584,7 +599,10 @@ script:
            or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on')) }}
     - condition: template
       value_template: |-
-        {{ is_state('input_boolean.light01_real','on') and destino in label_entities('cortesia') and destino.split('.')[0] in ['light','switch'] and destino not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01']
+        {{ is_state('input_boolean.light01_real','on')
+           and destino in label_entities('cortesia')
+           and destino in label_entities('luz')
+           and destino.split('.')[0] in ['light', 'switch']
            and is_state(destino,'on')
            and marca == ('t' ~ states[destino].last_changed.isoformat())
            and (is_state(pendiente,'off')

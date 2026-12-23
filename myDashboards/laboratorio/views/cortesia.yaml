@@ -8,8 +8,12 @@ cards:
   show_header_toggle: false
   entities:
   - entity: input_boolean.light01_real
-    name: Activar iluminación REAL
+    name: Activar luces y autobloqueo Yale
     icon: mdi:lightbulb-auto
+  - entity: timer.light01_bloqueo
+    name: Bloqueo tras cerrar · 15 s
+    tap_action:
+      action: none
 - type: markdown
   content: |-
     ## LIGHT-01 · Piloto REAL
@@ -32,23 +36,23 @@ cards:
 
     {% endfor %}
 - type: entities
-  title: Temporizadores reales
+  title: Cortesía tras confirmar el bloqueo
   show_header_toggle: false
   entities:
   - entity: timer.light01_real_entrada
-    name: Entrada · pausa con puerta abierta
+    name: Entrada
     tap_action:
       action: none
   - entity: input_number.cortesia_entrada_segundos
     name: Entrada (s)
   - entity: timer.light01_real_living_2
-    name: Living 2 · desde desbloqueo
+    name: Living 2
     tap_action:
       action: none
   - entity: input_number.cortesia_living_2_segundos
     name: Living 2 (s)
   - entity: timer.light01_real_resto
-    name: Otras zonas · desde desbloqueo
+    name: Otras zonas
     tap_action:
       action: none
   - entity: input_number.cortesia_resto_segundos

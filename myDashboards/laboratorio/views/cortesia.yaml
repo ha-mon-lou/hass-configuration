@@ -1,47 +1,55 @@
+# LIGHT-01 · REAL · Etiqueta de entidad cortesia en luces y tomas de iluminación.
 title: Cortesía
 path: cortesia
 icon: mdi:lightbulb-auto
 cards:
-  - type: entities
-    title: Control de actuación
-    show_header_toggle: false
-    entities:
-      - entity: input_boolean.light01_real
-        name: Activar iluminación REAL
-        icon: mdi:lightbulb-auto
-  - type: markdown
-    content: |
-      ## LIGHT-01 · Piloto REAL
-      {% if is_state('input_boolean.light01_real','on') %}
-      🔴 Mando físico habilitado
-      {% elif is_state('input_boolean.light01_real','off') %}
-      ⚪ Mando físico desactivado
-      {% else %}
-      ⚠️ Comprobar disponibilidad
-      {% endif %}
+- type: entities
+  title: Control de actuación
+  show_header_toggle: false
+  entities:
+  - entity: input_boolean.light01_real
+    name: Activar iluminación REAL
+    icon: mdi:lightbulb-auto
+- type: markdown
+  content: |-
+    ## LIGHT-01 · Piloto REAL
+    {% if is_state('input_boolean.light01_real','on') %}
+    🔴 Mando físico habilitado
+    {% elif is_state('input_boolean.light01_real','off') %}
+    ⚪ Mando físico desactivado
+    {% else %}
+    ⚠️ Comprobar disponibilidad
+    {% endif %}
 
-      Puerta · {{ states('binary_sensor.matter_yale_linus_01_door') }}
+    Puerta · {{ states('binary_sensor.matter_yale_linus_01_door') }}
 
-      Cerradura · {{ states('lock.matter_yale_linus_01') }}
+    Cerradura · {{ states('lock.matter_yale_linus_01') }}
 
-      TV · {{ states('media_player.my_box_2') }}
+    TV · {{ states('media_player.my_box_2') }}
 
-      Entrada · {{ states('light.zigbee_ikea_tradfri_group_01') }}
+    {% for e in label_entities('cortesia') | sort if e.split('.')[0] in ['light','switch'] %}
+    **{{ area_name(e) or 'Sin área' }}** · {{ state_attr(e, 'friendly_name') or e }} · {{ states(e) }}
 
-      Living 2 · {{ states('switch.wifi_muvit_miosmp009na_01_socket_1') }}
-  - type: entities
-    title: Temporizadores reales
-    show_header_toggle: false
-    entities:
-      - entity: timer.light01_real_entrada
-        name: Entrada desde el cierre
-        tap_action:
-          action: none
-      - entity: input_number.cortesia_entrada_segundos
-        name: Entrada (s)
-      - entity: timer.light01_real_living_2
-        name: Living 2 desde la apertura
-        tap_action:
-          action: none
-      - entity: input_number.cortesia_living_2_segundos
-        name: Living 2 (s)
+    {% endfor %}
+- type: entities
+  title: Temporizadores reales
+  show_header_toggle: false
+  entities:
+  - entity: timer.light01_real_entrada
+    name: Entrada · pausa con puerta abierta
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_entrada_segundos
+    name: Entrada (s)
+  - entity: timer.light01_real_living_2
+    name: Living 2 · desde desbloqueo
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_living_2_segundos
+    name: Living 2 (s)
+  - entity: timer.light01_real_resto
+    name: Otras zonas · desde desbloqueo
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_resto_segundos
+    name: Otras zonas (s)

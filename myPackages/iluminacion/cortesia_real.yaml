@@ -1,18 +1,9 @@
-# LIGHT-01 · Piloto limitado a dos destinos. Sustituye temporalmente al paquete Shadow. No cargar ambos.
+# LIGHT-01 · REAL · Etiqueta de entidad cortesia en luces y tomas de iluminación.
 input_boolean:
   light01_real:
     name: LIGHT-01 · Permitir iluminación real
     icon: mdi:lightbulb-auto
     initial: false
-input_text:
-  light01_real_entrada:
-    name: LIGHT-01 · Marca de encendido Entrada
-    initial: '-'
-    max: 64
-  light01_real_living_2:
-    name: LIGHT-01 · Marca de encendido Living 2
-    initial: '-'
-    max: 64
 timer:
   light01_real_entrada:
     name: LIGHT-01 · Tiempo real Entrada
@@ -22,437 +13,11 @@ timer:
     name: LIGHT-01 · Tiempo real Living 2
     restore: false
     duration: 00:03:00
+  light01_real_resto:
+    name: LIGHT-01 · Otras zonas
+    restore: false
+    duration: 00:03:00
 automation:
-- id: light01_real_entrada
-  alias: LIGHT-01 · REAL · Entrada
-  mode: queued
-  max: 20
-  triggers:
-  - trigger: state
-    entity_id: input_boolean.light01_real
-    id: salir
-    to: 'off'
-  - trigger: state
-    entity_id: binary_sensor.matter_yale_linus_01_door
-    id: abrir
-    from: 'off'
-    to: 'on'
-  - trigger: state
-    entity_id: light.zigbee_ikea_tradfri_group_01
-    id: liberar
-    from: 'on'
-    to: null
-  - trigger: event
-    event_type: timer.finished
-    event_data:
-      entity_id: timer.light01_real_entrada
-    id: fin
-  - trigger: event
-    event_type: light01_dormir
-    id: dormir
-  - trigger: state
-    entity_id: binary_sensor.matter_yale_linus_01_door
-    id: cerrar
-    from: 'on'
-    to: 'off'
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: salir
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_entrada
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_entrada
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: liberar
-      - |-
-        {{ not (is_state('light.zigbee_ikea_tradfri_group_01', 'on') and states('input_text.light01_real_entrada') == ('t' ~ states['light.zigbee_ikea_tradfri_group_01'].last_changed.isoformat())) }}
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_entrada
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_entrada
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: dormir
-      sequence:
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'light.zigbee_ikea_tradfri_group_01' in label_entities('cortesia') and area_id('light.zigbee_ikea_tradfri_group_01') == 'entrada' }}
-        - |-
-          {{ is_state('light.zigbee_ikea_tradfri_group_01', 'on') and states('input_text.light01_real_entrada') == ('t' ~ states['light.zigbee_ikea_tradfri_group_01'].last_changed.isoformat()) }}
-        then:
-        - action: light.turn_off
-          target:
-            entity_id: light.zigbee_ikea_tradfri_group_01
-          continue_on_error: true
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_entrada
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_entrada
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: cerrar
-      - condition: state
-        entity_id: input_boolean.light01_real
-        state: 'on'
-      - |-
-        {{ 'light.zigbee_ikea_tradfri_group_01' in label_entities('cortesia') and area_id('light.zigbee_ikea_tradfri_group_01') == 'entrada' }}
-      - |-
-        {{ is_state('light.zigbee_ikea_tradfri_group_01', 'on') and states('input_text.light01_real_entrada') == ('t' ~ states['light.zigbee_ikea_tradfri_group_01'].last_changed.isoformat()) }}
-      - condition: state
-        entity_id: binary_sensor.matter_yale_linus_01_door
-        state: 'off'
-      sequence:
-      - action: timer.start
-        target:
-          entity_id: timer.light01_real_entrada
-        data:
-          duration: '{{ states(''input_number.cortesia_entrada_segundos'') | int(0) or 15 }}'
-    - conditions:
-      - condition: trigger
-        id: fin
-      - condition: state
-        entity_id: timer.light01_real_entrada
-        state: idle
-      - condition: state
-        entity_id: binary_sensor.matter_yale_linus_01_door
-        state: 'off'
-      sequence:
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'light.zigbee_ikea_tradfri_group_01' in label_entities('cortesia') and area_id('light.zigbee_ikea_tradfri_group_01') == 'entrada' }}
-        - |-
-          {{ is_state('light.zigbee_ikea_tradfri_group_01', 'on') and states('input_text.light01_real_entrada') == ('t' ~ states['light.zigbee_ikea_tradfri_group_01'].last_changed.isoformat()) }}
-        then:
-        - action: light.turn_off
-          target:
-            entity_id: light.zigbee_ikea_tradfri_group_01
-          continue_on_error: true
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_entrada
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_entrada
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: abrir
-      - condition: state
-        entity_id: input_boolean.light01_real
-        state: 'on'
-      - |-
-        {{ 'light.zigbee_ikea_tradfri_group_01' in label_entities('cortesia') and area_id('light.zigbee_ikea_tradfri_group_01') == 'entrada' }}
-      - condition: state
-        entity_id: binary_sensor.matter_yale_linus_01_door
-        state: 'on'
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_entrada
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'light.zigbee_ikea_tradfri_group_01' in label_entities('cortesia') and area_id('light.zigbee_ikea_tradfri_group_01') == 'entrada' }}
-        - condition: state
-          entity_id: binary_sensor.matter_yale_linus_01_door
-          state: 'on'
-        - condition: state
-          entity_id: light.zigbee_ikea_tradfri_group_01
-          state: 'off'
-        then:
-        - action: input_text.set_value
-          target:
-            entity_id: input_text.light01_real_entrada
-          data:
-            value: '-'
-        - action: light.turn_on
-          target:
-            entity_id: light.zigbee_ikea_tradfri_group_01
-          data:
-            brightness_pct: 100
-          continue_on_error: true
-        - wait_template: '{{ is_state(''light.zigbee_ikea_tradfri_group_01'', ''on'') }}'
-          timeout: 00:00:05
-          continue_on_timeout: true
-        - if:
-          - condition: state
-            entity_id: input_boolean.light01_real
-            state: 'on'
-          - condition: state
-            entity_id: light.zigbee_ikea_tradfri_group_01
-            state: 'on'
-          - '{{ wait.completed }}'
-          then:
-          - action: input_text.set_value
-            target:
-              entity_id: input_text.light01_real_entrada
-            data:
-              value: '{{ ''t'' ~ states[''light.zigbee_ikea_tradfri_group_01''].last_changed.isoformat() }}'
-- id: light01_real_living_2
-  alias: LIGHT-01 · REAL · Living 2
-  mode: queued
-  max: 20
-  triggers:
-  - trigger: state
-    entity_id: input_boolean.light01_real
-    id: salir
-    to: 'off'
-  - trigger: state
-    entity_id: binary_sensor.matter_yale_linus_01_door
-    id: abrir
-    from: 'off'
-    to: 'on'
-  - trigger: state
-    entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-    id: liberar
-    from: 'on'
-    to: null
-  - trigger: event
-    event_type: timer.finished
-    event_data:
-      entity_id: timer.light01_real_living_2
-    id: fin
-  - trigger: event
-    event_type: light01_dormir
-    id: dormir
-  - trigger: state
-    entity_id: media_player.my_box_2
-    id: tv
-    to: 'on'
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: salir
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_living_2
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: liberar
-      - |-
-        {{ not (is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat())) }}
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_living_2
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: dormir
-      sequence:
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-        - |-
-          {{ is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat()) }}
-        then:
-        - action: switch.turn_off
-          target:
-            entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-          continue_on_error: true
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_living_2
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: tv
-      sequence:
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-        - |-
-          {{ is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat()) }}
-        then:
-        - action: switch.turn_off
-          target:
-            entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-          continue_on_error: true
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_living_2
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: fin
-      - condition: state
-        entity_id: timer.light01_real_living_2
-        state: idle
-      sequence:
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-        - |-
-          {{ is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat()) }}
-        then:
-        - action: switch.turn_off
-          target:
-            entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-          continue_on_error: true
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.light01_real_living_2
-        data:
-          value: '-'
-    - conditions:
-      - condition: trigger
-        id: abrir
-      - condition: state
-        entity_id: input_boolean.light01_real
-        state: 'on'
-      - |-
-        {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-      - condition: state
-        entity_id: binary_sensor.matter_yale_linus_01_door
-        state: 'on'
-      - condition: state
-        entity_id: media_player.my_box_2
-        state: 'off'
-      sequence:
-      - action: timer.cancel
-        target:
-          entity_id: timer.light01_real_living_2
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-        - condition: state
-          entity_id: binary_sensor.matter_yale_linus_01_door
-          state: 'on'
-        - condition: state
-          entity_id: media_player.my_box_2
-          state: 'off'
-        - condition: state
-          entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-          state: 'off'
-        then:
-        - action: input_text.set_value
-          target:
-            entity_id: input_text.light01_real_living_2
-          data:
-            value: '-'
-        - action: switch.turn_on
-          target:
-            entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-          continue_on_error: true
-        - wait_template: '{{ is_state(''switch.wifi_muvit_miosmp009na_01_socket_1'', ''on'') }}'
-          timeout: 00:00:05
-          continue_on_timeout: true
-        - if:
-          - condition: state
-            entity_id: input_boolean.light01_real
-            state: 'on'
-          - condition: state
-            entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-            state: 'on'
-          - '{{ wait.completed }}'
-          then:
-          - action: input_text.set_value
-            target:
-              entity_id: input_text.light01_real_living_2
-            data:
-              value: |-
-                {{ 't' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat() }}
-      - if:
-        - condition: state
-          entity_id: input_boolean.light01_real
-          state: 'on'
-        - |-
-          {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-        - |-
-          {{ is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat()) }}
-        then:
-        - if:
-          - condition: state
-            entity_id: media_player.my_box_2
-            state: 'off'
-          then:
-          - action: timer.start
-            target:
-              entity_id: timer.light01_real_living_2
-            data:
-              duration: '{{ states(''input_number.cortesia_living_2_segundos'') | int(0) or 180 }}'
-          else:
-          - if:
-            - condition: state
-              entity_id: input_boolean.light01_real
-              state: 'on'
-            - |-
-              {{ 'switch.wifi_muvit_miosmp009na_01_socket_1' in label_entities('cortesia') and area_id('switch.wifi_muvit_miosmp009na_01_socket_1') == 'living_2' }}
-            - |-
-              {{ is_state('switch.wifi_muvit_miosmp009na_01_socket_1', 'on') and states('input_text.light01_real_living_2') == ('t' ~ states['switch.wifi_muvit_miosmp009na_01_socket_1'].last_changed.isoformat()) }}
-            then:
-            - action: switch.turn_off
-              target:
-                entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-              continue_on_error: true
-          - action: timer.cancel
-            target:
-              entity_id: timer.light01_real_living_2
-          - action: input_text.set_value
-            target:
-              entity_id: input_text.light01_real_living_2
-            data:
-              value: '-'
 - id: light01_inicializar
   alias: LIGHT-01 · Inicializar duraciones sin configurar
   triggers:
@@ -475,6 +40,261 @@ automation:
         entity_id: input_number.cortesia_living_2_segundos
       data:
         value: 180
+  - if:
+    - '{{ states(''input_number.cortesia_resto_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      data:
+        value: 180
+      target:
+        entity_id: input_number.cortesia_resto_segundos
+- id: light01_real_entrada
+  alias: LIGHT-01 · REAL · Entrada
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cerrar
+    from: 'on'
+    to: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_entrada
+    - conditions:
+      - condition: trigger
+        id: cerrar
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - '{{ states(''timer.light01_real_entrada'') in [''active'',''paused''] }}'
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.light01_real_entrada
+        data:
+          duration: '{{ states(''input_number.cortesia_entrada_segundos'') | int(0) or 15 }}'
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) == 'entrada' and is_state(e,'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - condition: template
+        value_template: |-
+          {{ destinos | length > 0 or states('timer.light01_real_entrada') in ['active','paused'] }}
+      - if: '{{ trigger.id == ''desbloqueo'' or is_state(''timer.light01_real_entrada'',''idle'') }}'
+        then:
+        - action: timer.start
+          target:
+            entity_id: timer.light01_real_entrada
+          data:
+            duration: '{{ states(''input_number.cortesia_entrada_segundos'') | int(0) or 15 }}'
+      - if: |-
+          {{ is_state('binary_sensor.matter_yale_linus_01_door','on') and is_state('timer.light01_real_entrada','active') }}
+        then:
+        - action: timer.pause
+          target:
+            entity_id: timer.light01_real_entrada
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_entrada
+- id: light01_real_living_2
+  alias: LIGHT-01 · REAL · Living 2
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: state
+    entity_id: media_player.my_box_2
+    id: tv
+    to: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+        - tv
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_living_2
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - '{{ is_state(''media_player.my_box_2'',''off'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) == 'living_2' and is_state(e,'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - condition: template
+        value_template: |-
+          {{ destinos | length > 0 or states('timer.light01_real_living_2') in ['active','paused'] }}
+      - if: '{{ trigger.id == ''desbloqueo'' or is_state(''timer.light01_real_living_2'',''idle'') }}'
+        then:
+        - action: timer.start
+          target:
+            entity_id: timer.light01_real_living_2
+          data:
+            duration: '{{ states(''input_number.cortesia_living_2_segundos'') | int(0) or 180 }}'
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_living_2
+- id: light01_real_resto
+  alias: LIGHT-01 · REAL · Otras zonas
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_resto
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in label_entities('cortesia') and e.split('.')[0] in ['light','switch'] and e not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01'] and area_id(e) not in ['entrada','living_2'] and is_state(e,'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - condition: template
+        value_template: |-
+          {{ destinos | length > 0 or states('timer.light01_real_resto') in ['active','paused'] }}
+      - if: '{{ trigger.id == ''desbloqueo'' or is_state(''timer.light01_real_resto'',''idle'') }}'
+        then:
+        - action: timer.start
+          target:
+            entity_id: timer.light01_real_resto
+          data:
+            duration: '{{ states(''input_number.cortesia_resto_segundos'') | int(0) or 180 }}'
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_resto
 input_number:
   cortesia_entrada_segundos:
     name: Cortesía Entrada · duración
@@ -492,3 +312,56 @@ input_number:
     unit_of_measurement: s
     mode: box
     icon: mdi:timer-cog-outline
+  cortesia_resto_segundos:
+    name: Cortesía otras zonas · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+script:
+  light01_cortesia_individual:
+    alias: LIGHT-01 · Encendido individual
+    mode: parallel
+    max: 64
+    sequence:
+    - condition: template
+      value_template: |-
+        {{ is_state('input_boolean.light01_real','on') and destino in label_entities('cortesia') and destino.split('.')[0] in ['light','switch'] and destino not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01']
+           and is_state(destino,'off')
+           and states(reloj) in ['active','paused']
+           and (area_id(destino) != 'living_2' or is_state('media_player.my_box_2','off')) }}
+    - choose:
+      - conditions: '{{ destino.startswith(''light.'') and area_id(destino) == ''entrada'' }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: '{{ destino }}'
+          data:
+            brightness_pct: 100
+      default:
+      - action: homeassistant.turn_on
+        target:
+          entity_id: '{{ destino }}'
+    - wait_template: '{{ is_state(destino,''on'') }}'
+      timeout: 00:00:05
+      continue_on_timeout: false
+    - variables:
+        marca: '{{ ''t'' ~ states[destino].last_changed.isoformat() }}'
+    - wait_template: |-
+        {{ not is_state('input_boolean.light01_real','on')
+           or not is_state(destino,'on')
+           or marca != ('t' ~ states[destino].last_changed.isoformat())
+           or is_state(reloj,'idle')
+           or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on')) }}
+    - condition: template
+      value_template: |-
+        {{ is_state('input_boolean.light01_real','on') and destino in label_entities('cortesia') and destino.split('.')[0] in ['light','switch'] and destino not in ['switch.alias_caldera','switch.wifi_shelly_1_mini_gen3_01']
+           and is_state(destino,'on')
+           and marca == ('t' ~ states[destino].last_changed.isoformat())
+           and (is_state(reloj,'idle')
+                or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on'))) }}
+    - action: homeassistant.turn_off
+      target:
+        entity_id: '{{ destino }}'

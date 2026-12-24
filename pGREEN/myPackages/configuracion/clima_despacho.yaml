@@ -1,0 +1,67 @@
+# GREEN · Solo lectura. La validez numérica no garantiza la antigüedad del dato.
+template:
+- sensor:
+  - name: CFG Temperatura Despacho
+    unique_id: cfg_temperatura_despacho
+    default_entity_id: sensor.cfg_temperatura_despacho
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    icon: mdi:thermometer
+    availability: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ is_number(lectura('despacho', 'temperature')) }}
+    state: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ lectura('despacho', 'temperature') | float(none) }}
+    attributes:
+      fuente_configurada: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('despacho', 'temperature') }}
+      fuente_activa: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('despacho', 'temperature') if is_number(lectura('despacho', 'temperature')) else 'ninguna' }}
+  - name: CFG Humedad Despacho
+    unique_id: cfg_humedad_despacho
+    default_entity_id: sensor.cfg_humedad_despacho
+    device_class: humidity
+    state_class: measurement
+    unit_of_measurement: '%'
+    icon: mdi:water-percent
+    availability: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ is_number(lectura('despacho', 'humidity')) }}
+    state: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ lectura('despacho', 'humidity') | float(none) }}
+    attributes:
+      fuente_configurada: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('despacho', 'humidity') }}
+      fuente_activa: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('despacho', 'humidity') if is_number(lectura('despacho', 'humidity')) else 'ninguna' }}
+  - name: CFG Sensacion Termica Despacho
+    unique_id: cfg_sensacion_termica_despacho
+    default_entity_id: sensor.cfg_sensacion_termica_despacho
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    icon: mdi:thermometer-lines
+    availability: '{{ is_number(states(''sensor.cfg_temperatura_despacho'')) and is_number(states(''sensor.cfg_humedad_despacho'')) }}'
+    state: >-
+      {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+
+      {{ macro_sensacion_termica('sensor.cfg_temperatura_despacho', 'sensor.cfg_humedad_despacho') | trim | float(none) }}
+    attributes:
+      algoritmo: Heat Index historico
+      temperatura_fuente: sensor.cfg_temperatura_despacho
+      humedad_fuente: sensor.cfg_humedad_despacho

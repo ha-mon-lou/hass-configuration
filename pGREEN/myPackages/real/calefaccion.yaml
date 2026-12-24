@@ -1,0 +1,14 @@
+############################################################
+# REAL - CALEFACCION
+# Caldera De Dietrich Naneo S
+# Shelly 1 Mini Gen3
+# MAC: 30:30:F9:E9:19:08
+# Control exclusivo desde GREEN
+############################################################
+
+switch:
+  - platform: group
+    name: "Alias Caldera"
+    unique_id: alias_caldera
+    entities:
+      - switch.wifi_shelly_1_mini_gen3_01

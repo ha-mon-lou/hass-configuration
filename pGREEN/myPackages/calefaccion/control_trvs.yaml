@@ -1,0 +1,102 @@
+# GREEN · El paquete activo define switch.alias_caldera. IDs históricos por compatibilidad.
+template:
+  - binary_sensor:
+      - name: Calefacción permitida
+        unique_id: green_calefaccion_permitida
+        default_entity_id: binary_sensor.calefaccion_permitida
+        availability: >-
+          {% set p = [states('input_boolean.invierno'), states('input_boolean.calefaccion'),
+                      states('schedule.calefaccion_schedule')] %}
+          {{ 'off' in p or p == ['on','on','on'] }}
+        state: >
+          {{ is_state('input_boolean.invierno','on')
+             and is_state('input_boolean.calefaccion','on')
+             and is_state('schedule.calefaccion_schedule','on') }}
+
+      - name: Demanda calefacción
+        unique_id: green_demanda_calefaccion
+        default_entity_id: binary_sensor.demanda_calefaccion
+        device_class: heat
+        # Una petición válida basta. Para negarla hay que conocer todo el grupo.
+        availability: >-
+          {% set ids = state_attr('group.lista_trvs','entity_id') or [] %}
+          {% set ns = namespace(completa=ids | count > 0, pide=false) %}
+          {% for id in ids %}
+            {% set modo = states(id) %}
+            {% set accion = state_attr(id,'hvac_action') %}
+            {% if modo in ['heat','auto'] and accion == 'heating' %}
+              {% set ns.pide = true %}
+            {% elif modo != 'off' and not (modo in ['heat','auto'] and accion == 'idle') %}
+              {% set ns.completa = false %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.pide or ns.completa }}
+        state: >
+          {{ expand('group.lista_trvs')
+             | selectattr('state','in',['heat','auto'])
+             | selectattr('attributes.hvac_action','defined')
+             | selectattr('attributes.hvac_action','eq','heating')
+             | list | count > 0 }}
+        attributes:
+          radiadores: >
+            {{ expand('group.lista_trvs')
+               | selectattr('state','in',['heat','auto'])
+               | selectattr('attributes.hvac_action','defined')
+               | selectattr('attributes.hvac_action','eq','heating')
+               | map(attribute='entity_id') | list }}
+
+      # La espera se mide desde el inicio de la incertidumbre continua.
+      - name: Calefacción espera agotada
+        unique_id: green_calefaccion_espera_agotada
+        default_entity_id: binary_sensor.calefaccion_espera_agotada
+        delay_on:
+          seconds: 120
+        state: >-
+          {% set p = states('binary_sensor.calefaccion_permitida') %}
+          {% set d = states('binary_sensor.demanda_calefaccion') %}
+          {{ p != 'off' and d != 'off' and not (p == 'on' and d == 'on') }}
+
+      - name: Orden caldera Shadow
+        unique_id: green_orden_caldera_shadow
+        default_entity_id: binary_sensor.orden_caldera_shadow
+        # Orden no disponible durante la gracia = no accionar el alias.
+        availability: >-
+          {% set p = states('binary_sensor.calefaccion_permitida') %}
+          {% set d = states('binary_sensor.demanda_calefaccion') %}
+          {{ p == 'off' or d == 'off' or (p == 'on' and d == 'on')
+             or is_state('binary_sensor.calefaccion_espera_agotada','on') }}
+        state: >
+          {{ is_state('binary_sensor.calefaccion_permitida','on')
+             and is_state('binary_sensor.demanda_calefaccion','on') }}
+
+automation:
+  - id: green_caldera_solo_shadow
+    alias: GREEN · Control de caldera por alias
+    mode: restart
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:
+          - binary_sensor.orden_caldera_shadow
+          - switch.alias_caldera
+        to: null
+      - trigger: time_pattern
+        minutes: "/1"
+    actions:
+      - condition: template
+        value_template: >-
+          {% set actual = states("switch.alias_caldera") %}
+          {% set objetivo = states('binary_sensor.orden_caldera_shadow') %}
+          {{ (objetivo == 'off' and actual in ['on','unknown']) or (objetivo == 'on' and actual == 'off') }}
+      - choose:
+          - conditions: "{{ is_state('binary_sensor.orden_caldera_shadow','on') }}"
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.alias_caldera
+          - conditions: "{{ is_state('binary_sensor.orden_caldera_shadow','off') }}"
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.alias_caldera

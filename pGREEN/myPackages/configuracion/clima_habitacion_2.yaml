@@ -1,0 +1,130 @@
+# Sensores de habitación 2. Solo lectura.
+# La selección de fuente es independiente para cada medición.
+# La validez numérica no garantiza que la lectura sea reciente.
+template:
+  - sensor:
+      - name: "CFG Sensacion Termica Habitacion 2"
+        unique_id: cfg_sensacion_termica_habitacion_2
+        default_entity_id: sensor.cfg_sensacion_termica_habitacion_2
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer-lines
+        availability: >-
+          {% set t = states('sensor.cfg_temperatura_habitacion_2') %}
+          {% set h = states('sensor.cfg_humedad_habitacion_2') %}
+          {{ is_number(t) and is_number(h)
+             and 0 <= (h | float(-1)) <= 100 }}
+        state: >-
+          {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+          {{ macro_sensacion_termica(
+            'sensor.cfg_temperatura_habitacion_2',
+            'sensor.cfg_humedad_habitacion_2'
+          ) | trim | float(none) }}
+        attributes:
+          algoritmo: "Heat Index historico"
+          temperatura_fuente: sensor.cfg_temperatura_habitacion_2
+          humedad_fuente: sensor.cfg_humedad_habitacion_2
+
+  - sensor:
+      - name: "CFG Temperatura Habitacion 2"
+        unique_id: cfg_temperatura_habitacion_2
+        default_entity_id: sensor.cfg_temperatura_habitacion_2
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer
+        availability: >-
+          {{ is_number(states('sensor.zigbee_sonoff_snzb02_01_temperature')) or
+             is_number(states('sensor.netatmo_coach_temperature')) }}
+        state: >-
+          {% if is_number(states('sensor.zigbee_sonoff_snzb02_01_temperature')) %}
+            {{ states('sensor.zigbee_sonoff_snzb02_01_temperature') | float(none) }}
+          {% elif is_number(states('sensor.netatmo_coach_temperature')) %}
+            {{ states('sensor.netatmo_coach_temperature') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.zigbee_sonoff_snzb02_01_temperature')) %}
+              sensor.zigbee_sonoff_snzb02_01_temperature
+            {% elif is_number(states('sensor.netatmo_coach_temperature')) %}
+              sensor.netatmo_coach_temperature
+            {% else %}
+              ninguna
+            {% endif %}
+
+      - name: "CFG Humedad Habitacion 2"
+        unique_id: cfg_humedad_habitacion_2
+        default_entity_id: sensor.cfg_humedad_habitacion_2
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        icon: mdi:water-percent
+        availability: >-
+          {{ is_number(states('sensor.zigbee_sonoff_snzb02_01_humidity')) or
+             is_number(states('sensor.netatmo_coach_humidity')) }}
+        state: >-
+          {% if is_number(states('sensor.zigbee_sonoff_snzb02_01_humidity')) %}
+            {{ states('sensor.zigbee_sonoff_snzb02_01_humidity') | float(none) }}
+          {% elif is_number(states('sensor.netatmo_coach_humidity')) %}
+            {{ states('sensor.netatmo_coach_humidity') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.zigbee_sonoff_snzb02_01_humidity')) %}
+              sensor.zigbee_sonoff_snzb02_01_humidity
+            {% elif is_number(states('sensor.netatmo_coach_humidity')) %}
+              sensor.netatmo_coach_humidity
+            {% else %}
+              ninguna
+            {% endif %}
+
+      - name: "CFG CO2 Habitacion 2"
+        unique_id: cfg_co2_habitacion_2
+        default_entity_id: sensor.cfg_co2_habitacion_2
+        device_class: carbon_dioxide
+        state_class: measurement
+        unit_of_measurement: "ppm"
+        icon: mdi:molecule-co2
+        availability: >-
+          {{ is_number(states('sensor.netatmo_coach_carbon_dioxide')) }}
+        state: >-
+          {% if is_number(states('sensor.netatmo_coach_carbon_dioxide')) %}
+            {{ states('sensor.netatmo_coach_carbon_dioxide') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.netatmo_coach_carbon_dioxide')) %}
+              sensor.netatmo_coach_carbon_dioxide
+            {% else %}
+              ninguna
+            {% endif %}
+
+      - name: "CFG Ruido Habitacion 2"
+        unique_id: cfg_ruido_habitacion_2
+        default_entity_id: sensor.cfg_ruido_habitacion_2
+        device_class: sound_pressure
+        state_class: measurement
+        unit_of_measurement: "dB"
+        icon: mdi:volume-high
+        availability: >-
+          {{ is_number(states('sensor.netatmo_coach_noise')) }}
+        state: >-
+          {% if is_number(states('sensor.netatmo_coach_noise')) %}
+            {{ states('sensor.netatmo_coach_noise') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.netatmo_coach_noise')) %}
+              sensor.netatmo_coach_noise
+            {% else %}
+              ninguna
+            {% endif %}

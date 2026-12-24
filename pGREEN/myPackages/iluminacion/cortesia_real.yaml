@@ -1,0 +1,612 @@
+# LIGHT-01 · REAL · Etiquetas de entidad luz y cortesia en luces y tomas de iluminación.
+input_boolean:
+  light01_real:
+    name: LIGHT-01 · Permitir iluminación real
+    icon: mdi:lightbulb-auto
+    initial: false
+  light01_real_entrada:
+    name: Cortesía pendiente · Entrada
+    initial: false
+  light01_real_living_2:
+    name: Cortesía pendiente · Living 2
+    initial: false
+  light01_real_resto:
+    name: Cortesía pendiente · Otras zonas
+    initial: false
+timer:
+  light01_real_entrada:
+    name: LIGHT-01 · Tiempo real Entrada
+    restore: false
+    duration: 00:00:15
+  light01_real_living_2:
+    name: LIGHT-01 · Tiempo real Living 2
+    restore: false
+    duration: 00:03:00
+  light01_real_resto:
+    name: LIGHT-01 · Otras zonas
+    restore: false
+    duration: 00:03:00
+  light01_bloqueo:
+    name: Bloqueo Yale
+    duration: 00:00:15
+    restore: false
+automation:
+- id: light01_inicializar
+  alias: LIGHT-01 · Inicializar duraciones sin configurar
+  triggers:
+  - trigger: homeassistant
+    event: start
+  actions:
+  - if:
+    - '{{ states(''input_number.cortesia_entrada_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.cortesia_entrada_segundos
+      data:
+        value: 15
+  - if:
+    - '{{ states(''input_number.cortesia_living_2_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.cortesia_living_2_segundos
+      data:
+        value: 180
+  - if:
+    - '{{ states(''input_number.cortesia_resto_segundos'') | int(-1) == 0 }}'
+    then:
+    - action: input_number.set_value
+      data:
+        value: 180
+      target:
+        entity_id: input_number.cortesia_resto_segundos
+- id: light01_real_entrada
+  alias: LIGHT-01 · REAL · Entrada
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: bloqueo
+    to: locked
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cerrar
+    from: 'on'
+    to: 'off'
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.light01_real_entrada
+    id: fin
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_entrada
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_entrada
+    - conditions:
+      - condition: trigger
+        id:
+        - bloqueo
+        - cerrar
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: input_boolean.light01_real_entrada
+        state: 'on'
+      - condition: state
+        entity_id: timer.light01_real_entrada
+        state: idle
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.light01_real_entrada
+        data:
+          duration: '{{ states(''input_number.cortesia_entrada_segundos'') | int(0) or 15 }}'
+    - conditions:
+      - condition: trigger
+        id: fin
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: timer.light01_real_entrada
+        state: idle
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_entrada
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) == 'entrada'
+                    and is_state(e, 'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_entrada
+      - condition: template
+        value_template: '{{ destinos | length > 0 }}'
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.light01_real_entrada
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_entrada
+                pendiente: input_boolean.light01_real_entrada
+- id: light01_real_living_2
+  alias: LIGHT-01 · REAL · Living 2
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: state
+    entity_id: media_player.my_box_2
+    id: tv
+    to: 'on'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: bloqueo
+    to: locked
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cerrar
+    from: 'on'
+    to: 'off'
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.light01_real_living_2
+    id: fin
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+        - tv
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_living_2
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_living_2
+    - conditions:
+      - condition: trigger
+        id:
+        - bloqueo
+        - cerrar
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: input_boolean.light01_real_living_2
+        state: 'on'
+      - condition: state
+        entity_id: timer.light01_real_living_2
+        state: idle
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.light01_real_living_2
+        data:
+          duration: '{{ states(''input_number.cortesia_living_2_segundos'') | int(0) or 180 }}'
+    - conditions:
+      - condition: trigger
+        id: fin
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: timer.light01_real_living_2
+        state: idle
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_living_2
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - '{{ is_state(''media_player.my_box_2'',''off'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) == 'living_2'
+                    and is_state(e, 'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_living_2
+      - condition: template
+        value_template: '{{ destinos | length > 0 }}'
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.light01_real_living_2
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_living_2
+                pendiente: input_boolean.light01_real_living_2
+- id: light01_real_resto
+  alias: LIGHT-01 · REAL · Otras zonas
+  mode: queued
+  max: 20
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: salir
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: desbloqueo
+    from: locked
+    to:
+    - unlocking
+    - unlocked
+    - opening
+    - open
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: abrir
+    from: 'off'
+    to: 'on'
+  - trigger: event
+    event_type: light01_dormir
+    id: dormir
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: bloqueo
+    to: locked
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cerrar
+    from: 'on'
+    to: 'off'
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.light01_real_resto
+    id: fin
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - salir
+        - dormir
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_resto
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_resto
+    - conditions:
+      - condition: trigger
+        id:
+        - bloqueo
+        - cerrar
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: input_boolean.light01_real_resto
+        state: 'on'
+      - condition: state
+        entity_id: timer.light01_real_resto
+        state: idle
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.light01_real_resto
+        data:
+          duration: '{{ states(''input_number.cortesia_resto_segundos'') | int(0) or 180 }}'
+    - conditions:
+      - condition: trigger
+        id: fin
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - condition: state
+        entity_id: timer.light01_real_resto
+        state: idle
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.light01_real_resto
+    - conditions:
+      - condition: trigger
+        id:
+        - abrir
+        - desbloqueo
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      sequence:
+      - variables:
+          destinos: |-
+            {% set ns = namespace(ids=[]) %}
+            {% set luces = label_entities('luz') %}
+            {% for e in label_entities('cortesia') %}
+              {% if e in luces
+                    and e.split('.')[0] in ['light', 'switch']
+                    and area_id(e) not in ['entrada','living_2']
+                    and is_state(e, 'off') %}
+                {% set ns.ids = ns.ids + [e] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - action: timer.cancel
+        target:
+          entity_id: timer.light01_real_resto
+      - condition: template
+        value_template: '{{ destinos | length > 0 }}'
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.light01_real_resto
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.light01_cortesia_individual
+            data:
+              variables:
+                destino: '{{ repeat.item }}'
+                reloj: timer.light01_real_resto
+                pendiente: input_boolean.light01_real_resto
+- id: light01_bloqueo
+  alias: LIGHT-01 · Bloquear tras 15 s de puerta cerrada
+  mode: restart
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cerrar
+    from: 'on'
+    to: 'off'
+  - trigger: state
+    entity_id: binary_sensor.matter_yale_linus_01_door
+    id: cancelar
+    to:
+    - 'on'
+    - unknown
+    - unavailable
+  - trigger: state
+    entity_id: input_boolean.light01_real
+    id: cancelar
+    to: 'off'
+  - trigger: state
+    entity_id: lock.matter_yale_linus_01
+    id: cancelar
+    to:
+    - locked
+    - locking
+    - unlocking
+    - opening
+    - unknown
+    - unavailable
+    - jammed
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: cerrar
+      - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state:
+        - unlocked
+        - open
+      sequence:
+      - action: timer.start
+        target:
+          entity_id: timer.light01_bloqueo
+      - delay: 00:00:15
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.light01_real
+        state: 'on'
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state:
+        - unlocked
+        - open
+      - action: lock.lock
+        target:
+          entity_id: lock.matter_yale_linus_01
+    default:
+    - action: timer.cancel
+      target:
+        entity_id: timer.light01_bloqueo
+input_number:
+  cortesia_entrada_segundos:
+    name: Cortesía Entrada · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+  cortesia_living_2_segundos:
+    name: Cortesía Living 2 · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+  cortesia_resto_segundos:
+    name: Cortesía otras zonas · duración
+    min: 0
+    max: 1800
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-cog-outline
+script:
+  light01_cortesia_individual:
+    alias: LIGHT-01 · Encendido individual
+    mode: parallel
+    max: 64
+    sequence:
+    - condition: template
+      value_template: |-
+        {{ is_state('input_boolean.light01_real','on')
+           and destino in label_entities('cortesia')
+           and destino in label_entities('luz')
+           and destino.split('.')[0] in ['light', 'switch']
+           and is_state(destino,'off')
+           and is_state(pendiente,'on')
+           and (area_id(destino) != 'living_2' or is_state('media_player.my_box_2','off')) }}
+    - choose:
+      - conditions: '{{ destino.startswith(''light.'') and area_id(destino) == ''entrada'' }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: '{{ destino }}'
+          data:
+            brightness_pct: 100
+      default:
+      - action: homeassistant.turn_on
+        target:
+          entity_id: '{{ destino }}'
+    - wait_template: '{{ is_state(destino,''on'') }}'
+      timeout: 00:00:05
+      continue_on_timeout: false
+    - variables:
+        marca: '{{ ''t'' ~ states[destino].last_changed.isoformat() }}'
+    - wait_template: |-
+        {{ not is_state('input_boolean.light01_real','on')
+           or not is_state(destino,'on')
+           or marca != ('t' ~ states[destino].last_changed.isoformat())
+           or is_state(pendiente,'off')
+           or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on')) }}
+    - condition: template
+      value_template: |-
+        {{ is_state('input_boolean.light01_real','on')
+           and destino in label_entities('cortesia')
+           and destino in label_entities('luz')
+           and destino.split('.')[0] in ['light', 'switch']
+           and is_state(destino,'on')
+           and marca == ('t' ~ states[destino].last_changed.isoformat())
+           and (is_state(pendiente,'off')
+                or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on'))) }}
+    - action: homeassistant.turn_off
+      target:
+        entity_id: '{{ destino }}'

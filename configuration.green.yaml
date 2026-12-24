@@ -6,6 +6,7 @@ default_config:
 frontend:
   themes: !include_dir_merge_named pGREEN/themes
 
+automation manual: !include_dir_merge_list pGREEN/myAutomation
 automation: !include pGREEN/automations.yaml
 script: !include pGREEN/scripts.yaml
 scene: !include pGREEN/scenes.yaml

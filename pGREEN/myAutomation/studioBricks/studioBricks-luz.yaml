@@ -6,7 +6,7 @@
   description: "Al encender luz, secuencia de encendido"
   triggers:
     - trigger: state
-      entity_id: switch.regleta_antela_socket_3
+      entity_id: switch.wifi_regleta_antela_socket_3
       to: "on"  
   conditions: []
   actions:
@@ -15,19 +15,19 @@
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_5
+            entity_id: switch.wifi_regleta_antela_socket_5
         - delay: 00:00:01
         - action: switch.turn_on
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_1
+            entity_id: switch.wifi_regleta_antela_socket_1
         - delay: 00:00:01
         - action: switch.turn_on
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_2
+            entity_id: switch.wifi_regleta_antela_socket_2
   mode: single
 
 - id: "studioBricks.luz.off"
@@ -35,7 +35,7 @@
   description: "Al apagar luz, secuencia de apagado. aire, ultimo, con mas retardo"
   triggers:
     - trigger: state
-      entity_id: switch.regleta_antela_socket_3
+      entity_id: switch.wifi_regleta_antela_socket_3
       to: "off"  
   conditions: []
   actions:
@@ -44,18 +44,18 @@
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_5
+            entity_id: switch.wifi_regleta_antela_socket_5
         - delay: 00:00:02
         - action: switch.turn_off
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_1
+            entity_id: switch.wifi_regleta_antela_socket_1
         - delay: 00:00:02
         - action: switch.turn_off
           metadata: {}
           data: {}
           target:
-            entity_id: switch.regleta_antela_socket_2
+            entity_id: switch.wifi_regleta_antela_socket_2
 
   mode: single

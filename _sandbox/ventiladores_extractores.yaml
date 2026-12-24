@@ -233,7 +233,7 @@ automation:
           entity_id: input_text.extractores_modo_alerta
         data:
           value: "{{ states('input_select.modo_extractores') }}"
-      - service: script.notifica_movil
+      - action: script.notifica_movil
         data:
           title: "Alerta Extractores"
           message: >

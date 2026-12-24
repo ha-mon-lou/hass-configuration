@@ -44,3 +44,6 @@ _doc/history.txt
 
 # Recursos Lovelace gestionados por Marketplace
 /www/community/
+
+# link simbolico
+/configuration.yaml

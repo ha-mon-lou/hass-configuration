@@ -1,0 +1,353 @@
+############################################################
+# PACKAGE COMPLETO - AC PANASONIC ION
+# VERSION BIDIRECCIONAL ROBUSTA
+#
+# FUNCIONAMIENTO:
+#   - climate.aire_acondicionado_virtual = control lógico
+#   - input_select.ac_panasonic_ion_modo = intención ON/OFF
+#   - input_boolean.ac_panasonic_ion_encendido = demanda real
+#   - Meross = alimentación física
+#   - Broadlink = POWER del Panasonic
+#
+# Evita:
+#   - loops entre climate y helper
+#   - IR cuando Meross está apagado
+#   - IR fantasma al sincronizar estados
+############################################################
+
+############################################################
+# HELPERS
+############################################################
+
+input_boolean:
+  ac_panasonic_ion_encendido:
+    name: Estado del A/C
+    icon: mdi:air-conditioner
+
+input_select:
+  ac_panasonic_ion_modo:
+    name: Modo del A/C
+    options:
+      - cool
+      - "off"
+    initial: "off"
+    icon: mdi:fan
+
+input_number:
+  ac_panasonic_ion_temporizador_minutos:
+    name: Temporizador (minutos)
+    min: 1
+    max: 180
+    step: 1
+    unit_of_measurement: "min"
+
+input_text:
+  ac_panasonic_ion_ultima_desconexion:
+    name: Última desconexión del A/C
+
+timer:
+  ac_panasonic_ion_temporizador:
+    duration: "00:00:00"
+
+############################################################
+# SENSORES
+############################################################
+
+template:
+  - sensor:
+      - name: "AC Panasonic Ion Sensacion Termica"
+        unique_id: ac_panasonic_ion_sensacion_termica
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+
+        state: >
+          {{ states('sensor.cfg_sensacion_termica_living_1') | float(0) }}
+
+        availability: >
+          {{ states('sensor.cfg_sensacion_termica_living_1')
+             not in ['unknown', 'unavailable'] }}
+
+############################################################
+# CLIMATE VIRTUAL
+############################################################
+
+climate:
+  - platform: generic_thermostat
+    name: Aire Acondicionado Virtual
+    heater: input_boolean.ac_panasonic_ion_encendido
+    target_sensor: sensor.ac_panasonic_ion_sensacion_termica
+    target_temp: 24
+    min_temp: 18
+    max_temp: 30
+    ac_mode: true
+    cold_tolerance: 0.3
+    hot_tolerance: 0.3
+    min_cycle_duration:
+      minutes: 3
+
+############################################################
+# AUTOMATIZACIONES
+############################################################
+
+automation:
+  ##########################################################
+  # 1. CLIMATE → HELPER MODO
+  #
+  # El climate es la interfaz principal.
+  #
+  # IMPORTANTE:
+  # Se utiliza trigger.to_state.state, no el atributo
+  # hvac_mode.
+  ##########################################################
+
+  - alias: PKG AC Sync Climate a Helper
+
+    trigger:
+      - trigger: state
+        entity_id: climate.aire_acondicionado_virtual
+
+    condition:
+      - condition: template
+        value_template: >
+          {{ trigger.to_state.state in ['cool', 'off'] }}
+
+    action:
+      - choose:
+          ##################################################
+          # CLIMATE → COOL
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: climate.aire_acondicionado_virtual
+                state: cool
+
+              - condition: template
+                value_template: >
+                  {{ states('input_select.ac_panasonic_ion_modo') != 'cool' }}
+
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.ac_panasonic_ion_modo
+                data:
+                  option: cool
+
+          ##################################################
+          # CLIMATE → OFF
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: climate.aire_acondicionado_virtual
+                state: "off"
+
+              - condition: template
+                value_template: >
+                  {{ states('input_select.ac_panasonic_ion_modo') != 'off' }}
+
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.ac_panasonic_ion_modo
+                data:
+                  option: "off"
+
+  ##########################################################
+  # 2. HELPER MODO → CLIMATE
+  #
+  # Permite controlar el sistema desde el helper.
+  #
+  # La condición evita el loop.
+  ##########################################################
+
+  - alias: PKG AC Sync Helper a Climate
+
+    trigger:
+      - trigger: state
+        entity_id: input_select.ac_panasonic_ion_modo
+
+    action:
+      - choose:
+          ##################################################
+          # HELPER → COOL
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: input_select.ac_panasonic_ion_modo
+                state: cool
+
+              - condition: template
+                value_template: >
+                  {{ states('climate.aire_acondicionado_virtual') != 'cool' }}
+
+            sequence:
+              - action: climate.set_hvac_mode
+                target:
+                  entity_id: climate.aire_acondicionado_virtual
+                data:
+                  hvac_mode: cool
+
+          ##################################################
+          # HELPER → OFF
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: input_select.ac_panasonic_ion_modo
+                state: "off"
+
+              - condition: template
+                value_template: >
+                  {{ states('climate.aire_acondicionado_virtual') != 'off' }}
+
+            sequence:
+              - action: climate.set_hvac_mode
+                target:
+                  entity_id: climate.aire_acondicionado_virtual
+                data:
+                  hvac_mode: off
+
+  ##########################################################
+  # 3. DEMANDA DEL THERMOSTAT → IR
+  #
+  # El generic_thermostat utiliza el input_boolean como
+  # salida del termostato.
+  #
+  # SOLO se permite IR si Meross tiene alimentación.
+  #
+  # Si Meross está OFF, el cambio del boolean queda
+  # registrado pero NO se envía ningún IR.
+  ##########################################################
+
+  - alias: PKG AC Ejecutar IR al cambiar demanda
+
+    trigger:
+      - trigger: state
+        entity_id: input_boolean.ac_panasonic_ion_encendido
+
+    condition:
+      - condition: state
+        entity_id: switch.meross_switch_02_outlet
+        state: "on"
+
+    action:
+      - action: script.ac_panasonic_ion_power
+
+  ##########################################################
+  # 4. MEROSS → SINCRONIZACIÓN DEL SISTEMA
+  #
+  # Meross OFF:
+  #   - apagamos climate
+  #   - apagamos demanda
+  #   - NO mandamos IR
+  #
+  # Meross ON:
+  #   - si la intención era COOL:
+  #       recuperamos climate
+  ##########################################################
+
+  - alias: PKG AC Sync Meross a Climate
+
+    trigger:
+      - trigger: state
+        entity_id: switch.meross_switch_02_outlet
+
+    action:
+      - choose:
+          ##################################################
+          # MEROSS OFF
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: switch.meross_switch_02_outlet
+                state: "off"
+
+            sequence:
+              ################################################
+              # Guardamos momento de desconexión
+              ################################################
+
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.ac_panasonic_ion_ultima_desconexion
+                data:
+                  value: "{{ now().strftime('%d/%m/%Y %H:%M:%S') }}"
+
+              ################################################
+              # Apagar climate
+              ################################################
+
+              - action: climate.set_hvac_mode
+                target:
+                  entity_id: climate.aire_acondicionado_virtual
+                data:
+                  hvac_mode: off
+
+              ################################################
+              # Apagar demanda
+              ################################################
+
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.ac_panasonic_ion_encendido
+
+          ##################################################
+          # MEROSS ON
+          #
+          # Solamente recuperamos el sistema si la intención
+          # anterior era COOL.
+          ##################################################
+
+          - conditions:
+              - condition: state
+                entity_id: switch.meross_switch_02_outlet
+                state: "on"
+
+              - condition: state
+                entity_id: input_select.ac_panasonic_ion_modo
+                state: cool
+
+            sequence:
+              - action: climate.set_hvac_mode
+                target:
+                  entity_id: climate.aire_acondicionado_virtual
+                data:
+                  hvac_mode: cool
+
+############################################################
+# SCRIPTS
+############################################################
+
+script:
+  ac_panasonic_ion_power:
+    alias: PKG AC Aire acondicionado power
+
+    mode: restart
+
+    sequence:
+      ########################################################
+      # Asegurar alimentación
+      ########################################################
+
+      - action: switch.turn_on
+        target:
+          entity_id: switch.meross_switch_02_outlet
+
+      ########################################################
+      # Esperar a que el Panasonic tenga alimentación
+      ########################################################
+
+      - delay: "00:00:05"
+
+      ########################################################
+      # POWER IR
+      ########################################################
+
+      - action: script.envia_comando_broadlink
+        data:
+          dispositivo: "aire_acondicionado"
+          comando: "power"

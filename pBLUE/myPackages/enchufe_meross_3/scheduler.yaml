@@ -1,0 +1,56 @@
+# =============================================================================
+# Ciclo encendido/apagado (5 min / 5 min) para Meross Switch 03
+# Activo de 23:00 a 08:00, para ahorro y reducir desgaste del dispositivo
+# conectado.
+#
+# Usa el switch template que ya tienes: switch.meross_switch_03_outlet
+# Guarda esto en tu carpeta de packages (por ejemplo junto al fichero de
+# los sensores de Meross Switch 03) y reinicia Home Assistant.
+# =============================================================================
+
+automation:
+  # ---------------------------------------------------------------------
+  # Fuerza el ENCENDIDO justo al empezar la ventana (23:00)
+  # ---------------------------------------------------------------------
+  - alias: "Enchufe 03 - iniciar ciclo nocturno"
+    id: enchufe_03_iniciar_ciclo_nocturno
+    trigger:
+      - platform: time
+        at: "23:00:00"
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.meross_switch_03_outlet
+
+  # ---------------------------------------------------------------------
+  # Alterna encendido/apagado cada 5 minutos, solo dentro de la ventana
+  # 23:00 - 10:00 (la condición "time" cruza medianoche automáticamente
+  # porque "after" es mayor que "before")
+  # ---------------------------------------------------------------------
+  - alias: "Enchufe 03 - ciclo cada 5 minutos"
+    id: enchufe_03_ciclo_cada_5_min
+    trigger:
+      - platform: time_pattern
+        minutes: "/5"
+    condition:
+      - condition: time
+        after: "23:00:01"
+        before: "09:59:59"
+    action:
+      - service: switch.toggle
+        target:
+          entity_id: switch.meross_switch_03_outlet
+
+  # ---------------------------------------------------------------------
+  # Fuerza el APAGADO al terminar la ventana (08:00), por seguridad,
+  # independientemente de en qué punto del ciclo se quedara
+  # ---------------------------------------------------------------------
+  - alias: "Enchufe 03 - terminar ciclo nocturno"
+    id: enchufe_03_terminar_ciclo_nocturno
+    trigger:
+      - platform: time
+        at: "10:00:00"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.meross_switch_03_outlet

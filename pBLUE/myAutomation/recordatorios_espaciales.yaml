@@ -1,0 +1,47 @@
+- id: "recordatorios_espaciales"
+  alias: Recordatorios espaciales
+  triggers:
+    - trigger: state
+      entity_id:
+        - device_tracker.sm_a155f
+
+  conditions:
+    - condition: template
+      value_template: >
+        {{ trigger.to_state.state not in [
+          'home',
+          'not_home',
+          'unknown',
+          'unavailable'
+        ] }}
+
+  actions:
+    - variables:
+        zona: "{{ trigger.to_state.state }}"
+        lista: "{{ 'todo.' ~ (trigger.to_state.state | lower | replace(' ', '_')) }}"
+
+    - condition: template
+      value_template: >
+        {{ states[lista] is not none }}
+
+    - action: todo.get_items
+      target:
+        entity_id: "{{ lista }}"
+      data:
+        status:
+          - needs_action
+      response_variable: tareas
+
+    - condition: template
+      value_template: >
+        {{ tareas[lista]['items'] | count > 0 }}
+
+    - action: script.notifica_alerta_movil
+      data:
+        title: "📍 {{ zona | title }}"
+        message: >
+          {% for tarea in tareas[lista]['items'] %}
+          • {{ tarea.summary }}
+          {% endfor %}
+
+  mode: single

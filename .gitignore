@@ -59,3 +59,7 @@ custom_components/*
 
 # Recursos Lovelace gestionados por Marketplace
 www/community/*
+
+# link simbolico
+/configuration.yaml
+/zigbee2mqtt/configuration.yaml

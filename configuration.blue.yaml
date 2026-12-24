@@ -1,0 +1,58 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+# https://www.home-assistant.io/integrations/bluetooth
+bluetooth:
+
+# device_tracker: !include device_tracker.yaml
+automation manual: !include_dir_merge_list pBLUE/myAutomation
+automation: !include automations.yaml
+group: !include_dir_merge_named pBLUE/myGroup
+scene: !include scenes.yaml
+sensor manual: !include_dir_merge_list pBLUE/mySensors
+sensor: !include sensores.yaml
+climate: !include climate.yaml
+schedule dir: !include_dir_merge_list pBLUE/mySchedule
+schedule: !include pBLUE/mySchedule/schedulers.yaml
+switch: !include_dir_merge_list pBLUE/mySwitch
+script: !include_dir_merge_named pBLUE/myScripts
+#script: !include scripts.yaml
+recorder: !include recorder.yaml
+influxdb: !include influxdb.yaml
+rest_command: !include rest_commands.yaml
+
+input_boolean: !include pBLUE/myInput/input_booleans.yaml
+input_text: !include pBLUE/myInput/input_texts.yaml
+input_number: !include pBLUE/myInput/input_numbers.yaml
+shell_command: !include pBLUE/myShellCommands/shell_commands.yaml
+
+template: !include_dir_merge_list pBLUE/myTemplate
+
+# timer: !include_dir_merge_named pBLUE/myTimers
+python_script:
+
+logger:
+  default: warning
+  logs:
+    custom_components.bodymiscale: debug
+    homeassistant.components.tuya: debug
+    tuya_iot: debug
+
+homeassistant:
+  packages: !include_dir_named pBLUE/myPackages
+  customize: !include pBLUE/myCustomize/customize_switches.yaml
+
+lovelace:
+  resources:
+    - url: /local/tailwindcss-template-card/dist/tailwindcss-template-card.js
+      type: module
+    - url: /hacsfiles/decluttering-card/decluttering-card.js
+      type: module
+    - url: /hacsfiles/lovelace-body-miscale-card/body-miscale-card.js
+      type: module
+#bodymiscale: !include bodymiscale.yaml
+

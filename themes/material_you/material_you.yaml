@@ -74,11 +74,11 @@ Material You:
   md-ref-typeface-weight-bold: 700
   md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-regular)
   md-sys-typescale-display-large-size: 57px
-  md-sys-typescale-display-large-tracking: '-0.25px'
+  md-sys-typescale-display-large-tracking: -0.25px
   md-sys-typescale-display-large-line-height: 64px
   md-sys-typescale-emphasized-display-large-weight: var(--md-ref-typeface-weight-medium)
   md-sys-typescale-emphasized-display-large-size: 57px
-  md-sys-typescale-emphasized-display-large-tracking: '-0.25px'
+  md-sys-typescale-emphasized-display-large-tracking: -0.25px
   md-sys-typescale-emphasized-display-large-line-height: 64px
   md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-regular)
   md-sys-typescale-display-medium-size: 45px
@@ -439,10 +439,16 @@ Material You:
   md-list-item-pressed-state-layer-opacity: 0.1
   app-header-background-color: var(--md-sys-color-surface)
   app-header-text-color: var(--md-sys-color-on-surface)
+  app-header-selection-bar-color: var(--md-sys-color-primary)
   app-header-edit-text-color: var(--md-sys-color-on-surface-variant)
+  app-header-edit-background-color: var(--md-sys-color-surface-container)
   app-header-border-bottom: none
   margin-title-ltr: 0
   margin-title-rtl: 0
+  header-height: 64px
+  footer-height: 64px
+  mdc-top-app-bar-fixed-box-shadow: none
+  navbar-background: var(--md-sys-color-surface-container)
   ha-dialog-surface-background: var(--md-sys-color-surface-container-high)
   ha-dialog-border-radius: var(--md-sys-shape-corner-extra-large)
   ha-dialog-header-title-font-size: var(--md-sys-typescale-headline-small-size)
@@ -475,6 +481,9 @@ Material You:
   ha-switch-size: 32px
   ha-switch-width: 52px
   ha-switch-thumb-size: 24px
+  ha-entity-toggle-switch-width: 52px
+  ha-entity-toggle-switch-size: 32px
+  ha-entity-toggle-switch-thumb-size: 24px
   ha-switch-thumb-background-color: var(--md-sys-color-outline)
   ha-switch-checked-thumb-background-color: var(--md-sys-color-on-primary)
   ha-switch-thumb-background-color-hover: var(--md-sys-color-on-surface-variant)
@@ -542,6 +551,9 @@ Material You:
   md-assist-chip-outline-color: var(--md-sys-color-outline-variant)
   md-assist-chip-leading-icon-color: var(--md-sys-color-on-secondary-container)
   md-assist-chip-label-text-color: var(--md-sys-color-on-secondary-container)
+  md-assist-chip-hover-label-text-color: var(--md-sys-color-on-secondary-container)
+  md-assist-chip-pressed-label-text-color: var(--md-sys-color-on-secondary-container)
+  md-assist-chip-focus-label-text-color: var(--md-sys-color-on-secondary-container)
   md-assist-chip-hover-state-layer-color: var(--md-sys-color-on-secondary-container)
   md-assist-chip-pressed-state-layer-color: var(--md-sys-color-on-surface-variant)
   hacs-default-icon-color: var(--md-sys-color-primary)
@@ -598,12 +610,6 @@ Material You:
   ha-color-border-neutral-quiet: var(--md-sys-color-outline-variant)
   ha-color-border-neutral-normal: var(--md-sys-color-outline-variant)
   ha-color-border-neutral-loud: var(--md-sys-color-outline-variant)
-  header-height: 64px
-  footer-height: 64px
-  mdc-top-app-bar-fixed-box-shadow: none
-  app-header-edit-background-color: var(--md-sys-color-surface-container)
-  app-header-selection-bar-color: none
-  navbar-background: var(--md-sys-color-surface-container)
   font-family: '"Google Sans Flex", Figtree, "Roboto Flex", Roboto, Noto, sans-serif'
   primary-font-family: var(--font-family)
   ha-card-header-font-family: var(--font-family)
@@ -681,4 +687,4 @@ Material You:
   map-card-tertiary-color: var(--md-sys-color-tertiary-container)
   map-card-tertiary-text-color: var(--md-sys-color-on-tertiary-container)
   map-card-zoomer-background: var(--md-sys-color-surface-container-highest)
-  version: 5.0.14
+  version: 5.0.16

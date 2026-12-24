@@ -1,18 +1,3 @@
-doc
-*.avi
-meteocat_files/*
-home-assistant_v2.db-shm
-home-assistant_v2.db-wal
-secrets.yaml
-known_devices.yaml
-.shop*json
-*.pyc
-_doc/private
-
-zigbee2mqtt/state.json
-zigbee2mqtt/state.json
-_doc/history.txt
-
 *.log
 *.log.*
 *.gz
@@ -38,7 +23,7 @@ zigbee2mqtt/state.json
 _doc/history.txt
 
 # Home Assistant - runtime
-.cache/*
+/.cache/
 /.HA_VERSION
 /.ha_run.lock
 /.cloud/
@@ -55,10 +40,10 @@ _doc/history.txt
 /blueprints/script/homeassistant/
 
 # Integraciones externas gestionadas por Marketplace
-custom_components/*
+/custom_components/
 
 # Recursos Lovelace gestionados por Marketplace
-www/community/*
+/www/community/
 
 # link simbolico
 /configuration.yaml

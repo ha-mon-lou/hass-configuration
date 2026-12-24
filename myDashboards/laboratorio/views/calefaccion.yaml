@@ -1,0 +1,67 @@
+title: Calefacción
+path: calefaccion
+icon: mdi:radiator
+type: panel
+cards:
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ### <ha-icon icon="mdi:flask-outline"></ha-icon> GREEN · Calefacción Laboratorio
+          Lecturas reales · Caldera de laboratorio
+
+          {% set invierno = states('input_boolean.invierno') -%}
+          {% set general = states('input_boolean.calefaccion') -%}
+          {% set horario = states('schedule.calefaccion_schedule') -%}
+          {% set demanda = states('binary_sensor.demanda_calefaccion') -%}
+          {% set grupo = expand('group.lista_trvs') | list -%}
+          {% set n = state_attr('binary_sensor.demanda_calefaccion','radiadores') or [] -%}
+          {% set orden = states('binary_sensor.orden_caldera_shadow') -%}
+          {% set salida = states('switch.alias_caldera') -%}
+          **{{ '🔥 Encendida' if salida == 'on' else 'Apagada' if salida == 'off' else 'Actuador sin datos' }}** · {{ n | count }}/{{ grupo | count }} radiadores piden calor
+
+          {{ 'Faltan datos de permisos' if [invierno,general,horario] | reject('in',['on','off']) | list else 'Invierno desactivado' if invierno == 'off' else 'Pausa manual' if general == 'off' else 'Fuera de horario' if horario == 'off' else 'Grupo sin datos' if not grupo else 'Demanda sin datos' if demanda not in ['on','off'] else 'Demanda autorizada' if demanda == 'on' else 'Sin demanda detectada' }}
+          {% if orden != salida %}
+
+          ⚠️ La orden y el actuador no coinciden.
+          {% endif %}
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: markdown
+            entity_id: [climate.zigbee_sonoff_trvzb_02]
+            content: !include ../../components/calefaccion/trv.yaml
+          - type: markdown
+            entity_id: [climate.zigbee_sonoff_trvzb_03]
+            content: !include ../../components/calefaccion/trv.yaml
+          - type: markdown
+            entity_id: [climate.zigbee_sonoff_trvzb_01]
+            content: !include ../../components/calefaccion/trv.yaml
+          - type: markdown
+            entity_id: [climate.zigbee_sonoff_trvzb_04]
+            content: !include ../../components/calefaccion/trv.yaml
+      - type: entities
+        title: Permisos de GREEN
+        show_header_toggle: false
+        entities:
+          - entity: input_boolean.invierno
+          - entity: input_boolean.calefaccion
+            name: Habilitación general
+          - type: simple-entity
+            entity: schedule.calefaccion_schedule
+            name: Franja permitida
+          - entity: binary_sensor.calefaccion_permitida
+            name: Permiso efectivo
+      - type: history-graph
+        title: Últimas 12 horas
+        hours_to_show: 12
+        entities:
+          - entity: binary_sensor.calefaccion_permitida
+            name: Permiso
+          - entity: binary_sensor.demanda_calefaccion
+            name: Demanda
+          - entity: binary_sensor.orden_caldera_shadow
+            name: Orden
+          - entity: switch.alias_caldera
+            name: Actuador

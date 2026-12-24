@@ -1,0 +1,94 @@
+template:
+  - sensor:
+      - name: "CFG Sensacion Termica Habitacion 1"
+        unique_id: cfg_sensacion_termica_habitacion_1
+        default_entity_id: sensor.cfg_sensacion_termica_habitacion_1
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer-lines
+        availability: >-
+          {% set t = states('sensor.cfg_temperatura_habitacion_1') %}
+          {% set h = states('sensor.cfg_humedad_habitacion_1') %}
+          {{ is_number(t) and is_number(h)
+             and 0 <= (h | float(-1)) <= 100 }}
+        state: >-
+          {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+          {{ macro_sensacion_termica(
+            'sensor.cfg_temperatura_habitacion_1',
+            'sensor.cfg_humedad_habitacion_1'
+          ) | trim | float(none) }}
+        attributes:
+          algoritmo: "Heat Index historico"
+          temperatura_fuente: sensor.cfg_temperatura_habitacion_1
+          humedad_fuente: sensor.cfg_humedad_habitacion_1
+
+  - sensor:
+      - name: "CFG Temperatura Habitacion 1"
+        unique_id: cfg_temperatura_habitacion_1
+        default_entity_id: sensor.cfg_temperatura_habitacion_1
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer
+        availability: >-
+          {{ is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) }}
+        state: >-
+          {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) %}
+            {{ states('sensor.zigbee_heiman_hs3aq_01_temperature') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) %}
+              sensor.zigbee_heiman_hs3aq_01_temperature
+            {% else %}
+              ninguna
+            {% endif %}
+
+      - name: "CFG Humedad Habitacion 1"
+        unique_id: cfg_humedad_habitacion_1
+        default_entity_id: sensor.cfg_humedad_habitacion_1
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        icon: mdi:water-percent
+        availability: >-
+          {{ is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) }}
+        state: >-
+          {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) %}
+            {{ states('sensor.zigbee_heiman_hs3aq_01_humidity') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) %}
+              sensor.zigbee_heiman_hs3aq_01_humidity
+            {% else %}
+              ninguna
+            {% endif %}
+
+      - name: "CFG CO2 Habitacion 1"
+        unique_id: cfg_co2_habitacion_1
+        default_entity_id: sensor.cfg_co2_habitacion_1
+        device_class: carbon_dioxide
+        state_class: measurement
+        unit_of_measurement: "ppm"
+        icon: mdi:molecule-co2
+        availability: >-
+          {{ is_number(states('sensor.zigbee_heiman_hs3aq_01_co2')) }}
+        state: >-
+          {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_co2')) %}
+            {{ states('sensor.zigbee_heiman_hs3aq_01_co2') | float(none) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          fuente_activa: >-
+            {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_co2')) %}
+              sensor.zigbee_heiman_hs3aq_01_co2
+            {% else %}
+              ninguna
+            {% endif %}

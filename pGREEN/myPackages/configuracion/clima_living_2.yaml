@@ -1,0 +1,67 @@
+# GREEN · Solo lectura. La validez numérica no garantiza la antigüedad del dato.
+template:
+- sensor:
+  - name: CFG Temperatura Living 2
+    unique_id: cfg_temperatura_living_2
+    default_entity_id: sensor.cfg_temperatura_living_2
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    icon: mdi:thermometer
+    availability: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ is_number(lectura('living_2', 'temperature')) }}
+    state: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ lectura('living_2', 'temperature') | float(none) }}
+    attributes:
+      fuente_configurada: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('living_2', 'temperature') }}
+      fuente_activa: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('living_2', 'temperature') if is_number(lectura('living_2', 'temperature')) else 'ninguna' }}
+  - name: CFG Humedad Living 2
+    unique_id: cfg_humedad_living_2
+    default_entity_id: sensor.cfg_humedad_living_2
+    device_class: humidity
+    state_class: measurement
+    unit_of_measurement: '%'
+    icon: mdi:water-percent
+    availability: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ is_number(lectura('living_2', 'humidity')) }}
+    state: >-
+      {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+      {{ lectura('living_2', 'humidity') | float(none) }}
+    attributes:
+      fuente_configurada: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('living_2', 'humidity') }}
+      fuente_activa: >-
+        {% from 'cfg_clima.jinja' import fuente, lectura %}
+
+        {{ fuente('living_2', 'humidity') if is_number(lectura('living_2', 'humidity')) else 'ninguna' }}
+  - name: CFG Sensacion Termica Living 2
+    unique_id: cfg_sensacion_termica_living_2
+    default_entity_id: sensor.cfg_sensacion_termica_living_2
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    icon: mdi:thermometer-lines
+    availability: '{{ is_number(states(''sensor.cfg_temperatura_living_2'')) and is_number(states(''sensor.cfg_humedad_living_2'')) }}'
+    state: >-
+      {% from 'sensacion_termica.jinja' import macro_sensacion_termica %}
+
+      {{ macro_sensacion_termica('sensor.cfg_temperatura_living_2', 'sensor.cfg_humedad_living_2') | trim | float(none) }}
+    attributes:
+      algoritmo: Heat Index historico
+      temperatura_fuente: sensor.cfg_temperatura_living_2
+      humedad_fuente: sensor.cfg_humedad_living_2

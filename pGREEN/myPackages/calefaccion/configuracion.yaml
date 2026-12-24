@@ -1,0 +1,52 @@
+############################################################
+# CALEFACCION - CONFIGURACION GENERAL
+############################################################
+
+input_boolean:
+
+  invierno:
+    name: Invierno
+    icon: mdi:snowflake
+
+  calefaccion:
+    name: Calefacción
+    icon: mdi:radiator
+
+############################################################
+# INVENTARIO DE VALVULAS TERMOSTATICAS
+############################################################
+
+group:
+
+  lista_trvs:
+    name: TRVs
+    entities:
+      - climate.zigbee_sonoff_trvzb_01
+      - climate.zigbee_sonoff_trvzb_02
+      - climate.zigbee_sonoff_trvzb_03
+      - climate.zigbee_sonoff_trvzb_04
+
+############################################################
+# HORARIO GENERAL DE CALEFACCION
+# Franjas de autorización
+############################################################
+
+schedule:
+  calefaccion_schedule:
+    name: "Calefacción Schedule"
+    icon: mdi:calendar-clock
+
+    monday: &laborable
+      - from: "07:30:00"
+        to: "22:00:00"
+
+    tuesday: *laborable
+    wednesday: *laborable
+    thursday: *laborable
+    friday: *laborable
+
+    saturday: &festivo
+      - from: "08:30:00"
+        to: "22:00:00"
+
+    sunday: *festivo

@@ -1,0 +1,34 @@
+template:
+  - sensor:
+
+      - name: "CFG Temperatura living_1"
+        unique_id: cfg_temperatura_living_1
+        default_entity_id: sensor.cfg_temperatura_living_1
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer
+        availability: >-
+          {{ is_number(states('sensor.shelly_blu_5480_temperature')) }}
+        state: >-
+          {%- set valor = states('sensor.shelly_blu_5480_temperature') -%}
+          {{ valor | float(none) | round(2) if is_number(valor) else none }}
+        attributes:
+          fuente_activa: >-
+            {{ 'sensor.shelly_blu_5480_temperature' if is_number(states('sensor.shelly_blu_5480_temperature')) else 'ninguna' }}
+
+      - name: "CFG Humedad living_1"
+        unique_id: cfg_humedad_living_1
+        default_entity_id: sensor.cfg_humedad_living_1
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        icon: mdi:water-percent
+        availability: >-
+          {{ is_number(states('sensor.shelly_blu_5480_humidity')) }}
+        state: >-
+          {%- set valor = states('sensor.shelly_blu_5480_humidity') -%}
+          {{ valor | float(none) | round(2) if is_number(valor) else none }}
+        attributes:
+          fuente_activa: >-
+            {{ 'sensor.shelly_blu_5480_humidity' if is_number(states('sensor.shelly_blu_5480_humidity')) else 'ninguna' }}

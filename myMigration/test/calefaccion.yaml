@@ -1,0 +1,12 @@
+############################################################
+# TEST - CALEFACCION
+# Actuador físico de laboratorio
+# Regleta Useelink · L1
+############################################################
+
+switch:
+  - platform: group
+    name: "Alias Caldera"
+    unique_id: alias_caldera
+    entities:
+      - switch.zigbee_useelink_sm0306e_01_l1

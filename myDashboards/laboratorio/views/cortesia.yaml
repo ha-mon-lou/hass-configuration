@@ -1,0 +1,62 @@
+# LIGHT-01 · REAL · Etiquetas de entidad luz y cortesia en luces y tomas de iluminación.
+title: Cortesía
+path: cortesia
+icon: mdi:lightbulb-auto
+cards:
+- type: entities
+  title: Control de actuación
+  show_header_toggle: false
+  entities:
+  - entity: input_boolean.light01_real
+    name: Activar luces y autobloqueo Yale
+    icon: mdi:lightbulb-auto
+  - entity: timer.light01_bloqueo
+    name: Bloqueo tras cerrar · 15 s
+    tap_action:
+      action: none
+- type: markdown
+  content: |-
+    ## LIGHT-01 · Piloto REAL
+    {% if is_state('input_boolean.light01_real','on') %}
+    🔴 Mando físico habilitado
+    {% elif is_state('input_boolean.light01_real','off') %}
+    ⚪ Mando físico desactivado
+    {% else %}
+    ⚠️ Comprobar disponibilidad
+    {% endif %}
+
+    Puerta · {{ states('binary_sensor.matter_yale_linus_01_door') }}
+
+    Cerradura · {{ states('lock.matter_yale_linus_01') }}
+
+    TV · {{ states('media_player.my_box_2') }}
+
+    **Cortesía** · Requiere las etiquetas de entidad `luz` y `cortesia`.
+
+    {% set luces = label_entities('luz') %}
+    {% for e in label_entities('cortesia') | sort if e.split('.')[0] in ['light','switch'] %}
+    **{{ area_name(e) or 'Sin área' }}** · {{ state_attr(e, 'friendly_name') or e }} · {{ states(e) }}{% if e not in luces %} · ⚠️ Excluida, falta `luz`{% endif %}
+
+    {% endfor %}
+- type: entities
+  title: Cortesía tras confirmar el bloqueo
+  show_header_toggle: false
+  entities:
+  - entity: timer.light01_real_entrada
+    name: Entrada
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_entrada_segundos
+    name: Entrada (s)
+  - entity: timer.light01_real_living_2
+    name: Living 2
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_living_2_segundos
+    name: Living 2 (s)
+  - entity: timer.light01_real_resto
+    name: Otras zonas
+    tap_action:
+      action: none
+  - entity: input_number.cortesia_resto_segundos
+    name: Otras zonas (s)

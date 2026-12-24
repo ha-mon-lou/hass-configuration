@@ -47,3 +47,4 @@ _doc/history.txt
 
 # link simbolico
 /configuration.yaml
+/zigbee2mqtt/configuration.yaml

@@ -1,12 +1,12 @@
 #
 # https://homeassistant-notes.notion.site/Proyecto-studioBricks-1819be0e2c178025bfbce68fd774ab8d
-#
+# rev 2026.12.23
 - id: "studioBricks.luz.on"
   alias: StudioBricks luz on
   description: "Al encender luz, secuencia de encendido"
   triggers:
     - trigger: state
-      entity_id: switch.wifi_regleta_antela_socket_3
+      entity_id: switch.wifi_antela_regleta_01_socket_3
       to: "on"  
   conditions: []
   actions:
@@ -15,19 +15,19 @@
           metadata: {}
           data: {}
           target:
-            entity_id: switch.wifi_regleta_antela_socket_5
+            entity_id: switch.wifi_antela_regleta_01_socket_4
         - delay: 00:00:01
         - action: switch.turn_on
           metadata: {}
           data: {}
           target:
-            entity_id: switch.wifi_regleta_antela_socket_1
+            entity_id: switch.wifi_antela_regleta_01_socket_1
         - delay: 00:00:01
         - action: switch.turn_on
           metadata: {}
           data: {}
           target:
-            entity_id: switch.wifi_regleta_antela_socket_2
+            entity_id: switch.wifi_antela_regleta_01_socket_2
   mode: single
 
 - id: "studioBricks.luz.off"
@@ -35,7 +35,7 @@
   description: "Al apagar luz, secuencia de apagado. aire, ultimo, con mas retardo"
   triggers:
     - trigger: state
-      entity_id: switch.wifi_regleta_antela_socket_3
+      entity_id: switch.wifi_antela_regleta_01_socket_3
       to: "off"  
   conditions: []
   actions:
@@ -44,18 +44,12 @@
           metadata: {}
           data: {}
           target:
-            entity_id: switch.wifi_regleta_antela_socket_5
+            entity_id: switch.wifi_antela_regleta_01_socket_1
         - delay: 00:00:02
         - action: switch.turn_off
           metadata: {}
           data: {}
           target:
-            entity_id: switch.wifi_regleta_antela_socket_1
-        - delay: 00:00:02
-        - action: switch.turn_off
-          metadata: {}
-          data: {}
-          target:
-            entity_id: switch.wifi_regleta_antela_socket_2
+            entity_id: switch.wifi_antela_regleta_01_socket_2
 
   mode: single

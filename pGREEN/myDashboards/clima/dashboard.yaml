@@ -1,0 +1,4 @@
+title: Climatización
+views:
+  - !include views/clima.yaml
+  - !include views/radiadores.yaml

@@ -4,4 +4,11 @@ dashboard-laboratorio:
   icon: mdi:flask-outline
   show_in_sidebar: true
   require_admin: true
-  filename: myDashboards/laboratorio/dashboard.yaml
+  filename: pGREEN/myDashboards/laboratorio/dashboard.yaml
+dashboard-clima:
+  mode: yaml
+  title: Clima
+  icon: mdi:home-thermometer-outline
+  show_in_sidebar: true
+  require_admin: true
+  filename: pGREEN/myDashboards/clima/dashboard.yaml

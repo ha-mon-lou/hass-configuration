@@ -1,0 +1,392 @@
+type: sections
+max_columns: 4
+title: sandbox
+path: sandbox
+icon: mdi:cat
+sections:
+  - type: grid
+    cards:
+      - type: entities
+        entities:
+          - input_button.n8n_test
+          - input_text.n8n_motivo_clima
+      - type: vertical-stack
+        cards:
+          - type: entities
+            entities:
+              - type: custom:template-entity-row
+                entity: input_text.n8n_python_prediction_hora_prediccion
+                name: Hora predicción
+              - type: custom:template-entity-row
+                entity: input_text.n8n_python_prediction_hora_actual
+              - entity: input_text.n8n_python_prediction_workflow
+                name: Workflow
+          - type: horizontal-stack
+            cards:
+              - type: entities
+                title: Predicción
+                entities:
+                  - type: custom:template-entity-row
+                    entity: input_number.n8n_python_prediction_temperatura_interior
+                    name: >
+                      {% set pred =
+                      states('input_number.n8n_python_prediction_temperatura_interior')
+                      | float(0) %} {% set real =
+                      states('sensor.temperatura_interior') | float(0) %} {%
+                      if pred > real %}
+                        🔺
+                      {% elif pred < real %}
+                        🔻
+                      {% else %}
+                        ➖
+                      {% endif %}
+                  - type: custom:template-entity-row
+                    entity: input_number.n8n_python_prediction_temperatura_exterior
+                    name: >
+                      {% set pred =
+                      states('input_number.n8n_python_prediction_temperatura_exterior')
+                      | float(0) %} {% set real =
+                      states('sensor.temperatura_exterior') | float(0) %} {%
+                      if pred > real %}
+                        🔺
+                      {% elif pred < real %}
+                        🔻
+                      {% else %}
+                        ➖
+                      {% endif %}
+                  - type: custom:template-entity-row
+                    entity: input_number.n8n_python_prediction_humedad_interior
+                    name: >
+                      {% set pred =
+                      states('input_number.n8n_python_prediction_humedad_interior')
+                      | float(0) %} {% set real =
+                      states('sensor.humedad_interior') | float(0) %} {% if
+                      pred > real %}
+                        🔺
+                      {% elif pred < real %}
+                        🔻
+                      {% else %}
+                        ➖
+                      {% endif %}
+                  - type: custom:template-entity-row
+                    entity: input_number.n8n_python_prediction_humedad_exterior
+                    name: >
+                      {% set pred =
+                      states('input_number.n8n_python_prediction_humedad_exterior')
+                      | float(0) %} {% set real =
+                      states('sensor.humedad_exterior') | float(0) %} {% if
+                      pred > real %}
+                        🔺
+                      {% elif pred < real %}
+                        🔻
+                      {% else %}
+                        ➖
+                      {% endif %}
+                  - type: custom:template-entity-row
+                    entity: input_number.n8n_python_prediction_sensacion_exterior
+                    name: >
+                      {% set pred =
+                      states('input_number.n8n_python_prediction_sensacion_exterior')
+                      | float(0) %} {% set real =
+                      states('sensor.sensacion_termica_exterior') | float(0)
+                      %} {% if pred > real %}
+                        🔺
+                      {% elif pred < real %}
+                        🔻
+                      {% else %}
+                        ➖
+                      {% endif %}
+              - type: entities
+                title: Reales
+                entities:
+                  - type: custom:template-entity-row
+                    entity: sensor.temperatura_interior
+                    name: T Interior
+                  - type: custom:template-entity-row
+                    entity: sensor.temperatura_exterior
+                    name: T Exterior
+                  - type: custom:template-entity-row
+                    entity: sensor.humedad_interior
+                    name: H Interior
+                  - type: custom:template-entity-row
+                    entity: sensor.humedad_exterior
+                    name: H Exterior
+                  - type: custom:template-entity-row
+                    entity: sensor.sensacion_termica_exterior
+                    name: Sens.T. Exterior
+      - type: vertical-stack
+        cards:
+          - type: custom:mini-graph-card
+            name: 🌡 Temperatura interior
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.temperatura_interior
+              - entity: input_number.n8n_python_prediction_temperatura_interior
+                color: green
+            hours_to_show: 36
+            points_per_hour: 2
+            line_width: 2
+            show:
+              extrema: false
+              average: false
+              labels: false
+          - type: custom:mini-graph-card
+            name: 🌡 Temperatura exterior
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.temperatura_exterior
+              - entity: input_number.n8n_python_prediction_temperatura_exterior
+                name: T. Pred
+              - entity: sensor.sensacion_termica_exterior
+                name: Sens.T.
+              - entity: input_number.n8n_python_prediction_sensacion_exterior
+                name: Sens.T Pred
+                color: green
+            hours_to_show: 36
+            points_per_hour: 2
+            line_width: 2
+            show:
+              extrema: false
+              average: false
+              labels: false
+          - type: custom:mini-graph-card
+            name: 🌡 Humedad interior
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.humedad_interior
+              - entity: input_number.n8n_python_prediction_humedad_interior
+                color: green
+            hours_to_show: 36
+            points_per_hour: 2
+            line_width: 2
+            show:
+              extrema: false
+              average: false
+              labels: false
+          - type: custom:mini-graph-card
+            name: 🌡 Humedad exterior
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.humedad_exterior
+              - entity: input_number.n8n_python_prediction_humedad_exterior
+                color: green
+            hours_to_show: 36
+            points_per_hour: 2
+            line_width: 2
+            show:
+              extrema: false
+              average: false
+              labels: false
+          - type: custom:mini-graph-card
+            name: 🌡 Sensacion termica exterior
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.sensacion_termica_exterior
+              - entity: input_number.n8n_python_prediction_sensacion_exterior
+                color: green
+            hours_to_show: 36
+            points_per_hour: 2
+            line_width: 2
+            show:
+              extrema: false
+              average: false
+              labels: false
+  - type: grid
+    cards:
+      - type: heading
+        heading: Puerta
+        heading_style: title
+      - type: vertical-stack
+        cards:
+          - type: conditional
+            conditions:
+              - entity: binary_sensor.puerta_principal_door_2
+                state: 'off'
+            card:
+              type: horizontal-stack
+              cards:
+                - type: conditional
+                  conditions:
+                    - entity: lock.puerta_principal_2
+                      state: unlocked
+                  card:
+                    type: custom:button-card
+                    icon: mdi:lock
+                    tap_action:
+                      action: call-service
+                      service: lock.lock
+                      service_data:
+                        entity_id: lock.puerta_principal_2
+                    styles:
+                      card:
+                        - width: 60px
+                        - height: 60px
+                        - border-radius: 10px
+                      icon:
+                        - color: orange
+                - type: conditional
+                  conditions:
+                    - entity: lock.puerta_principal_2
+                      state: locked
+                  card:
+                    type: custom:button-card
+                    icon: mdi:lock-open
+                    tap_action:
+                      action: call-service
+                      service: lock.unlock
+                      service_data:
+                        entity_id: lock.puerta_principal_2
+                    styles:
+                      card:
+                        - width: 60px
+                        - height: 60px
+                        - border-radius: 10px
+                      icon:
+                        - color: green
+                - type: custom:button-card
+                  icon: mdi:door-open
+                  tap_action:
+                    action: call-service
+                    service: script.abrir_puerta_principal
+                  styles:
+                    card:
+                      - width: 60px
+                      - height: 60px
+                      - border-radius: 10px
+                    icon:
+                      - color: blue
+                - type: custom:button-card
+                  icon: mdi:door
+                  show_name: true
+                  show_state: false
+                  tap_action:
+                    action: none
+                  styles:
+                    card:
+                      - width: 60px
+                      - height: 60px
+                      - border-radius: 10px
+                    icon:
+                      - color: >
+                          [[[ return
+                          states['binary_sensor.puerta_principal_door_2'].state
+                          === 'on' ? 'red' : 'lightgreen' ]]]
+                  label: >
+                    [[[ return
+                    states['binary_sensor.puerta_principal_door_2'].state
+                    === 'on' ? 'Abierta' : 'Cerrada' ]]]
+      - type: custom:bar-card
+        title: Correlaciones
+        entities:
+          - entity: input_number.n8n_correlacion_temperatura
+            name: Temperatura
+            icon: mdi:thermometer
+            severity:
+              - color: '#d32f2f'
+                from: 0
+                to: 0.3
+              - color: '#fbc02d'
+                from: 0.3
+                to: 0.6
+              - color: '#388e3c'
+                from: 0.6
+                to: 1
+          - entity: input_number.n8n_correlacion_humedad
+            name: Humedad
+            icon: mdi:water-percent
+            severity:
+              - color: '#d32f2f'
+                from: 0
+                to: 0.3
+              - color: '#fbc02d'
+                from: 0.3
+                to: 0.6
+              - color: '#388e3c'
+                from: 0.6
+                to: 1
+      - type: entities
+        title: Correlación Temperatura / Humedad
+        entities:
+          - entity: input_number.n8n_correlacion_temperatura
+            name: Corr. Temperatura
+            icon: mdi:thermometer
+          - entity: input_number.n8n_lag_temperatura
+            name: Retardo Temperatura (h)
+            icon: mdi:clock-outline
+          - entity: input_text.n8n_interpretacion_temperatura
+            name: Interpretación Temperatura
+            icon: mdi:text
+          - type: divider
+          - entity: input_number.n8n_correlacion_humedad
+            name: Corr. Humedad
+            icon: mdi:water-percent
+          - entity: input_number.n8n_lag_humedad
+            name: Retardo Humedad (h)
+            icon: mdi:clock-outline
+          - entity: input_text.n8n_interpretacion_humedad
+            name: Interpretación Humedad
+            icon: mdi:text
+      - type: vertical-stack
+        title: Inercia Térmica
+        cards:
+          - type: custom:bar-card
+            name: Factor f
+            unit: '%'
+            min: 0
+            max: 1
+            severity:
+              - color: '#00FF00'
+                from: 0
+                to: 0.33
+              - color: '#FFFF00'
+                from: 0.33
+                to: 0.66
+              - color: '#FF0000'
+                from: 0.66
+                to: 1
+            show_icon: true
+            icon: mdi:percent
+            entities:
+              - entity: input_number.n8n_python_inercia_factor
+          - type: custom:bar-card
+            entity: input_number.n8n_python_inercia_phi_h
+            name: Desfase φ (h)
+            unit: h
+            min: 0
+            max: 24
+            severity:
+              - color: '#00FF00'
+                from: 0
+                to: 8
+              - color: '#FFFF00'
+                from: 8
+                to: 16
+              - color: '#FF0000'
+                from: 16
+                to: 24
+            show_icon: true
+            icon: mdi:clock-outline
+          - type: custom:bar-card
+            entity: input_number.n8n_python_inercia_tau_h
+            name: Constante τ (h)
+            unit: h
+            min: 0
+            max: 50
+            severity:
+              - color: '#00FF00'
+                from: 0
+                to: 15
+              - color: '#FFFF00'
+                from: 15
+                to: 30
+              - color: '#FF0000'
+                from: 30
+                to: 50
+            show_icon: true
+            icon: mdi:timer-sand
+          - type: entities
+            title: Workflow
+            entities:
+              - entity: input_text.n8n_python_inercia_workflow
+                name: Workflow n8n
+                icon: mdi:code-braces

@@ -1,0 +1,37 @@
+variables:
+  - id
+card:
+  type: horizontal-stack
+  cards:
+    - type: custom:button-card
+      entity: timer.ventilador_[[id]]_file_timer
+      show_name: false
+      show_icon: false
+      show_state: true
+      styles:
+        card:
+          - width: 70px
+          - height: 48px
+          - text-align: center
+          - font-size: 14px
+          - padding: 4px
+    - type: custom:decluttering-card
+      template: elemento_temporizador
+      variables:
+        - id: '[[id]]'
+        - valor: 1
+    - type: custom:decluttering-card
+      template: elemento_temporizador
+      variables:
+        - id: '[[id]]'
+        - valor: 2
+    - type: custom:decluttering-card
+      template: elemento_temporizador
+      variables:
+        - id: '[[id]]'
+        - valor: 3
+    - type: custom:decluttering-card
+      template: elemento_temporizador
+      variables:
+        - id: '[[id]]'
+        - valor: 4

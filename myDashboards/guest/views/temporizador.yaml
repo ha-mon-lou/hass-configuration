@@ -1,0 +1,27 @@
+type: sections
+max_columns: 4
+title: temporizador
+path: temporizador
+icon: mdi:home-clock-outline
+sections:
+  - type: grid
+    cards:
+      - type: custom:clock-weather-card
+        entity: weather.meteocat_xf_weather_sant_quirze_del_valles
+      - type: entities
+        entities:
+          - entity: timer.custom_temporizador1
+          - entity: input_number.custom_temporizador1_mm
+          - entity: input_button.custom_temporizador1_toggle
+      - type: entities
+        entities:
+          - entity: timer.custom_temporizador2
+          - entity: input_number.custom_temporizador2_mm
+          - entity: input_button.custom_temporizador2_toggle
+      - type: custom:timer-bar-card
+        entities:
+          - entity: timer.custom_temporizador1
+            name: reloj 1
+          - entity: timer.custom_temporizador2
+            name: reloj 2
+        sync_issues: ignore

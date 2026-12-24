@@ -1,0 +1,356 @@
+type: sections
+max_columns: 4
+title: Rooms
+path: rooms
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: conditional
+                conditions:
+                  - entity: lock.puerta_principal_2
+                    state: locked
+                card:
+                  type: custom:button-card
+                  icon: mdi:lock
+                  tap_action:
+                    action: call-service
+                    service: lock.unlock
+                    service_data:
+                      entity_id: lock.puerta_principal_2
+                  styles:
+                    card:
+                      - width: 60px
+                      - height: 60px
+                      - border-radius: 10px
+                    icon:
+                      - color: green
+              - type: conditional
+                conditions:
+                  - entity: lock.puerta_principal_2
+                    state: unlocked
+                card:
+                  type: custom:button-card
+                  icon: mdi:lock-open
+                  tap_action:
+                    action: call-service
+                    service: lock.lock
+                    service_data:
+                      entity_id: lock.puerta_principal_2
+                  styles:
+                    card:
+                      - width: 60px
+                      - height: 60px
+                      - border-radius: 10px
+                    icon:
+                      - color: orange
+              - type: custom:button-card
+                icon: mdi:door-open
+                tap_action:
+                  action: call-service
+                  service: script.abrir_puerta_principal
+                styles:
+                  card:
+                    - width: 60px
+                    - height: 60px
+                    - border-radius: 10px
+                  icon:
+                    - color: blue
+              - type: custom:button-card
+                icon: mdi:door-open
+                tap_action:
+                  action: call-service
+                  service: script.desbloquear_puerta_principal
+                styles:
+                  card:
+                    - width: 60px
+                    - height: 60px
+                    - border-radius: 10px
+                  icon:
+                    - color: red
+      - type: custom:tabbed-card
+        options:
+          default_tab: Hoy
+          title_field: name
+        tabs:
+          - attributes:
+              icon: mdi:microphone-settings
+            card:
+              type: entities
+              title: studioBricks
+              state_color: true
+              show_header_toggle: true
+              entities:
+                - entity: switch.alias_ventilador_living_1
+                  name: Ventilador Living 1
+                  secondary_info: last-changed
+                - entity: switch.enchufe_habitacion_socket_1
+                  name: Luz & Audio piano y PC
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_3
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_2
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_1
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_5
+                  secondary_info: last-changed
+                - entity: input_button.studiobricks_toggle
+                - entity: sensor.regleta_antela_power
+          - attributes:
+              icon: mdi:bed-double-outline
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  title: Grande
+                  state_color: true
+                  show_header_toggle: true
+                  entities:
+                    - entity: sensor.zigbee_heiman_hs3aq_01_co2
+                    - entity: sensor.zigbee_heiman_hs3aq_01_temperature
+                      name: Temperatura Heiman
+                    - entity: sensor.zigbee_heiman_hs3aq_01_humidity
+                      name: Humedad Heiman
+                    - entity: light.ikea_tradfri_led_e27_07
+                      name: Lampara IKEA
+                    - entity: switch.shelly1minig3_34b7dac6f3e4_switch_0
+                    - entity: sensor.zigbee_sonoff_trvzb_02_battery
+                    - entity: sensor.zigbee_scene_switch_01_battery
+                      name: Pulsador Scene switch
+                    - entity: switch.zigbee_tuya_ts0012_01_left
+                      name: Luz y extractor
+                    - entity: switch.zigbee_tuya_ts0012_01_right
+                      name: Luz baño
+                - type: custom:mushroom-climate-card
+                  entity: climate.zigbee_sonoff_trvzb_02
+                  show_temperature_control: false
+                  hvac_modes:
+                    - auto
+                    - heat
+                    - 'off'
+                  collapsible_controls: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: toggle
+                  grid_options:
+                    columns: 6
+                    rows: 2
+          - attributes:
+              icon: mdi:bed-single-outline
+            card:
+              type: entities
+              title: Pequeña
+              state_color: true
+              show_header_toggle: true
+              entities:
+                - entity: sensor.zigbee_sonoff_snzb02_01_temperature
+                  name: Temperatura Sonoff
+                - entity: sensor.zigbee_sonoff_snzb02_01_humidity
+                  name: Humedad Sonoff
+                - entity: switch.regleta_antela_socket_1_2
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_2_2
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_3_2
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_4_2
+                  secondary_info: last-changed
+                - entity: switch.regleta_antela_socket_5_2
+                  secondary_info: last-changed
+                - type: custom:decluttering-card
+                  template: tarjeta_ventilador_control_auto
+                  variables:
+                    - id: habitacion
+          - attributes:
+              icon: mdi:desktop-classic
+            card:
+              type: entities
+              title: Despacho
+              state_color: true
+              show_header_toggle: true
+              entities:
+                - entity: sensor.tuya_termometro_wifi_temperature
+                  name: Temperatura Tuya
+                - entity: sensor.tuya_termometro_wifi_humidity
+                  name: Humedad Tuya
+                - entity: sensor.confort_termico_tuya_wifi_1
+                - entity: sensor.sensacion_termica_tuya_wifi_1
+                - entity: sensor.zigbee_sonoff_trvzb_03_battery
+                - type: custom:decluttering-card
+                  template: tarjeta_ventilador_control_auto
+                  variables:
+                    - id: despacho
+                - type: custom:mushroom-climate-card
+                  entity: climate.zigbee_sonoff_trvzb_03
+                  show_temperature_control: false
+                  hvac_modes:
+                    - auto
+                    - heat
+                    - 'off'
+                  collapsible_controls: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: toggle
+                  grid_options:
+                    columns: 6
+                    rows: 2
+          - attributes:
+              icon: mdi:sofa-outline
+            card:
+              type: entities
+              title: Living
+              state_color: true
+              show_header_toggle: true
+              entities:
+                - entity: sensor.temperatura_interior
+                  name: Temperatura interior
+                - entity: sensor.humedad_interior
+                  name: Humedad
+                - entity: sensor.confort_termico
+                - entity: sensor.sensacion_termica
+                - entity: sensor.zigbee_sonoff_trvzb_01_battery
+                - type: custom:decluttering-card
+                  template: tarjeta_ventilador_control_auto
+                  variables:
+                    - id: equation
+                - type: custom:mushroom-climate-card
+                  entity: climate.zigbee_sonoff_trvzb_01
+                  show_temperature_control: false
+                  hvac_modes:
+                    - auto
+                    - heat
+                    - 'off'
+                  collapsible_controls: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: toggle
+                  grid_options:
+                    columns: 6
+                    rows: 2
+                - type: custom:mushroom-climate-card
+                  entity: climate.zigbee_sonoff_trvzb_04
+                  show_temperature_control: false
+                  hvac_modes:
+                    - auto
+                    - heat
+                    - 'off'
+                  collapsible_controls: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: toggle
+                  grid_options:
+                    columns: 6
+                    rows: 2
+                - type: custom:mushroom-climate-card
+                  entity: climate.aire_acondicionado_virtual
+                  show_temperature_control: false
+                  hvac_modes:
+                    - auto
+                    - cool
+                    - 'off'
+                  collapsible_controls: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: toggle
+                  grid_options:
+                    columns: 6
+                    rows: 2
+          - attributes:
+              icon: mdi:knife-military
+            card:
+              type: entities
+              title: Cocina
+              state_color: true
+              show_header_toggle: true
+              entities:
+                - entity: switch.alias_frigorifico
+                  secondary_info: last-changed
+                - entity: switch.alias_lavavajillas
+                  secondary_info: last-changed
+      - type: custom:bar-card
+        entities:
+          - entity: input_select.ubicacion_ramon
+          - entity: input_select.ubicacion_pau
+      - type: entities
+        entities:
+          - entity: input_select.ubicacion_ramon
+          - entity: input_select.ubicacion_pau
+      - type: vertical-stack
+        title: Presencia por zonas
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+              title: Zonas con presencia
+              show_header_toggle: true
+            filter:
+              include:
+                - domain: binary_sensor
+                  attributes:
+                    device_class: occupancy
+                  options:
+                    type: custom:mushroom-entity-card
+                    icon: >
+                      {{ iif(states(config.entity) == 'on',
+                      'mdi:motion-sensor', 'mdi:motion-sensor-off') }}
+                    icon_color: >
+                      {{ iif(states(config.entity) == 'on', 'green', 'red')
+                      }}
+                    secondary_info: last-changed
+            sort:
+              method: name
+      - type: vertical-stack
+        cards:
+          - type: entities
+            title: Presencia por zonas
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.presencia_en_casa
+                name: Casa
+              - entity: binary_sensor.presencia_zona_habitacion_1
+                name: Habitación 1
+              - entity: binary_sensor.presencia_zona_habitacion_2
+                name: Habitación 2
+              - entity: binary_sensor.presencia_zona_despacho
+                name: Despacho
+              - entity: binary_sensor.presencia_zona_studiobricks
+                name: StudioBricks
+              - entity: binary_sensor.presencia_zona_living_1
+                name: Living 1
+              - entity: binary_sensor.presencia_zona_living_2
+                name: Living 2
+              - entity: binary_sensor.presencia_zona_cocina
+                name: Cocina
+              - entity: binary_sensor.presencia_zona_bathroom_1
+                name: Baño 1
+              - entity: binary_sensor.presencia_zona_bathroom_2
+                name: Baño 2
+              - entity: binary_sensor.presencia_zona_trastero
+                name: Trastero
+              - entity: binary_sensor.presencia_zona_entrada
+                name: Entrada
+      - type: entities
+        entities:
+          - entity: input_select.rfid_persona
+          - entity: sensor.rfid_persona_actual
+          - entity: input_text.rfid_tag_last_pro
+          - entity: input_text.rfid_tag_last
+icon: mdi:home
+cards: []
+badges:
+  - type: entity
+    entity: input_boolean.presencia
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: input_boolean.control_por_presencia

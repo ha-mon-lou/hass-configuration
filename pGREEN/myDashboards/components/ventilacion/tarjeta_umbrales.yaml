@@ -1,0 +1,42 @@
+variables:
+  - nombre: null
+  - sensor: null
+card:
+  type: custom:bar-card
+  name: '[[nombre]]'
+  min: 0
+  max: 40
+  unit_of_measurement: °C
+  height: 20px
+  decimal: 1
+  positions:
+    icon: 'off'
+    name: inside
+    value: inside
+  entities:
+    - entity: '[[sensor]]'
+  card_mod:
+    style: |
+      ha-card {
+        position: relative;
+      }
+      ha-card::after {
+        content: "";
+        position: absolute;
+        top: 15px;
+        height: 20px;
+        width: 2px;
+        background-color: #2ecc71;
+        left: calc({{ states('sensor.pkg_ind_barra_umbral_minimo_pct') | float(0) }}%);
+        z-index: 10;
+      }
+      ha-card::before {
+        content: "";
+        position: absolute;
+        top: 15px;
+        height: 20px;
+        width: 2px;
+        background-color: #e74c3c;
+        left: calc({{ states('sensor.pkg_ind_barra_umbral_maximo_pct') | float(0) }}%);
+        z-index: 10;
+      }

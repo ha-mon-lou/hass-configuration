@@ -1,0 +1,127 @@
+variables:
+  - nombre
+  - id
+  - powerful
+  - umbral
+  - opciones: input_select.ventilador_[[id]]_botonera
+  - fondo: '#1e1e2f'
+card:
+  type: custom:mod-card
+  style:
+    .: |
+      ha-card {
+        background: [[fondo]];
+        padding: 12px;
+        border-radius: 12px;
+      }
+  card:
+    type: vertical-stack
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: '[[nombre]]'
+            secondary: |
+              Temp {{ states(sensor.sensacion_termica_[[id]]') | int }}ºC
+            icon: mdi:fan
+            icon_color: |
+              {% if is_state('input_boolean.ventilador_[[id]]', 'on') %}
+                teal
+              {% else %}
+                grey
+              {% endif %}
+            badge_icon: >
+              {% if (states('[[umbral]]') | int) <=
+              (states('sensor.sensacion_termica_[[id]]') | int) %}
+                mdi:snowflake
+              {% endif %}
+            badge_color: >
+              {% if (states('sensor.[[umbral]]') | int) <=
+              (states('sensor.sensacion_termica_[[id]]') | int) %}
+                blue
+              {% endif %}
+            entity: input_boolean.ventilador_[[id]]_running
+            tap_action:
+              action: toggle
+            fill_container: false
+            layout: horizontal
+            card_mod:
+              style: |-
+                ha-card {
+                  border: 0px;
+                }
+                {% if is_state('input_boolean.ventilador_[[id]]', 'on') %}
+                ha-state-icon {
+                  animation: spin 1.4s linear infinite;
+                }
+                {% endif %}
+          - type: custom:mushroom-entity-card
+            entity: sensor.sensacion_termica_[[id]]
+            name: Tuya
+            icon_color: auto
+            fill_container: true
+            secondary_info: last-updated
+            primary_info: state
+            icon_type: icon
+      - type: horizontal-stack
+        cards:
+          - type: custom:decluttering-card
+            template: grupo_ventilador
+            variables:
+              - id: '[[id]]'
+      - type: horizontal-stack
+        cards:
+          - type: button
+            show_name: false
+            show_icon: true
+            show_state: true
+            icon: mdi:sun-snowflake
+            tap_action:
+              action: call-service
+              service: script.envia_comando_broadlink
+              data:
+                dispositivo: ventilador_[[id]]
+                comando: reverse
+          - type: custom:button-card
+            entity: input_select.ventilador_[[id]]_modo_auto
+            name: " "
+            show-name: false
+            icon: mdi:fan-auto
+            tap_action:
+              action: call-service
+              service: script.modo_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                valor: auto
+            state:
+              - value: auto
+                styles:
+                  card:
+                    - background-color: '#2b5e90'
+                  icon:
+                    - color: '#FFFFFF'
+          - type: custom:button-card
+            entity: input_select.ventilador_[[id]]_botonera
+            name: " "
+            show-name: false
+            icon: mdi:wind-power
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: '[[powerful]]'
+            state:
+              - value: '[[powerful]]'
+                styles:
+                  card:
+                    - background-color: '#1b5e20'
+                  icon:
+                    - color: '#81c784'
+      - type: horizontal-stack
+        cards:
+          - type: custom:decluttering-card
+            template: grupo_temporizador
+            variables:
+              - id: '[[id]]'

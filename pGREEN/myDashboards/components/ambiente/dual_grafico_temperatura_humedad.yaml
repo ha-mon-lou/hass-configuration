@@ -1,0 +1,40 @@
+variables:
+  - nombre: Ambiente
+  - sensor_temp: null
+  - sensor_hum: null
+  - sensor_sensacion: null
+card:
+  type: vertical-stack
+  cards:
+    - type: custom:mini-graph-card
+      name: 🌡 Temperatura [[nombre]]
+      icon: mdi:thermometer
+      entities:
+        - entity: '[[sensor_temp]]'
+          name: '[[nombre]]'
+        - entity: sensor.temperatura_interior
+          name: Interior
+        - entity: '[[sensor_sensacion]]'
+          name: Sensación
+      hours_to_show: 48
+      points_per_hour: 1
+      line_width: 3
+      show:
+        extrema: true
+        average: true
+        labels: true
+    - type: custom:mini-graph-card
+      name: 💧 Humedad [[nombre]]
+      icon: mdi:water-percent
+      entities:
+        - entity: '[[sensor_hum]]'
+          name: '[[nombre]]'
+        - entity: sensor.humedad_interior
+          name: Interior
+      hours_to_show: 48
+      points_per_hour: 1
+      line_width: 3
+      show:
+        extrema: true
+        average: true
+        labels: true

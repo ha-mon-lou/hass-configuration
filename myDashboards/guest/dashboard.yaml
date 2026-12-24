@@ -1,0 +1,30 @@
+title: Guest
+decluttering_templates:
+  co2_panel: !include ../components/ambiente/co2_panel.yaml
+  histograma_temperatura_humedad: !include ../components/ambiente/histograma_temperatura_humedad.yaml
+  meross_switch_full_card: !include ../components/enchufes/meross_switch_full_card.yaml
+  dual_grafico_temperatura_humedad: !include ../components/ambiente/dual_grafico_temperatura_humedad.yaml
+  tarjeta_ventilador_control_auto: !include ../components/ventilacion/tarjeta_ventilador_control_auto.yaml
+  tarjeta_ventilador_minima: !include ../components/ventilacion/tarjeta_ventilador_minima.yaml
+  tarjeta_umbrales: !include ../components/ventilacion/tarjeta_umbrales.yaml
+  elemento_temporizador: !include ../components/temporizador/elemento_temporizador.yaml
+  grupo_temporizador: !include ../components/temporizador/grupo_temporizador.yaml
+  grupo_ventilador: !include ../components/ventilacion/grupo_ventilador.yaml
+  boton_ventilador_opcion: !include ../components/ventilacion/boton_ventilador_opcion.yaml
+  ventilador_control: !include ../components/ventilacion/ventilador_control.yaml
+views:
+  - !include views/termostato.yaml
+  - !include views/luces.yaml
+  - !include views/rooms.yaml
+  - !include views/ventiladores.yaml
+  - !include views/switch.yaml
+  - !include views/temporizador.yaml
+  - !include views/baterias.yaml
+  - !include views/termostatos.yaml
+  - !include views/omie.yaml
+  - !include views/graficos.yaml
+  - !include views/salud.yaml
+  - !include views/sandbox.yaml
+  - !include views/2d.yaml
+  - !include views/netatmo.yaml
+  - !include views/leak.yaml

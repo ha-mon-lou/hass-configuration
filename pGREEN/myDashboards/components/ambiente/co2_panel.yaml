@@ -1,0 +1,88 @@
+card:
+  type: vertical-stack
+  cards:
+    - type: horizontal-stack
+      cards:
+        - type: gauge
+          entity: '[[co2_entity]]'
+          min: 400
+          max: 3000
+          needle: true
+          segments:
+            - name: Bueno
+              from: 400
+              color: green
+            - name: Aceptable
+              from: 1000
+              color: orange
+            - name: Alto
+              from: 1600
+              color: red
+            - name: Warning
+              from: 2500
+              color: purple
+          unit: ppm
+          name: '[[co2_entity_name]]'
+        - type: vertical-stack
+          cards:
+            - type: custom:mushroom-chips-card
+              chips:
+                - type: template
+                  entity: '[[alarm_entity]]'
+                  icon: |
+                    {% if is_state('[[alarm_entity]]','on') %}
+                      mdi:close-circle
+                    {% else %}
+                      mdi:check-circle
+                    {% endif %}
+                  icon_color: |
+                    {% if is_state('[[alarm_entity]]','on') %}
+                      red
+                    {% else %}
+                      green
+                    {% endif %}
+                  content: '[[alarm_name]]'
+                  tap_action:
+                    action: toggle
+            - type: custom:mushroom-chips-card
+              chips:
+                - type: template
+                  entity: '[[fan_entity]]'
+                  icon: |
+                    {% if is_state('[[fan_entity]]','on') %}
+                      mdi:circle
+                    {% else %}
+                      mdi:check-circle
+                    {% endif %}
+                  icon_color: |
+                    {% if is_state('[[fan_entity]]','on') %}
+                      orange
+                    {% else %}
+                      green
+                    {% endif %}
+                  content: '[[fan_name]]'
+                  tap_action:
+                    action: toggle
+            - type: custom:mushroom-chips-card
+              chips:
+                - type: template
+                  entity: '[[second_fan_entity]]'
+                  icon: |
+                    {% if is_state('[[second_fan_entity]]','on') %}
+                      mdi:circle
+                    {% else %}
+                      mdi:check-circle
+                    {% endif %}
+                  icon_color: |
+                    {% if is_state('[[second_fan_entity]]','on') %}
+                      orange
+                    {% else %}
+                      green
+                    {% endif %}
+                  content: '[[second_fan_name]]'
+                  tap_action:
+                    action: toggle
+variables:
+  - co2_entity
+  - alarm_entity
+  - fan_entity

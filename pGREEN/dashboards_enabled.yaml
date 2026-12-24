@@ -5,10 +5,10 @@ dashboard-laboratorio:
   show_in_sidebar: true
   require_admin: true
   filename: pGREEN/myDashboards/laboratorio/dashboard.yaml
-dashboard-clima:
+dashboard-guest:
   mode: yaml
-  title: Clima
-  icon: mdi:home-thermometer-outline
+  title: Guest
+  icon: mdi:home-account
   show_in_sidebar: true
-  require_admin: true
-  filename: pGREEN/myDashboards/clima/dashboard.yaml
+  filename: pGREEN/myDashboards/guest/dashboard.yaml
+

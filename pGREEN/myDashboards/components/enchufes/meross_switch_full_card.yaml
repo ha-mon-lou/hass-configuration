@@ -1,0 +1,82 @@
+variables:
+  - switch_prefix: null
+  - switch_name_overtemp: Overtemp
+  - switch_name_outlet: Outlet
+card:
+  type: vertical-stack
+  cards:
+    - type: entities
+      title: '[[switch_prefix]] - Sensors'
+      entities:
+        - entity: sensor.[[switch_prefix]]_consumption
+          name: Energy Consumption (Wh)
+        - entity: sensor.[[switch_prefix]]_current
+          name: Current (A)
+        - entity: sensor.[[switch_prefix]]_energy
+          name: Total Energy (Wh)
+        - entity: sensor.[[switch_prefix]]_power
+          name: Power (W)
+    - type: horizontal-stack
+      cards:
+        - type: custom:button-card
+          entity: switch.[[switch_prefix]]_config_overtemp_enable
+          name: '[[switch_name_overtemp]]'
+          show_name: true
+          show_state: false
+          icon: mdi:power
+          size: 20px
+          color_type: icon
+          state:
+            - value: 'on'
+              color: green
+            - value: 'off'
+              color: red
+          tap_action:
+            action: none
+          hold_action:
+            action: none
+          styles:
+            card:
+              - width: 80px
+              - height: 40px
+            name:
+              - font-size: 12px
+              - color: var(--primary-text-color)
+            icon:
+              - width: 18px
+              - height: 18px
+        - type: custom:button-card
+          entity: switch.[[switch_prefix]]_outlet
+          name: '[[switch_name_outlet]]'
+          show_name: true
+          show_state: false
+          icon: mdi:power
+          size: 20px
+          color_type: icon
+          state:
+            - value: 'on'
+              color: green
+            - value: 'off'
+              color: red
+          tap_action:
+            action: toggle
+          hold_action:
+            action: none
+          styles:
+            card:
+              - width: 80px
+              - height: 40px
+            name:
+              - font-size: 12px
+              - color: var(--primary-text-color)
+            icon:
+              - width: 18px
+              - height: 18px
+    - type: gauge
+      entity: sensor.[[switch_prefix]]_power_log
+      max: 4
+      needle: true
+      severity:
+        green: 1
+        yellow: 2
+        red: 3

@@ -1,0 +1,135 @@
+type: sections
+max_columns: 4
+title: Graficos
+path: graficos
+icon: mdi:chart-line-variant
+sections:
+  - type: grid
+    cards:
+      - type: custom:tabbed-card
+        options:
+          default_tab: Hoy
+          title_field: name
+        tabs:
+          - attributes:
+              icon: mdi:bed-double-outline
+            card:
+              type: custom:decluttering-card
+              template: dual_grafico_temperatura_humedad
+              variables:
+                - nombre: Habitacion 1
+                - sensor_temp: sensor.cfg_temperatura_habitacion_1
+                - sensor_hum: sensor.cfg_humedad_habitacion_1
+                - sensor_sensacion: sensor.cfg_sensacion_termica_habitacion_1
+          - attributes:
+              icon: mdi:bed-single-outline
+            card:
+              type: custom:decluttering-card
+              template: dual_grafico_temperatura_humedad
+              variables:
+                - nombre: Habitacion 2
+                - sensor_temp: sensor.cfg_temperatura_habitacion_2
+                - sensor_hum: sensor.cfg_humedad_habitacion_2
+                - sensor_sensacion: sensor.cfg_sensacion_termica_habitacion_2
+          - attributes:
+              icon: mdi:desktop-classic
+            card:
+              type: custom:decluttering-card
+              template: dual_grafico_temperatura_humedad
+              variables:
+                - nombre: Despacho
+                - sensor_temp: sensor.cfg_temperatura_despacho
+                - sensor_hum: sensor.cfg_humedad_despacho
+                - sensor_sensacion: sensor.cfg_sensacion_termica_despacho
+          - attributes:
+              icon: mdi:sofa-outline
+            card:
+              type: custom:decluttering-card
+              template: dual_grafico_temperatura_humedad
+              variables:
+                - nombre: Living 1
+                - sensor_temp: sensor.cfg_temperatura_living_1
+                - sensor_hum: sensor.cfg_humedad_living_1
+                - sensor_sensacion: sensor.cfg_sensacion_termica_living_1
+          - attributes:
+              icon: mdi:sofa-outline
+            card:
+              type: custom:decluttering-card
+              template: dual_grafico_temperatura_humedad
+              variables:
+                - nombre: Living 2
+                - sensor_temp: sensor.cfg_temperatura_living_2
+                - sensor_hum: sensor.cfg_humedad_living_2
+                - sensor_sensacion: sensor.cfg_sensacion_termica_living_2
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:mini-graph-card
+            name: 🌡 Temperatura
+            icon: mdi:thermometer
+            entities:
+              - entity: sensor.temperatura_interior
+                name: Int
+              - entity: sensor.cfg_temperatura_habitacion_1
+                name: Hab 1
+              - entity: sensor.cfg_temperatura_habitacion_2
+                name: Hab 2
+              - entity: sensor.cfg_temperatura_despacho
+                name: Despacho
+              - entity: sensor.cfg_temperatura_living_1
+                name: Liv 1
+              - entity: sensor.cfg_temperatura_living_2
+                name: Liv 2
+            hours_to_show: 48
+            points_per_hour: 1
+            line_width: 3
+            show:
+              extrema: false
+              average: false
+              labels: false
+          - type: custom:mini-graph-card
+            name: 💧 Humedades
+            icon: mdi:water-percent
+            entities:
+              - entity: sensor.humedad_interior
+                name: Int
+              - entity: sensor.cfg_humedad_habitacion_1
+                name: Hab 1
+              - entity: sensor.cfg_humedad_habitacion_2
+                name: Hab 2
+              - entity: sensor.cfg_humedad_despacho
+                name: Despacho
+              - entity: sensor.cfg_humedad_living_1
+                name: Liv 1
+              - entity: sensor.cfg_humedad_living_2
+                name: Liv 2
+            hours_to_show: 48
+            points_per_hour: 1
+            line_width: 3
+            show:
+              extrema: false
+              average: false
+              labels: false
+  - cards:
+      - type: heading
+        heading: History
+      - title: History
+        type: history-graph
+        hours_to_show: 38
+        entities:
+          - sensor.consumo_acumulado_ventilador_despacho
+          - sensor.consumo_acumulado_ventilador_equation
+          - sensor.consumo_acumulado_ventilador_habitacion
+          - sensor.consumo_acumulado_ventilador_living_1
+badges:
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.temperatura_interior
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.humedad_interior

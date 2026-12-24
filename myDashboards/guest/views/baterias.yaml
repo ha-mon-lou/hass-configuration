@@ -1,0 +1,9 @@
+type: sections
+max_columns: 4
+title: baterias
+path: baterias
+icon: mdi:battery-unknown
+sections:
+  - type: grid
+    cards:
+      - type: custom:battery-state-card

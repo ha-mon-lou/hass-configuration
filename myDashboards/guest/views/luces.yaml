@@ -1,0 +1,81 @@
+type: sections
+max_columns: 4
+title: Luces
+path: luces
+icon: mdi:floor-lamp
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: switch.enchufe_habitacion_socket_1
+            name: Piano Luz
+            icon: mdi:power-socket-eu
+            icon_color: blue
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-entity-card
+            entity: switch.enchufe_habitacion_socket_2
+            name: Ventilador
+            icon: mdi:power-socket-eu
+            icon_color: blue
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-entity-card
+            entity: switch.alias_shelly_habitacion
+            name: Shelly habitacion F3E4
+            icon: mdi:lightbulb
+            icon_color: yellow
+            tap_action:
+              action: toggle
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: switch.enchufe_doble_socket_1
+            name: Comedor Socket 1
+            icon: mdi:power-socket-eu
+            icon_color: blue
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-entity-card
+            entity: switch.enchufe_doble_socket_2
+            name: Comedor Socket 2
+            icon: mdi:power-socket-eu
+            icon_color: blue
+            tap_action:
+              action: toggle
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Luz despacho
+            icon: mdi:led-strip-variant
+            tap_action:
+              action: call-service
+              service: script.ikea_tradfri_toggle
+              data:
+                luz_objetivo: light.ikea_tradfri_led_01
+                brillo: 255
+                kelvin: 250
+                transition: 3
+            color: >-
+              {{ 'orange' if is_state('light.ikea_tradfri_led_01', 'on')
+              else 'grey' }}
+            features_position: bottom
+          - type: custom:mushroom-template-card
+            primary: Columna Entrada
+            icon: mdi:led-strip-variant
+            icon_color: >-
+              {{ 'orange' if is_state('light.columna_led_entrada', 'on')
+              else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.ikea_tradfri_toggle
+              data:
+                luz_objetivo: light.columna_led_entrada
+      - type: entities
+        entities:
+          - entity: input_button.shutdown
+      - type: entities
+        entities:
+          - input_boolean.modo_ahorro

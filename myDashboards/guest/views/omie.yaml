@@ -1,0 +1,41 @@
+type: sections
+path: omie
+max_columns: 4
+title: OMIE
+icon: mdi:lightning-bolt
+sections:
+  - type: grid
+    cards:
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Precio OMIE por hora
+          show_states: false
+        graph_span: 2d
+        span:
+          start: day
+        now:
+          show: true
+        yaxis:
+          - decimals: 2
+            min: -10
+            max: 150
+        series:
+          - entity: sensor.omie_spot_price_es
+            name: Precio Hoy
+            type: column
+            data_generator: |
+              let data = entity.attributes["today_hours"];
+              return Object.keys(data).map((key) => {
+                return [new Date(key).getTime(), data[key]];
+              });
+            color: '#008FFB'
+          - entity: sensor.omie_spot_price_es
+            name: Precio Mañana
+            type: column
+            data_generator: |
+              let data = entity.attributes["tomorrow_hours"];
+              return Object.keys(data).map((key) => {
+                return [new Date(key).getTime(), data[key]];
+              });
+            color: '#00E396'

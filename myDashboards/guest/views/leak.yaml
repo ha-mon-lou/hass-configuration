@@ -1,0 +1,81 @@
+type: sections
+max_columns: 4
+title: leak
+path: leak
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-template-card
+            entity: binary_sensor.zigbee_sonoff_snzb05p_water_sensor_water_leak
+            primary: |
+              {% if is_state(entity, 'on') %}
+                🚨 Inundación detectada
+              {% else %}
+                Sensor de inundación
+              {% endif %}
+            secondary: |
+              {% if is_state(entity, 'on') %}
+                Agua detectada
+              {% else %}
+                Sin fugas detectadas
+              {% endif %}
+            icon: |
+              {% if is_state(entity, 'on') %}
+                mdi:water-alert
+              {% else %}
+                mdi:water-check
+              {% endif %}
+            icon_color: |
+              {% if is_state(entity, 'on') %}
+                red
+              {% else %}
+                blue
+              {% endif %}
+            multiline_secondary: true
+            tap_action:
+              action: more-info
+            card_mod:
+              style: |
+                ha-card {
+                  border-radius: 16px;
+                  padding: 8px;
+                  {% if is_state('binary_sensor.zigbee_sonoff_snzb05p_water_sensor_water_leak', 'on') %}
+                  animation: blink 1s linear infinite;
+                  {% endif %}
+                }
+
+                @keyframes blink {
+                  50% {
+                    box-shadow: 0 0 20px rgba(255,0,0,0.7);
+                  }
+                }
+          - type: entities
+            title: Estado inundación
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.zigbee_sonoff_snzb05p_water_sensor_water_leak
+                name: Sensor agua
+              - entity: input_boolean.inundacion_detectada
+                name: Alarma persistente
+              - entity: sensor.ultima_inundacion_formateada
+                name: Última detección
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Reset alarma
+                icon: mdi:restart-alert
+                icon_color: orange
+                tap_action:
+                  action: call-service
+                  service: script.inundacion_reset
+              - type: custom:mushroom-template-card
+                primary: Ver sensor
+                icon: mdi:water
+                icon_color: blue
+                tap_action:
+                  action: more-info
+                  entity: binary_sensor.zigbee_sonoff_snzb05p_water_sensor_water_leak
+icon: mdi:water-check
+cards: []

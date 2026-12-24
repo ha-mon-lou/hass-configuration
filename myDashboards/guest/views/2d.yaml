@@ -1,0 +1,188 @@
+type: sections
+max_columns: 4
+icon: mdi:broadcast
+path: 2d
+title: 2D
+sections:
+  - type: grid
+    cards:
+      - type: custom:tabbed-card
+        options:
+          default_tab: Hoy
+          title_field: name
+        tabs:
+          - attributes:
+              label: 6h
+            card:
+              type: vertical-stack
+              cards:
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: aemet
+                    - hours_to_show: 6
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: st_quirze_del_v_vallsuau_barcelona
+                    - hours_to_show: 6
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi
+                    - hours_to_show: 6
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi_2
+                    - hours_to_show: 6
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: shelly_blu_5480
+                    - hours_to_show: 6
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: zigbee_heiman_hs3aq_01
+                    - hours_to_show: 6
+          - attributes:
+              label: 24h
+            card:
+              type: vertical-stack
+              cards:
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: aemet
+                    - hours_to_show: 24
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: st_quirze_del_v_vallsuau_barcelona
+                    - hours_to_show: 24
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi
+                    - hours_to_show: 24
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi_2
+                    - hours_to_show: 24
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: shelly_blu_5480
+                    - hours_to_show: 24
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: zigbee_heiman_hs3aq_01
+                    - hours_to_show: 24
+          - attributes:
+              label: 48h
+            card:
+              type: vertical-stack
+              cards:
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: aemet
+                    - hours_to_show: 48
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: st_quirze_del_v_vallsuau_barcelona
+                    - hours_to_show: 48
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi
+                    - hours_to_show: 48
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi_2
+                    - hours_to_show: 48
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: shelly_blu_5480
+                    - hours_to_show: 48
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: zigbee_heiman_hs3aq_01
+                    - hours_to_show: 48
+          - attributes:
+              label: 240h
+            card:
+              type: vertical-stack
+              cards:
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: aemet
+                    - hours_to_show: 240
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: st_quirze_del_v_vallsuau_barcelona
+                    - hours_to_show: 240
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi
+                    - hours_to_show: 240
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi_2
+                    - hours_to_show: 240
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: shelly_blu_5480
+                    - hours_to_show: 240
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: zigbee_heiman_hs3aq_01
+                    - hours_to_show: 240
+          - attributes:
+              label: 2400h
+            card:
+              type: vertical-stack
+              cards:
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: aemet
+                    - hours_to_show: 2400
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: st_quirze_del_v_vallsuau_barcelona
+                    - hours_to_show: 2400
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi
+                    - hours_to_show: 2400
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: tuya_termometro_wifi_2
+                    - hours_to_show: 2400
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: shelly_blu_5480
+                    - hours_to_show: 2400
+                - type: custom:decluttering-card
+                  template: histograma_temperatura_humedad
+                  variables:
+                    - device_name: zigbee_heiman_hs3aq_01
+                    - hours_to_show: 2400

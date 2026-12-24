@@ -1,0 +1,50 @@
+variables:
+  - id: null
+card:
+  type: custom:mushroom-template-card
+  primary: '[[id]]'
+  secondary: |
+    Temp {{ states('sensor.sensacion_termica_[[id]]') | float(2) }}ºC
+  icon: mdi:fan
+  icon_color: |
+    {% if is_state('input_boolean.ventilador_[[id]]', 'on') %}
+      teal
+    {% else %}
+      grey
+    {% endif %}
+  badge_icon: >
+    {% set temp = states('sensor.temperatura_interior') | float %} {% set
+    min = states('sensor.input_number.pkg_ind_umbral_minimo') | float %} {%
+    set max = states('sensor.input_number.pkg_ind_umbral_maximo') | float %}
+    {% if temp < min %}
+      mdi:snowflake
+    {% elif temp > max %}
+      mdi:fire
+    {% endif %}
+  badge_color: >
+    {% set temp = states('sensor.temperatura_interior') | float %} {% set
+    min = states('sensor.input_number.pkg_ind_umbral_minimo') | float %} {%
+    set max = states('sensor.input_number.pkg_ind_umbral_maximo') | float %}
+    {% if temp < min %}
+      blue
+    {% elif temp > max %}
+      red
+    {% endif %}
+  tap_action:
+    action: perform-action
+    perform_action: input_boolean.toggle
+    target:
+      entity_id: input_boolean.ventilador_[[id]]
+  entity: input_boolean.ventilador_[[id]]
+  fill_container: true
+  multiline_secondary: false
+  card_mod:
+    style: |-
+      ha-card {
+        border: 0px;
+      }
+      {% if is_state('input_boolean.ventilador_[[id]]', 'on') %}
+      ha-state-icon {
+        animation: spin 1.4s linear infinite;
+      }
+      {% endif %}

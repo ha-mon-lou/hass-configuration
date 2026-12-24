@@ -1,0 +1,315 @@
+type: sections
+max_columns: 4
+title: NetAtmo
+path: netatmo
+icon: mdi:air-filter
+sections:
+  - type: grid
+    cards:
+      - type: custom:vertical-stack-in-card
+        cards:
+          - type: markdown
+            content: >
+              ## 🏠 NetAtmo Q
+
+              <span style="font-size: 0.9em; color:
+              var(--secondary-text-color);">Monitor de calidad del
+              aire</span>
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                  color: white;
+                  padding: 8px 0;
+                }
+                ha-markdown {
+                  padding: 0 16px !important;
+                }
+                h2 {
+                  margin: 0 !important;
+                  font-size: 1.5em !important;
+                  font-weight: 600 !important;
+                }
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.healthy_home_coach_temperature_sensor
+                name: Temperatura
+                icon: mdi:thermometer
+                icon_color: >-
+                  {% set temp =
+                  states('sensor.healthy_home_coach_temperature_sensor') |
+                  float %} {% if temp < 18 %} blue {% elif temp < 25 %}
+                  green {% else %} red {% endif %}
+                layout: vertical
+              - type: custom:mushroom-entity-card
+                entity: sensor.healthy_home_coach_humidity_sensor
+                name: Humedad
+                icon: mdi:water-percent
+                icon_color: >-
+                  {% set hum =
+                  states('sensor.healthy_home_coach_humidity_sensor') |
+                  float %} {% if hum < 30 %} orange {% elif hum < 60 %} blue
+                  {% else %} red {% endif %}
+                layout: vertical
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                entity: sensor.healthy_home_coach_carbon_dioxide_sensor
+                primary: CO₂
+                secondary: >-
+                  {{
+                  states('sensor.healthy_home_coach_carbon_dioxide_sensor')
+                  }} ppm
+                icon: mdi:molecule-co2
+                icon_color: >-
+                  {% set co2 =
+                  states('sensor.healthy_home_coach_carbon_dioxide_sensor')
+                  | float %} {% if co2 < 600 %} light-blue {% elif co2 < 800
+                  %} green {% elif co2 < 1000 %} light-green {% elif co2 <
+                  1500 %} orange {% elif co2 < 2000 %} deep-orange {% else
+                  %} red {% endif %}
+                badge_icon: >-
+                  {% set co2 =
+                  states('sensor.healthy_home_coach_carbon_dioxide_sensor')
+                  | float %} {% if co2 < 600 %} mdi:emoticon-excited {% elif
+                  co2 < 800 %} mdi:emoticon-happy {% elif co2 < 1000 %}
+                  mdi:emoticon-neutral {% elif co2 < 1500 %}
+                  mdi:emoticon-sad {% elif co2 < 2000 %}
+                  mdi:emoticon-confused {% else %} mdi:emoticon-dead {%
+                  endif %}
+                badge_color: >-
+                  {% set co2 =
+                  states('sensor.healthy_home_coach_carbon_dioxide_sensor')
+                  | float %} {% if co2 < 600 %} light-blue {% elif co2 < 800
+                  %} green {% elif co2 < 1000 %} light-green {% elif co2 <
+                  1500 %} orange {% elif co2 < 2000 %} deep-orange {% else
+                  %} red {% endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+              - type: custom:mushroom-template-card
+                entity: sensor.healthy_home_coach_air_quality
+                primary: Calidad Aire
+                secondary: >-
+                  {% set quality =
+                  states('sensor.healthy_home_coach_air_quality') | int %}
+                  {% if quality == 0 %} Saludable {% elif quality == 1 %}
+                  Bien {% elif quality == 2 %} Aceptable {% elif quality ==
+                  3 %} Pobre {% elif quality == 4 %} No saludable {% else %}
+                  Desconocido {% endif %}
+                icon: mdi:air-filter
+                icon_color: >-
+                  {% set quality =
+                  states('sensor.healthy_home_coach_air_quality') | int %}
+                  {% if quality == 0 %} green {% elif quality == 1 %}
+                  light-green {% elif quality == 2 %} orange {% elif quality
+                  == 3 %} deep-orange {% elif quality == 4 %} red {% else %}
+                  grey {% endif %}
+                badge_icon: >-
+                  {% set quality =
+                  states('sensor.healthy_home_coach_air_quality') | int %}
+                  {% if quality == 0 %} mdi:check-circle {% elif quality ==
+                  1 %} mdi:check {% elif quality == 2 %} mdi:alert-circle {%
+                  elif quality == 3 %} mdi:alert {% elif quality == 4 %}
+                  mdi:close-circle {% else %} mdi:help-circle {% endif %}
+                badge_color: >-
+                  {% set quality =
+                  states('sensor.healthy_home_coach_air_quality') | int %}
+                  {% if quality == 0 %} green {% elif quality == 1 %}
+                  light-green {% elif quality == 2 %} orange {% elif quality
+                  == 3 %} deep-orange {% elif quality == 4 %} red {% else %}
+                  grey {% endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+          - type: custom:mushroom-template-card
+            entity: sensor.healthy_home_coach_noise
+            primary: Nivel de Ruido
+            secondary: '{{ states(''sensor.healthy_home_coach_noise'') }} dB'
+            icon: mdi:volume-high
+            icon_color: >-
+              {% set noise = states('sensor.healthy_home_coach_noise') |
+              float %} {% if noise < 40 %} green {% elif noise < 60 %}
+              orange {% else %} red {% endif %}
+            tap_action:
+              action: more-info
+            layout: horizontal
+          - type: custom:mushroom-template-card
+            primary: Identificar Dispositivo
+            secondary: Pulsa para hacer parpadear el LED
+            icon: mdi:eye-check
+            icon_color: purple
+            tap_action:
+              action: call-service
+              service: button.press
+              service_data:
+                entity_id: button.healthy_home_coach_identify
+            layout: horizontal
+        card_mod:
+          style: |
+            ha-card {
+              border-radius: 16px;
+              overflow: hidden;
+              box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+      - type: custom:vertical-stack-in-card
+        cards:
+          - type: markdown
+            content: >
+              ## ⛅ NetAtmo public weather
+
+              <span style="font-size: 0.9em; color:
+              var(--secondary-text-color);">Condiciones actuales del
+              área</span>
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                  color: white;
+                  padding: 8px 0;
+                }
+                ha-markdown {
+                  padding: 0 16px !important;
+                }
+                h2 {
+                  margin: 0 !important;
+                  font-size: 1.5em !important;
+                  font-weight: 600 !important;
+                }
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.weather_area_temperature
+                name: Temperatura
+                icon: mdi:thermometer
+                icon_color: >-
+                  {% set temp = states('sensor.weather_area_temperature') |
+                  float %} {% if temp < 0 %} blue {% elif temp < 10 %}
+                  light-blue {% elif temp < 20 %} green {% elif temp < 30 %}
+                  orange {% else %} red {% endif %}
+                layout: vertical
+              - type: custom:mushroom-entity-card
+                entity: sensor.weather_area_humidity
+                name: Humedad
+                icon: mdi:water-percent
+                icon_color: >-
+                  {% set hum = states('sensor.weather_area_humidity') |
+                  float %} {% if hum < 30 %} orange {% elif hum < 70 %} blue
+                  {% else %} deep-purple {% endif %}
+                layout: vertical
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                entity: sensor.weather_area_atmospheric_pressure
+                primary: Presión
+                secondary: >-
+                  {{ states('sensor.weather_area_atmospheric_pressure') }}
+                  hPa
+                icon: mdi:gauge
+                icon_color: >-
+                  {% set pressure =
+                  states('sensor.weather_area_atmospheric_pressure') | float
+                  %} {% if pressure < 1000 %} orange {% elif pressure < 1020
+                  %} green {% else %} light-blue {% endif %}
+                badge_icon: >-
+                  {% set pressure =
+                  states('sensor.weather_area_atmospheric_pressure') | float
+                  %} {% if pressure < 1000 %} mdi:arrow-down {% elif
+                  pressure < 1020 %} mdi:minus {% else %} mdi:arrow-up {%
+                  endif %}
+                badge_color: >-
+                  {% set pressure =
+                  states('sensor.weather_area_atmospheric_pressure') | float
+                  %} {% if pressure < 1000 %} orange {% elif pressure < 1020
+                  %} green {% else %} light-blue {% endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+              - type: custom:mushroom-template-card
+                entity: sensor.weather_area_wind_speed
+                primary: Viento
+                secondary: '{{ states(''sensor.weather_area_wind_speed'') }} km/h'
+                icon: mdi:weather-windy
+                icon_color: >-
+                  {% set wind = states('sensor.weather_area_wind_speed') |
+                  float %} {% if wind < 10 %} light-green {% elif wind < 30
+                  %} green {% elif wind < 50 %} orange {% else %} red {%
+                  endif %}
+                badge_icon: >-
+                  {% set wind = states('sensor.weather_area_wind_speed') |
+                  float %} {% if wind < 10 %} mdi:weather-windy-variant {%
+                  elif wind < 30 %} mdi:weather-windy {% elif wind < 50 %}
+                  mdi:wind-turbine {% else %} mdi:weather-hurricane {% endif
+                  %}
+                badge_color: >-
+                  {% set wind = states('sensor.weather_area_wind_speed') |
+                  float %} {% if wind < 10 %} light-green {% elif wind < 30
+                  %} green {% elif wind < 50 %} orange {% else %} red {%
+                  endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+          - type: custom:mushroom-template-card
+            entity: sensor.weather_area_precipitation
+            primary: Precipitación Actual
+            secondary: '{{ states(''sensor.weather_area_precipitation'') }} mm/h'
+            icon: mdi:weather-pouring
+            icon_color: >-
+              {% set precip = states('sensor.weather_area_precipitation') |
+              float %} {% if precip == 0 %} grey {% elif precip < 2 %}
+              light-blue {% elif precip < 10 %} blue {% elif precip < 50 %}
+              deep-purple {% else %} purple {% endif %}
+            badge_icon: >-
+              {% set precip = states('sensor.weather_area_precipitation') |
+              float %} {% if precip == 0 %} mdi:weather-sunny {% elif precip
+              < 2 %} mdi:weather-rainy {% elif precip < 10 %}
+              mdi:weather-pouring {% else %} mdi:weather-lightning-rainy {%
+              endif %}
+            badge_color: >-
+              {% set precip = states('sensor.weather_area_precipitation') |
+              float %} {% if precip == 0 %} grey {% elif precip < 2 %}
+              light-blue {% elif precip < 10 %} blue {% else %} deep-purple
+              {% endif %}
+            tap_action:
+              action: more-info
+            layout: horizontal
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                entity: sensor.weather_area_precipitation_last_hour
+                primary: Última Hora
+                secondary: >-
+                  {{ states('sensor.weather_area_precipitation_last_hour')
+                  }} mm
+                icon: mdi:clock-outline
+                icon_color: >-
+                  {% set precip =
+                  states('sensor.weather_area_precipitation_last_hour') |
+                  float %} {% if precip == 0 %} grey {% elif precip < 1 %}
+                  light-blue {% elif precip < 5 %} blue {% else %}
+                  deep-purple {% endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+              - type: custom:mushroom-template-card
+                entity: sensor.weather_area_precipitation_today
+                primary: Hoy
+                secondary: '{{ states(''sensor.weather_area_precipitation_today'') }} mm'
+                icon: mdi:calendar-today
+                icon_color: >-
+                  {% set precip =
+                  states('sensor.weather_area_precipitation_today') | float
+                  %} {% if precip == 0 %} grey {% elif precip < 5 %}
+                  light-blue {% elif precip < 20 %} blue {% else %}
+                  deep-purple {% endif %}
+                tap_action:
+                  action: more-info
+                layout: vertical
+        card_mod:
+          style: |
+            ha-card {
+              border-radius: 16px;
+              overflow: hidden;
+              box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }

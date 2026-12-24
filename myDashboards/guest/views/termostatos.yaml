@@ -1,0 +1,97 @@
+type: sections
+max_columns: 4
+title: Termostatos
+path: termostatos
+icon: mdi:temperature-celsius
+sections:
+  - type: grid
+    cards:
+      - type: conditional
+        conditions:
+          - entity: climate.zigbee_sonoff_trvzb_01
+            state_not: unavailable
+          - entity: climate.zigbee_sonoff_trvzb_01
+            state_not: unknown
+        card:
+          type: thermostat
+          entity: climate.zigbee_sonoff_trvzb_01
+          name: Living 1 (TRV01)
+          show_current_as_primary: true
+          features:
+            - type: climate-hvac-modes
+  - type: grid
+    cards:
+      - type: conditional
+        conditions:
+          - entity: climate.zigbee_sonoff_trvzb_04
+            state_not: unavailable
+          - entity: climate.zigbee_sonoff_trvzb_04
+            state_not: unknown
+        card:
+          type: thermostat
+          entity: climate.zigbee_sonoff_trvzb_04
+          name: Living 2 (TRV04)
+          show_current_as_primary: true
+          features:
+            - type: climate-hvac-modes
+      - type: thermostat
+        entity: climate.termostato_virtual
+        features:
+          - type: climate-hvac-modes
+        show_current_as_primary: true
+  - type: grid
+    cards:
+      - type: thermostat
+        entity: climate.zigbee_sonoff_trvzb_03
+        name: Despacho (TRV03)
+        show_current_as_primary: true
+        features:
+          - type: climate-hvac-modes
+  - type: grid
+    cards:
+      - type: thermostat
+        entity: climate.zigbee_sonoff_trvzb_02
+        name: Habitación 1 (TRV02)
+        show_current_as_primary: true
+        features:
+          - type: climate-hvac-modes
+      - type: entities
+        entities:
+          - entity: climate.termostato_virtual
+          - entity: sensor.temperatura_objetivo_max
+          - entity: sensor.temperatura_objetivo_minima
+          - entity: sensor.demanda_calefaccion
+          - entity: sensor.temperatura_real_max
+          - entity: sensor.temperatura_real_min
+          - entity: sensor.temperatura_caldera
+          - entity: sensor.temperatura_interior
+      - type: entity
+        entity: sensor.zigbee_heiman_hs3aq_01_co2
+        name: CO₂ Nivel
+        icon: mdi:molecule-co2
+        state_color: true
+        card_mod:
+          style: |
+            ha-card {
+              text-align: center;
+            }
+            .value {
+              font-size: 32px;
+              font-weight: bold;
+              color: {% if states('sensor.zigbee_heiman_hs3aq_01_co2') | int < 800 %}
+                lightgreen
+              {% elif states('sensor.zigbee_heiman_hs3aq_01_co2') | int < 1000 %}
+                orange
+              {% elif states('sensor.zigbee_heiman_hs3aq_01_co2') | int < 1500 %}
+                red
+              {% else %}
+                purple
+              {% endif %};
+            }
+badges:
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    color: ''
+    entity: climate.termostato_virtual

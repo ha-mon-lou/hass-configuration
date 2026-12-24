@@ -1,0 +1,461 @@
+type: sections
+max_columns: 4
+title: Ventiladores
+path: control-ventiladores
+icon: mdi:fan
+sections:
+  - type: grid
+    cards:
+      - type: custom:decluttering-card
+        template: ventilador_control
+        variables:
+          - nombre: Habitacion
+          - id: habitacion
+          - umbral: input_number.pkg_ind_umbral_maximo
+          - powerful: brisa
+          - fondo: '#001e00'
+      - type: custom:decluttering-card
+        template: ventilador_control
+        variables:
+          - nombre: Despacho
+          - powerful: brisa
+          - umbral: input_number.pkg_ind_umbral_maximo
+          - id: despacho
+      - type: custom:decluttering-card
+        template: tarjeta_ventilador_control_auto
+        variables:
+          - id: equation
+      - type: custom:button-card
+        entity: timer.ventilador_equation_timer
+        show_name: false
+        show_icon: false
+        show_state: true
+        styles:
+          card:
+            - width: 70px
+            - height: 48px
+            - text-align: center
+            - font-size: 14px
+            - padding: 4px
+      - type: entity
+        entity: input_boolean.modo_nocturno
+        state_color: true
+        icon: mdi:weather-night
+  - type: grid
+    cards:
+      - type: thermostat
+        entity: climate.aire_acondicionado_virtual
+        show_current_as_primary: true
+        features:
+          - type: climate-hvac-modes
+          - type: climate-preset-modes
+            style: dropdown
+        name: AC Comedor
+      - type: custom:decluttering-card
+        template: tarjeta_umbrales
+        variables:
+          - nombre: Interior
+          - sensor: sensor.temperatura_interior
+      - type: custom:mushroom-chips-card
+        alignment: start
+        chips:
+          - type: template
+            icon: mdi:thermometer
+            content: |
+              {{ states('sensor.temperatura_interior') }}ºC
+          - type: template
+            icon: mdi:water
+            content: |
+              {{ states('sensor.humedad_interior') }}%
+          - type: template
+            icon: mdi:weather-partly-cloudy
+            content: |
+              {{ states('sensor.temperatura_exterior') }}ºC
+          - type: template
+            icon: mdi:water
+            content: |
+              {{ states('sensor.humedad_exterior') }}%
+      - graph: line
+        type: sensor
+        detail: 2
+        entity: sensor.cfg_sensacion_termica_living_2
+        name: Sensación Living 2
+      - type: custom:mushroom-entity-card
+        entity: binary_sensor.exterior_mas_calido_que_interior
+        name: Exterior más cálido
+        icon: mdi:weather-sunny-alert
+        secondary_info: state
+        tap_action:
+          action: more-info
+        layout: horizontal
+  - type: grid
+    cards:
+      - type: custom:stack-in-card
+        cards:
+          - square: false
+            type: grid
+            columns: 2
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Comedor
+                secondary: |
+                  Temp {{ states('sensor.aire_acondicionado') | int }}ºC
+                icon: mdi:fan
+                icon_color: >
+                  {% if is_state('input_boolean.aire_acondicionado', 'on')
+                  %}
+                    teal
+                  {% else %}
+                    grey
+                  {% endif %}
+                badge_icon: >
+                  {% if (states('sensor.temperatura_exterior') | int) <=
+                  (states('sensor.aire_acondicionado') | int) %}
+                    mdi:snowflake
+                  {% endif %}
+                badge_color: >
+                  {% if (states('sensor.temperatura_exterior') | int) <=
+                  (states('sensor.aire_acondicionado') | int) %}
+                    blue
+                  {% endif %}
+                tap_action:
+                  action: call-service
+                  service: script.aire_acondicionado_power
+                entity: input_boolean.aire_acondicionado
+                card_mod:
+                  style: >-
+                    ha-card {
+                      border: 0px;
+                    }
+
+                    {% if is_state('input_boolean.aire_acondicionado', 'on')
+                    %}
+
+                    ha-state-icon {
+                      animation: spin 1.4s linear infinite;
+                    }
+
+                    {% endif %}
+              - type: custom:mushroom-chips-card
+                alignment: end
+                card_mod:
+                  style: |
+                    ha-card {
+                      margin-top: 15px;
+                      margin-right: 10px;
+                      border: 0px !important;
+                      --chip-box-shadow: 0px;
+                      --chip-spacing: 0px;
+                    }
+                chips:
+                  - type: template
+                    icon: mdi:fan-minus
+                    content: ''
+                    tap_action:
+                      action: call-service
+                      service: remote.send_command
+                      target:
+                        entity_id: remote.broadlink
+                      data:
+                        device: aire_acondicionado
+                        command: powerfull
+                    card_mod:
+                      style: |
+                        ha-card {
+                        border: 0px;
+                        }
+                  - type: template
+                    icon: mdi:fan-plus
+                    content: ''
+                    tap_action:
+                      action: call-service
+                      service: script.aire_acondicionado_power
+                    card_mod:
+                      style: |
+                        ha-card {
+                        border: 0px;
+                        }
+                  - type: template
+                    icon: mdi:clock
+                    icon_color: >
+                      {% if is_state('timer.aire_acondicionado', 'active')
+                      %}
+                        white
+                      {% endif %}
+                    content: ''
+                    tap_action:
+                      action: call-service
+                      service: script.aire_acondicionado_temporizador
+                    card_mod:
+                      style: >
+                        ha-card {
+
+                        border: 0px;
+
+                        {% if is_state('timer.aire_acondicionado', 'active')
+                        %}
+                          background-color: teal !important;
+                        {% endif %}
+
+                        }
+                  - type: template
+                    icon: mdi:thermometer-alert
+                    icon_color: >
+                      {% if
+                      is_state('input_boolean.aire_acondicionado_modo_temperatura',
+                      'on') %}
+                        white
+                      {% endif %}
+                    content: ''
+                    tap_action:
+                      action: call-service
+                      service: script.aire_acondicionado_modo_temperatura
+                    card_mod:
+                      style: >
+                        ha-card { border: 0px; {% if
+                        is_state('input_boolean.aire_acondicionado_modo_temperatura',
+                        'on') %}
+                          background-color: teal !important;
+                        {% endif %} }
+          - type: conditional
+            conditions:
+              - entity: timer.aire_acondicionado
+                state: active
+            card:
+              type: custom:timer-bar-card
+              entity: timer.aire_acondicionado
+              layout: full_row
+              bar_background: '#1e4343'
+              bar_foreground: '#008080'
+              bar_height: 38px
+              text_width: 0px
+              sync_issues: ignore
+          - type: conditional
+            conditions:
+              - entity: timer.aire_acondicionado
+                state: active
+            card:
+              type: custom:mushroom-chips-card
+              card_mod:
+                style: |
+                  ha-card {
+                    margin-top: -36px;
+                    margin-left: 15px;
+                    border: 0px !important;
+                    --chip-box-shadow: 0px;
+                    --chip-spacing: 0px;
+                    --primary-text-color: white;
+                  }
+              chips:
+                - type: template
+                  content: >
+                    Encendido hasta las
+
+                    {{ (as_datetime(state_attr('timer.aire_acondicionado',
+                    'finishes_at')) | as_local).strftime("%H:%M") }}
+
+                    {% set time =
+                    states('input_number.aire_acondicionado_timer') | int %}
+                    {% set horas = (time / 60) | int %} {% set minutos =
+                    time - (horas * 60) %}
+
+                    {% if horas > 0 %}({{ horas }}h{% if minutos > 0 %} y {{
+                    minutos }}'){% else %}){% endif %} {% else %}{% if
+                    minutos > 0 %}({{ minutos }}'){% endif %}{% endif %}
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border:0px;
+                        background-color: transparent !important;
+                      }
+          - type: conditional
+            conditions:
+              - entity: timer.aire_acondicionado
+                state: active
+            card:
+              type: custom:mushroom-chips-card
+              alignment: end
+              card_mod:
+                style: |
+                  ha-card {
+                    margin-top: -36px;
+                    margin-right: 10px;
+                    border: 0px !important;
+                    --chip-box-shadow: 0px;
+                    --chip-spacing: 0px;
+                  }
+              chips:
+                - type: template
+                  icon: mdi:clock-minus
+                  icon_color: white
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border:0px;
+                        background-color: transparent !important;
+                      }
+                  tap_action:
+                    action: call-service
+                    service: input_number.decrement
+                    target:
+                      entity_id: input_number.aire_acondicionado_timer
+                    data: {}
+                - type: template
+                  icon: mdi:clock-plus
+                  icon_color: white
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border:0px;
+                        background-color: transparent !important;
+                      }
+                  tap_action:
+                    action: call-service
+                    service: input_number.increment
+                    target:
+                      entity_id: input_number.aire_acondicionado_timer
+                    data: {}
+          - type: conditional
+            conditions:
+              - entity: input_boolean.aire_acondicionado_modo_temperatura
+                state: 'on'
+            card:
+              type: custom:bar-card
+              card_mod:
+                style: |-
+                  ha-card {
+                    border: 0px;
+                    margin-top: -10px;
+                    margin-bottom: -16px;
+                    margin-left: -16px;
+                    margin-right: -16px;
+                  }
+                  bar-card-currentbar {
+                    border-radius: 0px !important;
+                  }
+                  bar-card-backgroundbar {
+                    background-color: #378b8b !important;
+                    border-radius: 0px !important;
+                    opacity: 0.9;
+                  }
+              entities:
+                - entity: sensor.aire_acondicionado_diferencia_temperatura_target
+                  direction: left-reverse
+                  color: teal
+                  height: 38px
+                  max: 5
+                  positions:
+                    icon: 'off'
+                    name: 'off'
+                    value: 'off'
+          - type: conditional
+            conditions:
+              - entity: input_boolean.aire_acondicionado_modo_temperatura
+                state: 'on'
+            card:
+              type: custom:mushroom-chips-card
+              card_mod:
+                style: |
+                  ha-card {
+                    margin-top: -36px;
+                    margin-left: 15px;
+                    border: 0px !important;
+                    --chip-box-shadow: 0px;
+                    --chip-spacing: 0px;
+                    --primary-text-color: white;
+                  }
+              chips:
+                - type: template
+                  content: >
+                    Encendido hasta los {{
+                    states('input_number.aire_acondicionado_target') | int
+                    }}ºC
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 0px;
+                        background-color: transparent !important;
+                      }
+          - type: conditional
+            conditions:
+              - entity: input_boolean.aire_acondicionado_modo_temperatura
+                state: 'on'
+            card:
+              type: custom:mushroom-chips-card
+              alignment: end
+              card_mod:
+                style: |
+                  ha-card {
+                    margin-top: -36px;
+                    margin-right: 10px;
+                    border: 0px !important;
+                    --chip-box-shadow: 0px;
+                    --chip-spacing: 0px;
+                  }
+              chips:
+                - type: template
+                  icon: mdi:thermometer-minus
+                  icon_color: white
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 0px;
+                        background-color: transparent !important;
+                      }
+                  tap_action:
+                    action: call-service
+                    service: input_number.decrement
+                    target:
+                      entity_id: input_number.aire_acondicionado_target
+                    data: {}
+                - type: template
+                  icon: mdi:thermometer-plus
+                  icon_color: white
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 0px;
+                        background-color: transparent !important;
+                      }
+                  tap_action:
+                    action: call-service
+                    service: input_number.increment
+                    target:
+                      entity_id: input_number.aire_acondicionado_target
+                    data: {}
+      - type: entities
+        title: Control Extractor Baño 01
+        entities:
+          - entity: switch.alias_aire_extractor_bathroom_01
+            name: Extractor baño 01
+          - entity: timer.temporizador_extractor_bathroom_01
+            name: Tiempo restante de funcionamiento
+          - entity: sensor.umbral_dinamico_apagado_extractor_bathroom_01
+            name: Umbral dinámico apagado
+          - entity: sensor.cfg_humedad_bathroom_1
+            name: Humedad baño
+            unit: '%'
+          - entity: sensor.umbral_dinamico_extractor_bathroom_01
+            name: Umbral dinámico encendido
+          - entity: sensor.cfg_humedad_habitacion_1
+            unit: '%'
+          - entity: sensor.humedad_interior
+            name: Humedad interior
+            unit: '%'
+          - entity: input_number.margen_humedad_apagado_extractor_bathroom_01
+            name: Margen apagado humedad
+          - entity: input_number.margen_humedad_encendido_extractor_bathroom_01
+            name: Margen encendido humedad
+      - type: thermostat
+        entity: climate.ventilador_habitacion_01
+        show_current_as_primary: true
+        features:
+          - type: climate-hvac-modes
+          - type: climate-preset-modes
+            style: dropdown
+badges:
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: sensor.temperatura_exterior

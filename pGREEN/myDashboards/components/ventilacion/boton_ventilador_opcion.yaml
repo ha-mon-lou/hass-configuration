@@ -1,0 +1,33 @@
+variables:
+  - id
+  - valor
+  - icono
+  - color_background
+  - color_icon
+card:
+  type: custom:button-card
+  entity: input_select.ventilador_[[id]]_botonera
+  icon: '[[icono]]'
+  show_name: false
+  tap_action:
+    action: call-service
+    service: script.selector_ventilador
+    data:
+      dispositivo: ventilador_[[id]]
+      desde: boton-off
+      modo: manual
+      valor: '[[valor]]'
+  styles:
+    card:
+      - display: |
+          [[[
+            const opts = entity?.attributes?.options;
+            return opts && opts.includes('[[valor]]') ? "block" : "none";
+          ]]]
+    icon:
+      - color: '[[color_icon]]'
+  state:
+    - value: '[[valor]]'
+      styles:
+        card:
+          - background-color: '[[color_background]]'

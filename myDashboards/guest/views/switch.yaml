@@ -1,0 +1,61 @@
+type: sections
+max_columns: 4
+title: switch
+path: switch
+icon: mdi:toggle-switch
+sections:
+  - type: grid
+    cards:
+      - type: custom:auto-entities
+        card:
+          type: entities
+          title: Enchufes alias
+        filter:
+          include:
+            - domain: switch
+              entity_id: switch.alias_*
+        sort:
+          method: name
+        show_state: true
+        state_color: true
+      - type: entities
+        entities:
+          - type: custom:decluttering-card
+            template: tarjeta_ventilador_control_auto
+            variables:
+              - id: habitacion
+          - type: custom:decluttering-card
+            template: tarjeta_ventilador_control_auto
+            variables:
+              - id: despacho
+          - type: custom:decluttering-card
+            template: tarjeta_ventilador_control_auto
+            variables:
+              - id: equation
+  - type: grid
+    cards:
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: meross_switch_01
+          - switch_name_overtemp: Protection
+          - switch_name_outlet: Outlet
+      - type: vertical-stack
+        cards:
+          - type: entities
+            title: WashingMachine Estado
+            entities:
+              - entity: input_boolean.washingmachine_en_uso
+              - entity: binary_sensor.washing_machine_ciclo_en_curso
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: meross_switch_02
+          - switch_name_overtemp: Protection
+          - switch_name_outlet: Outlet
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: meross_switch_03
+          - switch_name_overtemp: Protection
+          - switch_name_outlet: Outlet

@@ -1,0 +1,20 @@
+variables:
+  - id
+  - valor
+card:
+  type: custom:button-card
+  entity_id: input_select.ventilador_[[id]]_temporizador
+  icon: mdi:numeric-[[valor]]-circle
+  tap_action:
+    action: call-service
+    service: input_select.select_option
+    data:
+      entity_id: input_select.ventilador_[[id]]_temporizador
+      option: '[[valor]]'
+  state:
+    - value: '[[valor]]'
+      styles:
+        card:
+          - background-color: '#2e2e2e'
+        icon:
+          - color: '#f44336'

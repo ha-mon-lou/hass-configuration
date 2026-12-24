@@ -1,0 +1,45 @@
+variables:
+  - id
+card:
+  type: horizontal-stack
+  cards:
+    - type: custom:decluttering-card
+      template: boton_ventilador_opcion
+      variables:
+        - id: '[[id]]'
+        - valor: Apagar
+        - icono: mdi:power
+        - color_background: '#b71c1c'
+        - color_icon: '#ef9a9a'
+    - type: custom:decluttering-card
+      template: boton_ventilador_opcion
+      variables:
+        - id: '[[id]]'
+        - valor: velocidad 1
+        - icono: mdi:fan-speed-1
+        - color_background: '#01579b'
+        - color_icon: '#4fc3f7'
+    - type: custom:decluttering-card
+      template: boton_ventilador_opcion
+      variables:
+        - id: '[[id]]'
+        - valor: velocidad 2
+        - icono: mdi:fan-speed-2
+        - color_background: '#01579b'
+        - color_icon: '#4fc3f7'
+    - type: custom:decluttering-card
+      template: boton_ventilador_opcion
+      variables:
+        - id: '[[id]]'
+        - valor: velocidad 3
+        - icono: mdi:fan-speed-3
+        - color_background: '#01579b'
+        - color_icon: '#4fc3f7'
+    - type: custom:decluttering-card
+      template: boton_ventilador_opcion
+      variables:
+        - id: '[[id]]'
+        - valor: brisa
+        - icono: mdi:weather-windy
+        - color_background: '#33691e'
+        - color_icon: '#aed581'

@@ -12,7 +12,7 @@ scene: !include scenes.yaml
 
 # Activación progresiva de paquetes
 homeassistant:
-  packages: !include packages_enabled.yaml
+  packages: !include_dir_named myPackages
 
 lovelace:
   dashboards: !include dashboards_enabled.yaml

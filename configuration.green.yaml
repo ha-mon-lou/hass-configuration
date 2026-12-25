@@ -11,6 +11,8 @@ automation: !include pGREEN/automations.yaml
 script: !include pGREEN/scripts.yaml
 scene: !include pGREEN/scenes.yaml
 
+template: !include_dir_merge_list pGREEN/myAliases
+
 # Activación progresiva de paquetes
 homeassistant:
   packages: !include_dir_named pGREEN/myPackages

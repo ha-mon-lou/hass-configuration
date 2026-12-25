@@ -7,3 +7,4 @@ views:
   - !include views/clima.yaml
   - !include views/radiadores.yaml
   - !include views/cortesia.yaml
+  - !include views/aliases.yaml

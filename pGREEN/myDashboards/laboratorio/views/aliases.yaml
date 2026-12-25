@@ -1,0 +1,48 @@
+title: Aliases
+path: aliases
+icon: mdi:lightbulb-auto
+type: panel
+cards:
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: entities
+        title: studioBricks
+        state_color: true
+        show_header_toggle: false
+        entities:
+          - entity: switch.alias_ventilador_living_1
+            icon: mdi:fan
+            name: Ventilador
+            secondary_info: last-changed
+
+      - type: entities
+        title: Aliases
+        state_color: true
+        show_header_toggle: false
+        entities:
+          - entity: switch.alias_caldera
+            secondary_info: last-changed
+          - entity: switch.alias_pinguino
+            secondary_info: last-changed
+          - entity: switch.alias_antimosquitos
+            secondary_info: last-changed
+          - entity: switch.alias_ventilador_habitacion_01
+            secondary_info: last-changed
+          - entity: switch.alias_ventilador_living_1
+            secondary_info: last-changed
+
+      - type: custom:auto-entities
+        card:
+          type: entities
+          title: Sensores CFG
+          state_color: true
+          show_header_toggle: false
+        filter:
+          include:
+            - entity_id: sensor.cfg_*
+              options:
+                secondary_info: last-changed
+        sort:
+          method: entity_id

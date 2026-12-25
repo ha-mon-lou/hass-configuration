@@ -1,0 +1,24 @@
+switch:
+  - platform: group
+    name: Alias Pinguino
+    unique_id: alias_pinguino
+    entities:
+      - switch.zigbee_nous_enchufe_04
+
+  - platform: group
+    name: Alias Antimosquitos
+    unique_id: alias_antimosquitos
+    entities:
+      - switch.zigbee_nous_enchufe_01
+
+  - platform: group
+    name: Alias Ventilador Habitacion 01
+    unique_id: alias_ventilador_habitacion_01
+    entities:
+      - switch.zigbee_nous_enchufe_01
+
+  - platform: group
+    name: Alias Ventilador Living 1
+    unique_id: alias_ventilador_living_1
+    entities:
+      - switch.wifi_muvit_miosmp009_01_socket_2

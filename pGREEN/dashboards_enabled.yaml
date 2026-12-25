@@ -11,4 +11,10 @@ dashboard-guest:
   icon: mdi:home-account
   show_in_sidebar: true
   filename: pGREEN/myDashboards/guest/dashboard.yaml
+dashboard-casa:
+  mode: yaml
+  title: Casa
+  icon: mdi:floor-plan
+  show_in_sidebar: true
+  filename: pGREEN/myDashboards/casa/dashboard.yaml
 

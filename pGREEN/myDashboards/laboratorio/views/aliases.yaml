@@ -17,22 +17,19 @@ cards:
             name: Ventilador
             secondary_info: last-changed
 
-      - type: entities
-        title: Aliases
-        state_color: true
-        show_header_toggle: false
-        entities:
-          - entity: switch.alias_caldera
-            secondary_info: last-changed
-          - entity: switch.alias_pinguino
-            secondary_info: last-changed
-          - entity: switch.alias_antimosquitos
-            secondary_info: last-changed
-          - entity: switch.alias_ventilador_habitacion_01
-            secondary_info: last-changed
-          - entity: switch.alias_ventilador_living_1
-            secondary_info: last-changed
-
+      - type: custom:auto-entities
+        card:
+          type: entities
+          title: Alias
+          state_color: true
+          show_header_toggle: false
+        filter:
+          include:
+            - entity_id: switch.alias_*
+              options:
+                secondary_info: last-changed
+        sort:
+          method: entity_id
       - type: custom:auto-entities
         card:
           type: entities

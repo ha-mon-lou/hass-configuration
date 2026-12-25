@@ -10,7 +10,7 @@ cards:
           - type: custom:floorplan-card
             full_height: true
             config:
-              image: /local/floorplan/canpallars/canpallar-green-v5.svg
+              image: /local/floorplan/canpallars/canpallar-green-v6.svg
               stylesheet: /local/floorplan/assets/canpallars-02.css
               console_log_level: info
               defaults:
@@ -338,6 +338,12 @@ cards:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: ${entity.state}º
+                - entity: sensor.cfg_humedad_bathroom_1
+                  element: sensor.cfg_humedad_bathroom_1
+                  state_action:
+                    - action: call-service
+                      service: floorplan.text_set
+                      service_data: ${entity.state}%
                 - entity: sensor.temperatura_exterior
                   element: sensor.temperatura_exterior
                   state_action:
@@ -729,8 +735,8 @@ cards:
                         Math.min(100, Math.max(0, Math.round(raw / 10) *
                         10)); return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
-                - entity: sensor.indoor_outdoor_meter_5427_battery
-                  element: sensor.indoor_outdoor_meter_5427_battery
+                - entity: sensor.ble_switchbot_thermohygrometer_5427_battery
+                  element: sensor.ble_switchbot_thermohygrometer_5427_battery
                   state_action:
                     - action: call-service
                       service: floorplan.image_set

@@ -1,0 +1,37 @@
+title: Extractor
+path: extractor
+icon: mdi:fan
+cards:
+  - type: entities
+    title: Extractor Bathroom 1
+    show_header_toggle: false
+    entities:
+      - entity: switch.alias_aire_extractor_bathroom_01
+        name: Extractor S&P
+
+      - entity: timer.temporizador_extractor_bathroom_01
+        name: Tiempo restante
+
+      - type: section
+        label: Configuración
+
+      - entity: input_number.margen_humedad_encendido_extractor_bathroom_01
+        name: Margen encendido
+
+      - entity: input_number.margen_humedad_apagado_extractor_bathroom_01
+        name: Margen apagado
+
+      - type: section
+        label: Humedad y umbrales
+
+      - entity: sensor.cfg_humedad_bathroom_1
+        name: Humedad baño
+
+      - entity: sensor.cfg_humedad_interior
+        name: Humedad interior
+
+      - entity: sensor.umbral_dinamico_encendido_extractor_bathroom_01
+        name: Umbral encendido
+
+      - entity: sensor.umbral_dinamico_apagado_extractor_bathroom_01
+        name: Umbral apagado

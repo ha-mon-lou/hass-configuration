@@ -1,3 +1,4 @@
 title: Casa
 views:
   - !include views/floorplan.yaml
+  - !include views/extractor.yaml

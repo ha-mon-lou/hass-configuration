@@ -10,7 +10,7 @@ cards:
           - type: custom:floorplan-card
             full_height: true
             config:
-              image: /local/floorplan/canpallars/canpallar-green.svg
+              image: /local/floorplan/canpallars/canpallar-green-v5.svg
               stylesheet: /local/floorplan/assets/canpallars-02.css
               console_log_level: info
               defaults:
@@ -557,50 +557,55 @@ cards:
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
                   tap_action: false
-                - entity: switch.regleta_antela_socket_1_2
-                  element: switch.regleta_antela_socket_1_2
+                - entity: switch.wifi_antela_regleta_02_socket_1
+                  element: switch.wifi_antela_regleta_02_socket_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
-                - entity: switch.regleta_antela_socket_2_2
-                  element: switch.regleta_antela_socket_2_2
+                - entity: switch.wifi_antela_regleta_02_socket_2
+                  element: switch.wifi_antela_regleta_02_socket_2
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
-                - entity: switch.regleta_antela_socket_3_2
-                  element: switch.regleta_antela_socket_3_2
+                - entity: switch.wifi_antela_regleta_02_socket_3
+                  element: switch.wifi_antela_regleta_02_socket_3
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
-                - entity: switch.regleta_antela_socket_4_2
-                  element: switch.regleta_antela_socket_4_2
+                - entity: switch.wifi_antela_regleta_02_socket_4
+                  element: switch.wifi_antela_regleta_02_socket_4
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
-                - entity: switch.regleta_antela_socket_5_2
-                  element: switch.regleta_antela_socket_5_2
+                - entity: switch.wifi_antela_regleta_02_usb
+                  element: switch.wifi_antela_regleta_02_usb
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: false
-                - entity: switch.enchufe_habitacion_socket_1
-                  element: switch.enchufe_habitacion_socket_1
+                - entity: switch.wifi_muvit_miosmp009_01_socket_1
+                  element: switch.wifi_muvit_miosmp009_01_socket_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
                   tap_action: toggle
-                - entity: switch.enchufe_habitacion_socket_2
-                  element: switch.enchufe_habitacion_socket_2
+                - entity: switch.wifi_muvit_miosmp009_01_socket_2
+                  element: switch.wifi_muvit_miosmp009_01_socket_2
                   state_action:
                     action: call-service
                     service: floorplan.image_set

@@ -1,10 +1,10 @@
 studiobricks_schedule:
   name: "StudioBricks schedule"
   monday:
-    - from: "04:20:00"
-      to: "04:50:00"
-    - from: "14:00:00"
-      to: "14:30:00"
+    - from: "04:25:00"
+      to: "04:55:00"
+    - from: "14:05:00"
+      to: "14:35:00"
   tuesday:
     - from: "04:20:00"
       to: "04:50:00"

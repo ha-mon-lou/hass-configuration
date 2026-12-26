@@ -8,10 +8,9 @@
       tag_id: !secret nfc_tag_ha_bedroom_2_door
     - platform: tag
       tag_id: !secret nfc_tag_ha_bedroom_2_inside
-
   action:
     - action: switch.toggle
       metadata: {}
       data: {}
       target:
-        entity_id: switch.regleta_antela_socket_4_2
+        entity_id: switch.alias_luz_habitacion_2

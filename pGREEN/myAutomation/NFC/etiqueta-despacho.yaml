@@ -12,4 +12,4 @@
   action:
     - service: script.ikea_tradfri_toggle
       data:
-        luz_objetivo: light.ikea_tradfri_led_01
+        luz_objetivo: light.alias_luz_despacho

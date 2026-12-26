@@ -1,0 +1,6 @@
+light:
+  - platform: group
+    name: "Alias Luz Despacho"
+    unique_id: "alias_luz_despacho"
+    entities:
+      - light.ikea_tradfri_led_01

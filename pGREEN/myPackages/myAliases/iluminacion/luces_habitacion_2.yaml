@@ -1,0 +1,6 @@
+switch:
+  - platform: group
+    name: "Alias Luz Habitacion 2"
+    unique_id: "alias_luz_habitacion_2"
+    entities:
+      - switch.wifi_antela_regleta_02_socket_4

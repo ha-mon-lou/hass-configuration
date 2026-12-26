@@ -1,0 +1,30 @@
+switch:
+  - platform: group
+    name: "Alias StudioBricks Socket 1"
+    unique_id: "alias_studiobricks_socket_1"
+    entities:
+      - switch.wifi_antela_regleta_01_socket_1
+
+  - platform: group
+    name: "Alias Aire StudioBricks"
+    unique_id: "alias_aire_studiobricks"
+    entities:
+      - switch.wifi_antela_regleta_01_socket_2
+
+  - platform: group
+    name: "Alias Luz StudioBricks"
+    unique_id: "alias_luz_studiobricks"
+    entities:
+      - switch.wifi_antela_regleta_01_socket_3
+
+  - platform: group
+    name: "Alias StudioBricks Socket 4"
+    unique_id: "alias_studiobricks_socket_4"
+    entities:
+      - switch.wifi_antela_regleta_01_socket_4
+
+  - platform: group
+    name: "Alias StudioBricks USB"
+    unique_id: "alias_studiobricks_usb"
+    entities:
+      - switch.wifi_antela_regleta_01_usb

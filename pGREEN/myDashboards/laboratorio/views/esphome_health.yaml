@@ -1,0 +1,66 @@
+# GREEN · Laboratorio · Monitorización ESPHome sin acciones de control.
+title: ESPHome Health
+path: esphome-health
+icon: mdi:bluetooth-connect
+type: masonry
+cards:
+  - type: entities
+    title: ESP32 BT Proxy Lab
+    show_header_toggle: false
+    state_color: true
+    entities:
+      - binary_sensor.esp32_bt_proxy_lab_status
+      - binary_sensor.esp32_bt_proxy_lab_ble_healthy
+      - sensor.esp32_bt_proxy_lab_firmware_version
+      - sensor.esp32_bt_proxy_lab_reset_reason
+
+  - type: history-graph
+    title: "Conectividad y BLE · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: binary_sensor.esp32_bt_proxy_lab_status
+        name: Conectividad
+      - entity: binary_sensor.esp32_bt_proxy_lab_ble_healthy
+        name: BLE
+
+  - type: history-graph
+    title: "Uptime · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_uptime
+        name: "Uptime"
+
+  - type: history-graph
+    title: "Memoria libre · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_heap_free
+        name: "Memoria libre"
+
+  - type: history-graph
+    title: "Wi-Fi RSSI · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_wifi_rssi
+        name: "Wi-Fi RSSI"
+
+  - type: history-graph
+    title: "Anuncios BLE por minuto · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_ble_advertisements_per_minute
+        name: "Anuncios BLE por minuto"
+
+  - type: history-graph
+    title: "Último anuncio BLE · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_ble_last_advertisement_age
+        name: "Último anuncio BLE"
+
+  - type: history-graph
+    title: "Último fin de escaneo BLE · 24 h"
+    hours_to_show: 24
+    entities:
+      - entity: sensor.esp32_bt_proxy_lab_ble_last_scan_end_age
+        name: "Último fin de escaneo BLE"

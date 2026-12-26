@@ -8,3 +8,4 @@ views:
   - !include views/radiadores.yaml
   - !include views/cortesia.yaml
   - !include views/aliases.yaml
+  - !include views/esphome_health.yaml

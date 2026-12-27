@@ -1,0 +1,19 @@
+# GREEN · Temperatura exterior estimada por Open-Meteo.
+template:
+  - sensor:
+      - name: Temperatura exterior
+        unique_id: temperatura_exterior
+        default_entity_id: sensor.temperatura_exterior
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer
+        availability: >-
+          {{ has_value('weather.open_meteo_home')
+             and state_attr('weather.open_meteo_home', 'temperature_unit') == '°C'
+             and is_number(state_attr('weather.open_meteo_home', 'temperature')) }}
+        state: >-
+          {{ state_attr('weather.open_meteo_home', 'temperature') | float(none) }}
+        attributes:
+          fuente: weather.open_meteo_home
+          tipo_dato: estimacion_meteorologica

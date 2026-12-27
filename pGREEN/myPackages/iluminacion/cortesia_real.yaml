@@ -221,7 +221,7 @@ automation:
     event_type: light01_dormir
     id: dormir
   - trigger: state
-    entity_id: media_player.my_box_2
+    entity_id: media_player.my_box
     id: tv
     to: 'on'
   - trigger: state
@@ -299,7 +299,7 @@ automation:
         - abrir
         - desbloqueo
       - '{{ is_state(''input_boolean.light01_real'',''on'') }}'
-      - '{{ is_state(''media_player.my_box_2'',''off'') }}'
+      - '{{ is_state(''media_player.my_box'',''off'') }}'
       sequence:
       - variables:
           destinos: |-
@@ -573,7 +573,7 @@ script:
            and destino.split('.')[0] in ['light', 'switch']
            and is_state(destino,'off')
            and is_state(pendiente,'on')
-           and (area_id(destino) != 'living_2' or is_state('media_player.my_box_2','off')) }}
+           and (area_id(destino) != 'living_2' or is_state('media_player.my_box','off')) }}
     - choose:
       - conditions: '{{ destino.startswith(''light.'') and area_id(destino) == ''entrada'' }}'
         sequence:
@@ -596,7 +596,7 @@ script:
            or not is_state(destino,'on')
            or marca != ('t' ~ states[destino].last_changed.isoformat())
            or is_state(pendiente,'off')
-           or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on')) }}
+           or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box','on')) }}
     - condition: template
       value_template: |-
         {{ is_state('input_boolean.light01_real','on')
@@ -606,7 +606,7 @@ script:
            and is_state(destino,'on')
            and marca == ('t' ~ states[destino].last_changed.isoformat())
            and (is_state(pendiente,'off')
-                or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box_2','on'))) }}
+                or (reloj == 'timer.light01_real_living_2' and is_state('media_player.my_box','on'))) }}
     - action: homeassistant.turn_off
       target:
         entity_id: '{{ destino }}'

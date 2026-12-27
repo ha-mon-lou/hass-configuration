@@ -1,0 +1,31 @@
+# Medianas interiores migradas de BLUE.
+# Los grupos de referencia se mantienen en grupos_clima.yaml.
+template:
+  - sensor:
+      - name: "T. interior"
+        unique_id: temperatura_interior
+        default_entity_id: sensor.temperatura_interior
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        icon: mdi:thermometer
+        availability: >-
+          {% from 'mediana_grupo.jinja' import mediana_grupo %}
+          {{ is_number(mediana_grupo('group.grupo_termometros_interior') | trim) }}
+        state: >-
+          {% from 'mediana_grupo.jinja' import mediana_grupo %}
+          {{ mediana_grupo('group.grupo_termometros_interior') | trim | float(none) }}
+
+      - name: "H. interior"
+        unique_id: humedad_interior
+        default_entity_id: sensor.humedad_interior
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        icon: mdi:water-percent-alert
+        availability: >-
+          {% from 'mediana_grupo.jinja' import mediana_grupo %}
+          {{ is_number(mediana_grupo('group.grupo_humedad_interior') | trim) }}
+        state: >-
+          {% from 'mediana_grupo.jinja' import mediana_grupo %}
+          {{ mediana_grupo('group.grupo_humedad_interior') | trim | float(none) }}

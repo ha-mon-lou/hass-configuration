@@ -705,8 +705,15 @@ cards:
 
                           transition: ${ entity.state === "cool" ? "fill 5s
                           ease" : "" };                      
-                - entity: sensor.puerta_principal_battery_2
-                  element: sensor.puerta_principal_battery_2
+                - entity: binary_sensor.matter_yale_linus_01_battery
+                  element: binary_sensor.matter_yale_linus_01_battery
+                  state_action:
+                    - action: call-service
+                      service: floorplan.image_set
+                      service_data: >
+                        /local/floorplan/assets/battery/battery-status-${entity.attributes.device_class === "battery" && entity.state === "on" ? "low" : entity.attributes.device_class === "battery" && entity.state === "off" ? "normal" : "unknown"}.svg
+                - entity: sensor.zigbee_sonoff_snzb02p_01_battery
+                  element: sensor.zigbee_sonoff_snzb02p_01_battery
                   state_action:
                     - action: call-service
                       service: floorplan.image_set
@@ -716,19 +723,8 @@ cards:
                         Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
-                - entity: sensor.tuya_termometro_wifi_2_battery
-                  element: sensor.tuya_termometro_wifi_2_battery
-                  state_action:
-                    - action: call-service
-                      service: floorplan.image_set
-                      service_data: >
-                        > const raw = Number(entity.state); const level =
-                        Number.isFinite(raw) && entity.state.trim() !== '' ?
-                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
-                        'unavailable'; return
-                        `/local/floorplan/assets/battery/battery-level-${level}.svg`;
-                - entity: sensor.tuya_termometro_wifi_battery
-                  element: sensor.tuya_termometro_wifi_battery
+                - entity: sensor.zigbee_sonoff_snzb02p_02_battery
+                  element: sensor.zigbee_sonoff_snzb02p_02_battery
                   state_action:
                     - action: call-service
                       service: floorplan.image_set

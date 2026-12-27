@@ -1,0 +1,16 @@
+schedule:
+  lavavajillas_schedule:
+    name: "lavavajillas schedule"
+    icon: mdi:calendar-clock
+    monday: &laborable
+      - from: "00:05:00"
+        to: "07:55:00"
+    saturday: &festivo
+      - from: "00:05:00"
+        to: "23:59:59"
+
+    tuesday: *laborable
+    wednesday: *laborable
+    thursday: *laborable
+    friday: *laborable
+    sunday: *festivo

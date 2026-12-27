@@ -1,0 +1,127 @@
+title: Horarios TRVs
+path: horarios-trvs
+icon: mdi:calendar-clock
+type: masonry
+cards:
+  - type: markdown
+    content: |
+      Cada TRV conserva su programa semanal. Pulsa un día para consultar o editar el horario.
+
+      Formato: `HH:mm/temperatura`, máximo 6 cambios por día, ordenados por hora y separados por espacios.
+      El primero debe ser 00:00; temperatura de 4 a 35 °C en pasos de 0,5 °C.
+
+      Ejemplo: `00:00/16 07:30/21 22:00/16`.
+
+      Los programas se aplican en modo auto. El horario general de la caldera no se modifica.
+  - type: entities
+    title: Living 1
+    show_header_toggle: false
+    entities:
+      - entity: climate.zigbee_sonoff_trvzb_01
+        name: Modo y consigna
+      - type: divider
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_monday
+        name: Lunes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_tuesday
+        name: Martes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_wednesday
+        name: Miércoles
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_thursday
+        name: Jueves
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_friday
+        name: Viernes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_saturday
+        name: Sábado
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_01_weekly_schedule_sunday
+        name: Domingo
+        icon: mdi:calendar-clock
+  - type: entities
+    title: Habitación 1
+    show_header_toggle: false
+    entities:
+      - entity: climate.zigbee_sonoff_trvzb_02
+        name: Modo y consigna
+      - type: divider
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_monday
+        name: Lunes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_tuesday
+        name: Martes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_wednesday
+        name: Miércoles
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_thursday
+        name: Jueves
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_friday
+        name: Viernes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_saturday
+        name: Sábado
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_02_weekly_schedule_sunday
+        name: Domingo
+        icon: mdi:calendar-clock
+  - type: entities
+    title: Despacho
+    show_header_toggle: false
+    entities:
+      - entity: climate.zigbee_sonoff_trvzb_03
+        name: Modo y consigna
+      - type: divider
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_monday
+        name: Lunes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_tuesday
+        name: Martes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_wednesday
+        name: Miércoles
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_thursday
+        name: Jueves
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_friday
+        name: Viernes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_saturday
+        name: Sábado
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_03_weekly_schedule_sunday
+        name: Domingo
+        icon: mdi:calendar-clock
+  - type: entities
+    title: Living 2
+    show_header_toggle: false
+    entities:
+      - entity: climate.zigbee_sonoff_trvzb_04
+        name: Modo y consigna
+      - type: divider
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_monday
+        name: Lunes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_tuesday
+        name: Martes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_wednesday
+        name: Miércoles
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_thursday
+        name: Jueves
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_friday
+        name: Viernes
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_saturday
+        name: Sábado
+        icon: mdi:calendar-clock
+      - entity: text.zigbee_sonoff_trvzb_04_weekly_schedule_sunday
+        name: Domingo
+        icon: mdi:calendar-clock

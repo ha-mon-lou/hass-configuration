@@ -1,0 +1,30 @@
+secuencia_by_label:
+  alias: secuencia by label
+  mode: single
+  fields:
+    my_label:
+      description: "Etiqueta nativa de Home Assistant"
+      required: true
+    my_estado:
+      description: "Acción (turn_on/turn_off/toggle)"
+      required: true
+    my_excludes:
+      description: "Texto a excluir en entity_id"
+      default: ""
+  sequence:
+    - repeat:
+        for_each: >
+          {% set entidades = label_entities(my_label)
+             | select('match', '^(switch|light)\.')
+             | list %}
+          {% if my_excludes | default('', true) | length > 0 %}
+            {% set entidades = entidades
+               | reject('search', my_excludes)
+               | list %}
+          {% endif %}
+          {{ entidades | sort | list }}
+        sequence:
+          - delay: "00:00:01"
+          - action: "homeassistant.{{ my_estado }}"
+            target:
+              entity_id: "{{ repeat.item }}"

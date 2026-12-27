@@ -1,0 +1,23 @@
+title: Settings
+path: settings
+icon: mdi:lightbulb-auto
+type: panel
+cards:
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: custom:auto-entities
+        card:
+          type: entities
+          title: Modos
+          state_color: true
+          show_header_toggle: false
+        filter:
+          include:
+            - domain: input_boolean
+              label: configuracion
+              options:
+                secondary_info: last-changed
+        sort:
+          method: entity_id

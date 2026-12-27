@@ -1,4 +1,6 @@
 title: Casa
 views:
   - !include views/floorplan.yaml
+  - !include views/radiadores.yaml
   - !include views/extractor.yaml
+  - !include views/settings.yaml

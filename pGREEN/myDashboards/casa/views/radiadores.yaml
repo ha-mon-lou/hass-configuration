@@ -46,6 +46,12 @@ cards:
             icon: mdi:calendar-clock
             content: "{{ {'on':'En horario','off':'Fuera'}.get(states('schedule.calefaccion_schedule'),'Sin datos') }}"
             tap_action: {action: none}
+          - type: template
+            icon: mdi:calendar-edit
+            content: Horarios
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-casa/horarios-trvs
       - type: grid
         columns: 2
         square: false

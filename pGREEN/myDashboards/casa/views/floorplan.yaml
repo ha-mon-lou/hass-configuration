@@ -17,12 +17,18 @@ cards:
                 hover_action: hover-info
                 tap_action: more-info
               rules:
-                - entity: climate.termostato_virtual
+                - entity: switch.alias_caldera
                   element: switch.alias_caldera
                   state_action:
                     action: call-service
-                    service: floorplan.image_set
-                    service_data: /local/floorplan/assets/socket/socket_${entity.attributes.hvac_action}.svg
+                    service: floorplan.style_set
+                    service_data:
+                      style: >
+                        color: ${entity.state === "on" ? "#ff8c00" :
+                          entity.state === "off" ? "#65707c" : "#b0b0b0"};
+                        filter: ${entity.state === "on" ? "drop-shadow(0 0 3px #ff8c00)" : "none"};
+                        opacity: ${["on", "off"].includes(entity.state) ? 1 : 0.55};
+                        transition: color 0.5s ease, filter 0.5s ease;
                 - entity: climate.termostato_virtual
                   elements:
                     - radiador_habitacion_2
@@ -674,7 +680,7 @@ cards:
                         transition: ${ entity.state === "locked" ? "fill 5s
                         ease" : "" };                      
                       tap_action: toggle
-                - entity: media_player.my_box_2
+                - entity: media_player.my_box
                   element: media_player.my_box
                   state_action:
                     action: call-service

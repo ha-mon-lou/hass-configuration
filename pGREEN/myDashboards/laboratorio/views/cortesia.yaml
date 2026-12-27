@@ -29,7 +29,7 @@ cards:
 
     Cerradura · {{ states('lock.matter_yale_linus_01') }}
 
-    TV · {{ states('media_player.my_box_2') }}
+    TV · {{ states('media_player.my_box') }}
 
     **Cortesía** · Requiere las etiquetas de entidad `luz` y `cortesia`.
 

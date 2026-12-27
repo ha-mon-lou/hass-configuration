@@ -1,4 +1,38 @@
-# GREEN · Temperatura exterior estimada por Open-Meteo.
+# GREEN · Datos exteriores estimados por Open-Meteo.
+# Una única consulta cada 15 minutos. Coordenadas tomadas de zone.home.
+rest:
+  - resource: https://api.open-meteo.com/v1/forecast
+    params:
+      latitude: "{{ state_attr('zone.home', 'latitude') }}"
+      longitude: "{{ state_attr('zone.home', 'longitude') }}"
+      current: "temperature_2m,relative_humidity_2m"
+      temperature_unit: celsius
+      timeformat: unixtime
+      timezone: UTC
+    scan_interval: 900
+    timeout: 15
+    sensor:
+      - name: Open Meteo Exterior Datos
+        unique_id: open_meteo_exterior_datos
+        icon: mdi:weather-partly-cloudy
+        availability: >-
+          {{ value_json is defined and value_json is mapping
+             and value_json.current is defined and value_json.current is mapping
+             and is_number(value_json.current.time | default(none)) }}
+        value_template: >-
+          {{ value_json.current.time | int(none)
+             if value_json is defined and value_json is mapping
+             and value_json.current is defined and value_json.current is mapping
+             and is_number(value_json.current.time | default(none)) else none }}
+        json_attributes_path: "$.current"
+        json_attributes:
+          - temperature_2m
+          - relative_humidity_2m
+          - interval
+
+# Mantener el dominio template y el unique_id de temperatura_exterior
+# para conservar su registro e histórico al cambiar de fuente.
+# Rechazar datos con más de 45 minutos de antigüedad.
 template:
   - sensor:
       - name: Temperatura exterior
@@ -9,11 +43,36 @@ template:
         unit_of_measurement: "°C"
         icon: mdi:thermometer
         availability: >-
-          {{ has_value('weather.open_meteo_home')
-             and state_attr('weather.open_meteo_home', 'temperature_unit') == '°C'
-             and is_number(state_attr('weather.open_meteo_home', 'temperature')) }}
+          {% set ts = states('sensor.open_meteo_exterior_datos') %}
+          {% set t = state_attr('sensor.open_meteo_exterior_datos', 'temperature_2m') %}
+          {{ is_number(ts)
+             and -300 <= as_timestamp(now()) - (ts | float) <= 2700
+             and is_number(t) }}
         state: >-
-          {{ state_attr('weather.open_meteo_home', 'temperature') | float(none) }}
+          {{ state_attr('sensor.open_meteo_exterior_datos', 'temperature_2m') | float(none) }}
         attributes:
-          fuente: weather.open_meteo_home
+          fuente: sensor.open_meteo_exterior_datos
           tipo_dato: estimacion_meteorologica
+          timestamp_dato: >-
+            {{ states('sensor.open_meteo_exterior_datos') | int(none) }}
+
+      - name: Humedad exterior
+        unique_id: humedad_exterior
+        default_entity_id: sensor.humedad_exterior
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        icon: mdi:water-percent
+        availability: >-
+          {% set ts = states('sensor.open_meteo_exterior_datos') %}
+          {% set h = state_attr('sensor.open_meteo_exterior_datos', 'relative_humidity_2m') %}
+          {{ is_number(ts)
+             and -300 <= as_timestamp(now()) - (ts | float) <= 2700
+             and is_number(h) and 0 <= h | float <= 100 }}
+        state: >-
+          {{ state_attr('sensor.open_meteo_exterior_datos', 'relative_humidity_2m') | float(none) }}
+        attributes:
+          fuente: sensor.open_meteo_exterior_datos
+          tipo_dato: estimacion_meteorologica
+          timestamp_dato: >-
+            {{ states('sensor.open_meteo_exterior_datos') | int(none) }}

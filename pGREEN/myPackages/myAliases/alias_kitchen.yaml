@@ -10,3 +10,17 @@ switch:
     unique_id: "alias_lavavajillas"
     entities:
       - switch.zigbee_nous_enchufe_03
+
+template:
+  - sensor:
+      - name: "Alias Lavavajillas Power"
+        unique_id: alias_lavavajillas_power
+        default_entity_id: sensor.alias_lavavajillas_power
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: W
+        availability: >-
+          {{ is_number(states('sensor.zigbee_nous_enchufe_03_power'))
+             and state_attr('sensor.zigbee_nous_enchufe_03_power', 'unit_of_measurement') == 'W' }}
+        state: >-
+          {{ states('sensor.zigbee_nous_enchufe_03_power') | float(none) }}

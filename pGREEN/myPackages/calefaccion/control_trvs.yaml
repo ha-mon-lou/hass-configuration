@@ -56,9 +56,9 @@ template:
           {% set d = states('binary_sensor.demanda_calefaccion') %}
           {{ p != 'off' and d != 'off' and not (p == 'on' and d == 'on') }}
 
-      - name: Orden caldera Shadow
-        unique_id: green_orden_caldera_shadow
-        default_entity_id: binary_sensor.orden_caldera_shadow
+      - name: Orden caldera
+        unique_id: green_orden_caldera
+        default_entity_id: binary_sensor.orden_caldera
         # Orden no disponible durante la gracia = no accionar el alias.
         availability: >-
           {% set p = states('binary_sensor.calefaccion_permitida') %}
@@ -70,7 +70,7 @@ template:
              and is_state('binary_sensor.demanda_calefaccion','on') }}
 
 automation:
-  - id: green_caldera_solo_shadow
+  - id: green_control_caldera
     alias: GREEN · Control de caldera por alias
     mode: restart
     triggers:
@@ -78,7 +78,7 @@ automation:
         event: start
       - trigger: state
         entity_id:
-          - binary_sensor.orden_caldera_shadow
+          - binary_sensor.orden_caldera
           - switch.alias_caldera
         to: null
       - trigger: time_pattern
@@ -87,15 +87,15 @@ automation:
       - condition: template
         value_template: >-
           {% set actual = states("switch.alias_caldera") %}
-          {% set objetivo = states('binary_sensor.orden_caldera_shadow') %}
+          {% set objetivo = states('binary_sensor.orden_caldera') %}
           {{ (objetivo == 'off' and actual in ['on','unknown']) or (objetivo == 'on' and actual == 'off') }}
       - choose:
-          - conditions: "{{ is_state('binary_sensor.orden_caldera_shadow','on') }}"
+          - conditions: "{{ is_state('binary_sensor.orden_caldera','on') }}"
             sequence:
               - action: switch.turn_on
                 target:
                   entity_id: switch.alias_caldera
-          - conditions: "{{ is_state('binary_sensor.orden_caldera_shadow','off') }}"
+          - conditions: "{{ is_state('binary_sensor.orden_caldera','off') }}"
             sequence:
               - action: switch.turn_off
                 target:

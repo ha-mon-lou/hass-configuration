@@ -1,11 +1,7 @@
 title: Laboratorio
-decluttering_templates:
-  trv_shadow: !include ../components/calefaccion/trv_shadow.yaml
 views:
-  - !include views/shadow.yaml
   - !include views/calefaccion.yaml
   - !include views/clima.yaml
-  - !include views/radiadores.yaml
   - !include views/cortesia.yaml
   - !include views/aliases.yaml
   - !include views/esphome_health.yaml

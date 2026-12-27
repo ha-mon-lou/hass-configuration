@@ -1,54 +1,22 @@
-# Laboratorio · Calefacción Shadow en GREEN
+# Laboratorio · Diagnóstico de calefacción en GREEN
 
-Solo en la VM 110, rama migration/green. BLUE continúa controlando la casa. Este panel muestra qué haría GREEN con la demanda que recibe de las válvulas reales. Las franjas de GREEN solo afectan al simulador. Los dos interruptores cambian los helpers locales de GREEN.
+GREEN (VM 110) controla la caldera real a través de `switch.alias_caldera`. El controlador se carga automáticamente desde `pGREEN/myPackages/calefaccion/control_trvs.yaml`, mediante `!include_dir_named pGREEN/myPackages` en `configuration.green.yaml`.
 
-## Instalación
+## Configuración
+- `pGREEN/myPackages/myAliases/alias_calefaccion.yaml`: alias del actuador físico.
+- `pGREEN/myPackages/calefaccion/configuracion.yaml`: permisos, inventario de TRV y horario general.
+- `pGREEN/myPackages/calefaccion/control_trvs.yaml`: demanda, permiso, espera ante datos inciertos y orden de caldera.
+- `pGREEN/myDashboards/laboratorio/dashboard.yaml`: diagnóstico; el control habitual de radiadores está en Casa.
+- `pGREEN/dashboards_enabled.yaml`: registro de dashboards.
 
-1. Descomprime en una carpeta temporal. Desde allí copia las carpetas myDashboards y myPackages sobre /config, conservando las rutas. Copia dashboards_enabled.yaml a /config. No sobrescribas archivos existentes. Si ya hay un índice de dashboards, añade solo la entrada dashboard-laboratorio a ese índice.
-2. Mantén en packages_enabled.yaml las entradas alias_caldera y cfg_calefaccion ya validadas. Añade una sola vez lo siguiente al mismo nivel.
+No actives simultáneamente un controlador de caldera en BLUE. No hay que añadir inclusiones manuales de packages.
 
-```yaml
-control_trvs_shadow: !include myPackages/calefaccion/control_trvs.yaml
-```
+## Comprobaciones tras actualizar GREEN
 
-3. En configuration.yaml integra este bloque. Si ya existe lovelace, añade únicamente dashboards bajo esa clave. Conserva los recursos existentes. Si ya existe dashboards, integra la nueva entrada en su mapa.
+1. Ejecuta `ha core check`. Si valida, reinicia GREEN y revisa `ha core logs`.
+2. Verifica que existen `binary_sensor.orden_caldera`, `binary_sensor.demanda_calefaccion`, `binary_sensor.calefaccion_permitida`, `binary_sensor.calefaccion_espera_agotada` y `switch.alias_caldera`.
+3. Confirma que el alias apunta al actuador físico previsto, que la automatización «GREEN · Control de caldera por alias» está habilitada y que no existe otro controlador activo.
+4. Comprueba los estados en Casa → Radiadores y Laboratorio → Calefacción. Durante la gracia por falta de datos, la orden puede estar no disponible. El controlador mantiene su lógica de protección original.
+5. Comprueba que al deshabilitar la calefacción la caldera se apaga, sin modificar los programas propios de las TRV. Realiza las comprobaciones de encendido únicamente si existe una demanda natural y es seguro hacerlo.
 
-```yaml
-lovelace:
-  dashboards: !include dashboards_enabled.yaml
-```
-
-4. Comprueba en myPackages/calefaccion/configuracion.yaml que están invierno, calefaccion, lista_trvs y el horario. Si falta el horario añade el siguiente bloque raíz una sola vez. Si ya está definido en otro lugar, evita duplicarlo.
-
-```yaml
-schedule:
-  calefaccion_schedule:
-    name: Calefacción Schedule
-    monday: &laborable
-      - from: "07:30:00"
-        to: "22:00:00"
-    tuesday: *laborable
-    wednesday: *laborable
-    thursday: *laborable
-    friday: *laborable
-    saturday: &fin_semana
-      - from: "08:30:00"
-        to: "22:00:00"
-    sunday: *fin_semana
-```
-
-5. El package Shadow previo debe definir input_boolean.shadow_caldera y switch.shadow_caldera. Deja fuera control.yaml, control_calefaccion.yaml y cualquier automatización que escriba en las TRV. Revisa los cambios con git status --short y git diff. Ejecuta ha core check y solo si valida, ha core restart en GREEN.
-6. Abre Laboratorio como administrador. Comprueba que aparecen cuatro radiadores y que el horario tiene los valores anteriores con schedule.get_schedule. Si hay entidades con sufijo _2, revisa los identificadores antes de continuar.
-
-## Prueba sin accionar equipos
-
-- Con Invierno o Habilitación general apagados, la salida simulada debe permanecer apagada.
-- Activa ambos dentro de horario. Sin demanda debe seguir apagada. Si todas las TRV están off, es normal. Espera una demanda natural para ver la prueba positiva.
-- Cuando alguna TRV en heat o auto comunique heating, deben coincidir demanda, orden y simulación. Desactiva la habilitación general. La demanda puede continuar pero la orden y el simulador deben apagarse.
-- Los sensores sin conexión no cuentan como demanda. El histórico necesita Recorder y tiempo para acumular datos.
-- La vista usa cuatro posiciones fijas. El controlador se guía por group.lista_trvs. Si añades válvulas, amplía la cuadrícula y el mapa de nombres del componente.
-- La automatización escribe exclusivamente en input_boolean.shadow_caldera. La promoción a control físico requerirá otro actuador y revisar las protecciones de la caldera. No basta con cambiar el alias.
-
-## Retirada
-
-Apaga la habilitación general. Quita solo la entrada control_trvs_shadow y la entrada del dashboard añadida. Si el índice era nuevo, retira también su inclusión. Valida y reinicia GREEN. Conserva la configuración anterior de ventilación y los demás paquetes.
+Si quedan entidades antiguas no disponibles en el registro, elimínalas desde la interfaz de Home Assistant después de comprobar que las nuevas funcionan. No edites directamente `.storage`.

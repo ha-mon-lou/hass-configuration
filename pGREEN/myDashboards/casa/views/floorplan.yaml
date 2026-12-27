@@ -315,7 +315,8 @@ cards:
                   state_action:
                     - action: call-service
                       service: floorplan.image_set
-                      service_data: /local/floorplan/assets/ventilador/ventilador-a01_${entity.state}.svg
+                      service_data: >-
+                        /local/floorplan/assets/ventilador/ventilador-a01_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unavailable'}.svg
                     - action: call-service
                       service: floorplan.class_set
                       service_data:
@@ -326,7 +327,8 @@ cards:
                   state_action:
                     - action: call-service
                       service: floorplan.image_set
-                      service_data: /local/floorplan/assets/ventilador/ventilador-a02_${entity.state}.svg
+                      service_data: >-
+                        /local/floorplan/assets/ventilador/ventilador-a02_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unavailable'}.svg
                     - action: call-service
                       service: floorplan.class_set
                       service_data:
@@ -622,14 +624,16 @@ cards:
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/light/light_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
                 - entity: switch.enchufe_doble_socket_2
                   element: switch.enchufe_doble_socket_2
                   state_action:
                     - action: call-service
                       service: floorplan.image_set
-                      service_data: /local/floorplan/assets/light/light_${entity.state}.svg
+                      service_data: >-
+                        /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
                 - entity: switch.alias_lavavajillas
                   element: switch.alias_lavavajillas
@@ -701,9 +705,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.tuya_termometro_wifi_2_battery
                   element: sensor.tuya_termometro_wifi_2_battery
@@ -711,9 +716,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.tuya_termometro_wifi_battery
                   element: sensor.tuya_termometro_wifi_battery
@@ -721,9 +727,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.shelly_blu_5480_battery
                   element: sensor.shelly_blu_5480_battery
@@ -731,9 +738,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.ble_switchbot_thermohygrometer_5427_battery
                   element: sensor.ble_switchbot_thermohygrometer_5427_battery
@@ -741,9 +749,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_01_battery
                   element: sensor.zigbee_sonoff_trvzb_01_battery
@@ -751,9 +760,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_02_battery
                   element: sensor.zigbee_sonoff_trvzb_02_battery
@@ -761,9 +771,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_03_battery
                   element: sensor.zigbee_sonoff_trvzb_03_battery
@@ -771,9 +782,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_04_battery
                   element: sensor.zigbee_sonoff_trvzb_04_battery
@@ -781,9 +793,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_snzb02_01_battery
                   element: sensor.zigbee_sonoff_snzb02_01_battery
@@ -791,9 +804,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_scene_switch_01_battery
                   element: sensor.zigbee_scene_switch_01_battery
@@ -801,9 +815,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.shelly_blu_button1_908f_battery
                   element: sensor.shelly_blu_button1_908f_battery
@@ -811,9 +826,10 @@ cards:
                     - action: call-service
                       service: floorplan.image_set
                       service_data: >
-                        > const raw = parseInt(entity.state); const level =
-                        Math.min(100, Math.max(0, Math.round(raw / 10) *
-                        10)); return
+                        > const raw = Number(entity.state); const level =
+                        Number.isFinite(raw) && entity.state.trim() !== '' ?
+                        Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
+                        'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                                             
                 - entity: switch.zigbee_tuya_ts0012_01_left
@@ -847,12 +863,14 @@ cards:
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/light/light_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
                 - entity: light.zigbee_ikea_tradfri_group_01
                   element: light.zigbee_ikea_tradfri_group_01
                   state_action:
                     action: call-service
                     service: floorplan.image_set
-                    service_data: /local/floorplan/assets/light/light_${entity.state}.svg
+                    service_data: >-
+                      /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle

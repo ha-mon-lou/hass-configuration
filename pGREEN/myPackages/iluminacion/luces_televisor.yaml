@@ -1,4 +1,4 @@
-# Living 2 · Apagar las luces del sofá al encender el televisor.
+# Living 2 · Apagar todas las entidades de iluminación al encender el televisor.
 automation:
   - id: luces_living_2_apagar_televisor
     alias: Living 2 · Apagar luces al encender televisor
@@ -10,11 +10,9 @@ automation:
         target:
           entity_id: remote.my_box
     actions:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.wifi_muvit_miosmp009na_01_socket_1
-      - delay: "00:00:01"
-      - action: switch.turn_off
-        target:
-          entity_id: switch.wifi_muvit_miosmp009na_01_socket_2
+      - action: script.secuencia_by_label
+        data:
+          my_label: luz
+          my_area: living_2
+          my_estado: turn_off
     mode: single

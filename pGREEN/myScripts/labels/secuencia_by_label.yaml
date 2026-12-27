@@ -8,6 +8,9 @@ secuencia_by_label:
     my_estado:
       description: "Acción (turn_on/turn_off/toggle)"
       required: true
+    my_area:
+      description: "ID del área (opcional)"
+      default: ""
     my_excludes:
       description: "Texto a excluir en entity_id"
       default: ""
@@ -17,6 +20,14 @@ secuencia_by_label:
           {% set entidades = label_entities(my_label)
              | select('match', '^(switch|light)\.')
              | list %}
+          {% set zona = my_area | default('', true) %}
+          {% if zona | length > 0 %}
+            {% set ns = namespace(ids=[]) %}
+            {% for e in entidades if area_id(e) == zona %}
+              {% set ns.ids = ns.ids + [e] %}
+            {% endfor %}
+            {% set entidades = ns.ids %}
+          {% endif %}
           {% if my_excludes | default('', true) | length > 0 %}
             {% set entidades = entidades
                | reject('search', my_excludes)

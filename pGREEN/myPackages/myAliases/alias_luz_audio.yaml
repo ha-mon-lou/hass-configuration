@@ -1,0 +1,6 @@
+switch:
+  - platform: group
+    name: Alias Luz / Audio
+    unique_id: alias_luz_audio
+    entities:
+      - switch.wifi_muvit_miosmp009_01_socket_1

@@ -619,16 +619,16 @@ cards:
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
                   tap_action: toggle
-                - entity: switch.enchufe_doble_socket_1
-                  element: switch.enchufe_doble_socket_1
+                - entity: switch.wifi_muvit_miosmp009na_01_socket_1
+                  element: switch.wifi_muvit_miosmp009na_01_socket_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: toggle
-                - entity: switch.enchufe_doble_socket_2
-                  element: switch.enchufe_doble_socket_2
+                - entity: switch.wifi_muvit_miosmp009na_01_socket_2
+                  element: switch.wifi_muvit_miosmp009na_01_socket_2
                   state_action:
                     - action: call-service
                       service: floorplan.image_set

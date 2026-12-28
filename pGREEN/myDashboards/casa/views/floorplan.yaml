@@ -506,8 +506,8 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.attributes.hvac_action}.svg
-                - entity: light.ikea_tradfri_led_e27_07
-                  element: switch.wifi_shelly_1_mini_gen3_02
+                - entity: light.alias_luz_habitacion_1
+                  element: light.alias_luz_habitacion_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set

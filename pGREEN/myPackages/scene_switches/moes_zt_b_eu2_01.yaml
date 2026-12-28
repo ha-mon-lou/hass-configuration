@@ -1,0 +1,26 @@
+# Scripts del pulsador; los identificadores se conservan para las llamadas existentes.
+script:
+  moes_zt_b_eu2_01_event:
+    alias: MOES Scene Switch 01 Evento
+    mode: single
+    fields:
+      evento:
+        description: "tipo evento: X_single/double/hold"
+    sequence:
+      - choose:
+          - conditions: "{{ evento == '1_single' }}"
+            sequence:
+              - service: switch.toggle
+                target:
+                  entity_id: switch.alias_luz_studiobricks
+
+          - conditions: "{{ evento == '2_single' }}"
+            sequence:
+              - service: switch.toggle
+                target:
+                  entity_id: switch.alias_lampara_ambiente
+
+          - conditions: "{{ evento == '2_double' }}"
+            sequence:
+              - delay: 00:00:01
+              - service: script.escena_living_dormir

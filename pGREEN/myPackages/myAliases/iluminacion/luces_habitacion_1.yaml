@@ -3,4 +3,4 @@ light:
     name: "Alias Luz Habitacion 1"
     unique_id: "alias_luz_habitacion_1"
     entities:
-      - light.ikea_tradfri_led_E27_07
+      - light.ikea_tradfri_led_e27_07

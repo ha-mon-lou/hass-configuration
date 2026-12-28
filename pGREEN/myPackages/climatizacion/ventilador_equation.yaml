@@ -78,11 +78,8 @@ automation:
     trigger:
       - platform: state
         entity_id: input_boolean.ventilador_equation
+        from: 'off'
         to: 'on'
-    condition:
-      - condition: state
-        entity_id: input_boolean.verano
-        state: 'on'
     action:
       - service: script.mando_ventilador_equation
         data:
@@ -94,6 +91,7 @@ automation:
     trigger:
       - platform: state
         entity_id: input_boolean.ventilador_equation
+        from: 'on'
         to: 'off'
     action:
       - service: script.mando_ventilador_equation
@@ -113,9 +111,6 @@ automation:
     condition:
       - condition: state
         entity_id: input_boolean.ventilador_equation
-        state: 'on'
-      - condition: state
-        entity_id: input_boolean.verano
         state: 'on'
     action:
       - service: script.mando_ventilador_equation

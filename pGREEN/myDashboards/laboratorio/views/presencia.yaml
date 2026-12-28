@@ -1,0 +1,148 @@
+# GREEN · Laboratorio · Monitor de presencia (sin acciones sobre dispositivos).
+title: Presencia
+path: presencia
+icon: mdi:map-marker-account
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: entities
+        title: Ubicación de Ramón
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: input_select.ubicacion_ramon
+            type: simple-entity
+            name: Ubicación estabilizada
+            secondary_info: last-changed
+          - entity: sensor.ramon_ubicacion_candidata
+            name: Ubicación candidata
+            secondary_info: last-changed
+          - entity: sensor.ramon_fuente_ubicacion
+            name: Fuente candidata
+          - entity: binary_sensor.presencia_ramon_en_casa
+            name: Presencia en casa
+          - entity: sensor.amazfit_active_max_area
+            name: Área Bermuda (actual)
+            secondary_info: last-changed
+          - entity: sensor.amazfit_active_max_area_last_seen
+            name: Última área detectada
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Ubicación · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: input_select.ubicacion_ramon
+            name: Estabilizada
+          - entity: sensor.ramon_ubicacion_candidata
+            name: Candidata
+          - entity: sensor.amazfit_active_max_area
+            name: Bermuda
+        grid_options:
+          columns: full
+      - type: glance
+        title: Presencia por habitación
+        columns: 3
+        state_color: true
+        entities:
+          - entity: binary_sensor.presencia_ramon_habitacion_1
+            name: Habitación 1
+          - entity: binary_sensor.presencia_ramon_habitacion_2
+            name: Habitación 2
+          - entity: binary_sensor.presencia_ramon_despacho
+            name: Despacho
+          - entity: binary_sensor.presencia_ramon_studiobricks
+            name: StudioBricks
+          - entity: binary_sensor.presencia_ramon_living_1
+            name: Living 1
+          - entity: binary_sensor.presencia_ramon_living_2
+            name: Living 2
+          - entity: binary_sensor.presencia_ramon_cocina
+            name: Cocina
+          - entity: binary_sensor.presencia_ramon_bathroom_1
+            name: Bathroom 1
+          - entity: binary_sensor.presencia_ramon_bathroom_2
+            name: Bathroom 2
+          - entity: binary_sensor.presencia_ramon_trastero
+            name: Trastero
+          - entity: binary_sensor.presencia_ramon_entrada
+            name: Entrada
+        grid_options:
+          columns: full
+  - type: grid
+    cards:
+      - type: entities
+        title: Amazfit y Samsung
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: device_tracker.amazfit_active_max_bermuda_tracker
+            name: Amazfit
+            secondary_info: last-changed
+          - entity: device_tracker.samsung_green
+            name: Samsung
+            secondary_info: last-changed
+          - entity: sensor.samsung_green_battery_level
+            name: Batería Samsung
+          - entity: sensor.samsung_green_battery_state
+            name: Estado de batería
+          - entity: sensor.samsung_green_charger_type
+            name: Cargador Samsung
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Presencia y fuente · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: device_tracker.amazfit_active_max_bermuda_tracker
+            name: Amazfit
+          - entity: device_tracker.samsung_green
+            name: Samsung
+          - entity: binary_sensor.presencia_ramon_en_casa
+            name: Presencia estabilizada
+          - entity: sensor.ramon_fuente_ubicacion
+            name: Fuente candidata
+        grid_options:
+          columns: full
+      - type: entities
+        title: Bermuda · Proxies Bluetooth
+        show_header_toggle: false
+        entities:
+          - entity: sensor.amazfit_active_max_nearest_scanner
+            name: Proxy más cercano
+          - entity: sensor.amazfit_active_max_distance
+            name: Distancia estimada al más cercano
+          - entity: sensor.amazfit_active_max_distance_to_bluetooth_proxy_a598f8
+            name: Proxy a598f8
+          - entity: sensor.amazfit_active_max_distance_to_caldera
+            name: Caldera
+          - entity: sensor.amazfit_active_max_distance_to_rele_habitacion_1
+            name: Relé habitación 1
+          - entity: sensor.bermuda_active_proxy_count
+            name: Proxies activos
+          - entity: sensor.bermuda_total_proxy_count
+            name: Proxies totales
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Distancia por proxy · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: sensor.amazfit_active_max_distance_to_bluetooth_proxy_a598f8
+            name: Proxy a598f8
+          - entity: sensor.amazfit_active_max_distance_to_caldera
+            name: Caldera
+          - entity: sensor.amazfit_active_max_distance_to_rele_habitacion_1
+            name: Relé habitación 1
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Proxy más cercano · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: sensor.amazfit_active_max_nearest_scanner
+            name: Proxy
+        grid_options:
+          columns: full

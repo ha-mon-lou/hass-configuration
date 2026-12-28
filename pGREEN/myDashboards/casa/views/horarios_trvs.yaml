@@ -3,16 +3,6 @@ path: horarios-trvs
 icon: mdi:calendar-clock
 type: masonry
 cards:
-  - type: markdown
-    content: |
-      Cada TRV conserva su programa semanal. Pulsa un día para consultar o editar el horario.
-
-      Formato: `HH:mm/temperatura`, máximo 6 cambios por día, ordenados por hora y separados por espacios.
-      El primero debe ser 00:00; temperatura de 4 a 35 °C en pasos de 0,5 °C.
-
-      Ejemplo: `00:00/16 07:30/21 22:00/16`.
-
-      Los programas se aplican en modo auto. El horario general de la caldera no se modifica.
   - type: entities
     title: Living 1
     show_header_toggle: false

@@ -365,7 +365,7 @@ cards:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: >-
-                        ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) && Number(entity.state) >= 0 && Number(entity.state) <= 100 ? Math.round(Number(entity.state)) + '%' : '–%'}
+                        ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) ? Number(entity.state).toFixed(0) + '%' : '–%'}
                 - entity: sensor.temperatura_exterior
                   element: sensor.temperatura_exterior.fondo
                   state_action:
@@ -407,7 +407,7 @@ cards:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: >-
-                        ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) && Number(entity.state) >= 0 && Number(entity.state) <= 100 ? Math.round(Number(entity.state)) + '%' : '–%'}
+                        ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) ? Number(entity.state).toFixed(0) + '%' : '–%'}
                 - entity: sensor.temperatura_interior
                   element: sensor.temperatura_interior.fondo
                   state_action:

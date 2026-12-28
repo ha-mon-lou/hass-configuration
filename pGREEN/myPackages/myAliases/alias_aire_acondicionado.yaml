@@ -1,0 +1,6 @@
+switch:
+  - platform: group
+    name: Alias Aire Acondicionado
+    unique_id: alias_aire_acondicionado
+    entities:
+      - switch.wifi_meross_mss305_02

@@ -1,0 +1,169 @@
+# Pendiente: sensores/helpers de presencia GREEN y secretos NFC.
+automation:
+  - alias: PKG VD  Ventilador Despacho - alguien regresa
+    trigger:
+      - trigger: state
+        entity_id: input_boolean.presencia
+        to: 'on'
+    condition: []
+    action:
+      - action: script.modo_ventilador
+        data:
+          dispositivo: ventilador_despacho
+          valor: auto
+    mode: single
+  - alias: Actualizar presencia en despacho
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.presencia_zona_despacho
+        for: 00:00:05
+    condition:
+      - condition: state
+        entity_id: input_boolean.control_por_presencia
+        state: 'on'
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.presencia_zona_despacho
+                state: 'on'
+            sequence:
+              - service: input_select.select_option
+                data:
+                  entity_id: input_select.ventilador_despacho_temporizador
+                  option: "4"
+              - service: script.modo_ventilador
+                data:
+                  dispositivo: ventilador_despacho
+                  valor: auto
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.presencia_zona_despacho
+                state: 'off'
+            sequence:
+              - service: input_select.select_option
+                data:
+                  entity_id: input_select.ventilador_despacho_temporizador
+                  option: "0"
+  - alias: PKG VH  Ventilador habitacion - alguien regresa
+    trigger:
+      - trigger: state
+        entity_id: input_boolean.presencia
+        to: 'on'
+    condition: []
+    action:
+      - action: script.modo_ventilador
+        data:
+          dispositivo: ventilador_habitacion
+          valor: auto
+    mode: single
+  - alias: Actualizar presencia en habitacion
+    trigger:
+      - platform: state
+        entity_id:
+          - input_select.ubicacion_ramon
+          - input_select.ubicacion_pau
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: |
+                  {{ 'habitacion_2' in expand('group.ubicacion_personas') | map(attribute='state') | list }}
+            sequence:
+              - service: input_select.select_option
+                data:
+                  entity_id: input_select.ventilador_habitacion_temporizador
+                  option: "4"
+              - action: script.modo_ventilador
+                data:
+                  dispositivo: ventilador_habitacion
+                  valor: auto
+          - conditions:
+              - condition: template
+                value_template: |
+                  {{ 'habitacion_2' not in expand('group.ubicacion_personas') | map(attribute='state') | list }}
+            sequence:
+              - service: input_select.select_option
+                data:
+                  entity_id: input_select.ventilador_habitacion_temporizador
+                  option: "0"
+  - alias: PKG EQ Ventilador Equation - alguien regresa
+    trigger:
+      - platform: state
+        entity_id: input_boolean.presencia
+        to: 'on'
+    condition:
+      - condition: state
+        entity_id: input_boolean.verano
+        state: 'on'
+    action:
+      - service: script.modo_ventilador
+        data:
+          dispositivo: ventilador_equation
+          valor: auto
+    mode: single
+  - alias: Encender ventilador equation con presencia
+    id: encender_ventilador_equation_presencia
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.human_presence_sensor_occupancy
+        to: 'on'
+        for:
+          seconds: 20
+    condition:
+      - condition: state
+        entity_id: input_boolean.control_por_presencia
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.verano
+        state: 'on'
+    action:
+      - service: script.modo_ventilador
+        data:
+          dispositivo: ventilador_equation
+          valor: auto
+  - alias: Apagar ventilador equation sin presencia
+    id: apagar_ventilador_equation_sin_presencia
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.human_presence_sensor_occupancy
+        to: 'off'
+        for:
+          minutes: 3
+    condition:
+      - condition: state
+        entity_id: input_boolean.control_por_presencia
+        state: 'on'
+    action:
+      - service: script.modo_ventilador
+        data:
+          dispositivo: ventilador_equation
+          valor: manual
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.ventilador_equation
+  ## Si no hay control por presencia entonces al leer el tag directamente lo pone en modo auto
+  - alias: Tag despacho
+    trigger:
+      - platform: tag
+        tag_id: !secret nfc_tag_ha_despacho
+      - platform: tag
+        tag_id: !secret nfc_tag_despacho_mesa_2
+    condition:
+      - condition: state
+        entity_id: input_boolean.control_por_presencia
+        state: "off"
+    action:
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.ventilador_despacho_modo_auto
+        data:
+          option: "manual"
+      - delay: "00:00:01"
+      - action: script.selector_ventilador
+        data:
+          dispositivo: ventilador_despacho
+          valor: velocidad 1
+

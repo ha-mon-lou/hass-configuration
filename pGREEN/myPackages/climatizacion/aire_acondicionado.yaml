@@ -230,10 +230,15 @@ automation:
 
     condition:
       - condition: state
-        entity_id: switch.meross_switch_02_outlet
+        entity_id: switch.alias_aire_acondicionado
         state: "on"
 
     action:
+      - condition: template
+        value_template: >
+          {{ trigger.from_state is not none and trigger.from_state.state in ['on', 'off']
+             and trigger.to_state.state in ['on', 'off']
+             and trigger.from_state.state != trigger.to_state.state }}
       - action: script.ac_panasonic_ion_power
 
   ##########################################################
@@ -253,7 +258,7 @@ automation:
 
     trigger:
       - trigger: state
-        entity_id: switch.meross_switch_02_outlet
+        entity_id: switch.alias_aire_acondicionado
 
     action:
       - choose:
@@ -263,7 +268,7 @@ automation:
 
           - conditions:
               - condition: state
-                entity_id: switch.meross_switch_02_outlet
+                entity_id: switch.alias_aire_acondicionado
                 state: "off"
 
             sequence:
@@ -304,7 +309,7 @@ automation:
 
           - conditions:
               - condition: state
-                entity_id: switch.meross_switch_02_outlet
+                entity_id: switch.alias_aire_acondicionado
                 state: "on"
 
               - condition: state
@@ -333,15 +338,18 @@ script:
       # Asegurar alimentación
       ########################################################
 
-      - action: switch.turn_on
-        target:
-          entity_id: switch.meross_switch_02_outlet
+      - condition: state
+        entity_id: switch.alias_aire_acondicionado
+        state: "on"
 
       ########################################################
       # Esperar a que el Panasonic tenga alimentación
       ########################################################
 
       - delay: "00:00:05"
+      - condition: state
+        entity_id: switch.alias_aire_acondicionado
+        state: "on"
 
       ########################################################
       # POWER IR

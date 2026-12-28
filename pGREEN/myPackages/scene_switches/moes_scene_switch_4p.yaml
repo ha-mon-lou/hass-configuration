@@ -37,3 +37,20 @@ script:
               - service: script.ikea_tradfri_toggle
                 data:
                   luz_objetivo: light.alias_luz_habitacion_1
+
+# Zigbee2MQTT publica un mensaje nuevo por cada pulsación.
+automation:
+  - id: pulsador_moes_scene_switch_4p
+    alias: "MOES Zigbee Scene Switch 4p - Todas las acciones"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/zigbee_moes_scene_switch_02/action
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.payload in ['1_single','2_single','3_single','4_single'] }}"
+    actions:
+      - action: script.moes_moes_scene_switch_4p_event
+        data:
+          evento: "{{ trigger.payload }}"

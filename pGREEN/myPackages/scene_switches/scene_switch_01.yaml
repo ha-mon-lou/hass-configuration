@@ -41,3 +41,30 @@ script:
     sequence:
       - service: script.scene_switch_01_2_single
     mode: single
+
+# Zigbee2MQTT publica un mensaje nuevo por cada pulsación.
+automation:
+  - id: pulsador_scene_switch_01
+    alias: "Zigbee Scene Switch - Todas las acciones"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/zigbee_scene_switch_01/action
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.payload in ['1_single','2_single','1_double','2_double'] }}"
+    actions:
+      - choose:
+          - conditions: "{{ trigger.payload == '1_single' }}"
+            sequence:
+              - action: script.scene_switch_01_1_single
+          - conditions: "{{ trigger.payload == '2_single' }}"
+            sequence:
+              - action: script.scene_switch_01_2_single
+          - conditions: "{{ trigger.payload == '1_double' }}"
+            sequence:
+              - action: script.scene_switch_01_1_double
+          - conditions: "{{ trigger.payload == '2_double' }}"
+            sequence:
+              - action: script.scene_switch_01_2_double

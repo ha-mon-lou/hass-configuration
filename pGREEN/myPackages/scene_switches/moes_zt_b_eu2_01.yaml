@@ -24,3 +24,20 @@ script:
             sequence:
               - delay: 00:00:01
               - service: script.escena_living_dormir
+
+# Zigbee2MQTT publica un mensaje nuevo por cada pulsación.
+automation:
+  - id: pulsador_moes_zt_b_eu2_01
+    alias: "MOES Zigbee Scene Switch - Todas las acciones"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/moes_zt_b_eu2_01/action
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.payload in ['1_single','2_single','2_double'] }}"
+    actions:
+      - action: script.moes_zt_b_eu2_01_event
+        data:
+          evento: "{{ trigger.payload }}"

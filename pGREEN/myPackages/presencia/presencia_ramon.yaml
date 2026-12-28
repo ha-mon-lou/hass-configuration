@@ -1,0 +1,222 @@
+# Presencia de Ramón: el Amazfit/Bermuda es la fuente principal.
+# El Samsung solo aporta evidencia positiva de estar en casa; no determina la habitación.
+# No se usa area_last_seen como ubicación actual ni se infiere presencia por cargar el móvil.
+# La ubicación representa el reloj, no una confirmación de que esté puesto en la muñeca.
+input_select:
+  ubicacion_ramon:
+    name: Ubicación de Ramon
+    icon: mdi:map-marker-account
+    options:
+      - unknown
+      - not_home
+      - sin_area
+      - habitacion_1
+      - habitacion_2
+      - despacho
+      - studioBricks
+      - living_1
+      - living_2
+      - cocina
+      - bathroom_1
+      - bathroom_2
+      - trastero
+      - entrada
+    initial: unknown
+
+template:
+  - sensor:
+      - name: Ramon ubicación candidata
+        unique_id: ramon_ubicacion_candidata
+        default_entity_id: sensor.ramon_ubicacion_candidata
+        icon: mdi:map-marker-radius
+        state: >-
+          {% set reloj = states('device_tracker.amazfit_active_max_bermuda_tracker') %}
+          {% set movil = states('device_tracker.samsung_green') %}
+          {% if reloj == 'home' %}
+            {% set raw = states('sensor.amazfit_active_max_area') %}
+            {% if raw in ['unknown', 'unavailable', 'none', '', 'not_home'] %}
+              sin_area
+            {% else %}
+              {% macro normaliza(v) -%}
+                {{ v | string | lower | trim
+                  | replace('á', 'a') | replace('é', 'e') | replace('í', 'i')
+                  | replace('ó', 'o') | replace('ú', 'u') | replace('ü', 'u')
+                  | replace('ñ', 'n') | replace(' ', '_') | replace('-', '_') }}
+              {%- endmacro %}
+              {% set area = normaliza(raw) %}
+              {% set id_area = normaliza(area_id(raw) or raw) %}
+              {% set equivalencias = {
+                'habitacion_1': 'habitacion_1',
+                'habitacion_2': 'habitacion_2',
+                'despacho': 'despacho',
+                'studiobricks': 'studioBricks',
+                'studio_bricks': 'studioBricks',
+                'living_1': 'living_1',
+                'living_2': 'living_2',
+                'cocina': 'cocina',
+                'bathroom_1': 'bathroom_1',
+                'bathroom_2': 'bathroom_2',
+                'bano_1': 'bathroom_1',
+                'bano_2': 'bathroom_2',
+                'trastero': 'trastero',
+                'entrada': 'entrada'
+              } %}
+              {{ equivalencias.get(area, equivalencias.get(id_area, 'sin_area')) }}
+            {% endif %}
+          {% elif movil == 'home' %}
+            sin_area
+          {% elif reloj == 'not_home' %}
+            not_home
+          {% else %}
+            unknown
+          {% endif %}
+        attributes:
+          area_bermuda: "{{ states('sensor.amazfit_active_max_area') }}"
+          estado_amazfit: "{{ states('device_tracker.amazfit_active_max_bermuda_tracker') }}"
+          estado_samsung: "{{ states('device_tracker.samsung_green') }}"
+          fuente: >-
+            {% if is_state('device_tracker.amazfit_active_max_bermuda_tracker', 'home') %}
+              amazfit
+            {% elif is_state('device_tracker.samsung_green', 'home') %}
+              samsung
+            {% elif is_state('device_tracker.amazfit_active_max_bermuda_tracker', 'not_home') %}
+              amazfit
+            {% else %}
+              desconocida
+            {% endif %}
+      - name: Ramon fuente ubicación
+        unique_id: ramon_fuente_ubicacion
+        default_entity_id: sensor.ramon_fuente_ubicacion
+        icon: mdi:access-point
+        state: "{{ state_attr('sensor.ramon_ubicacion_candidata', 'fuente') or 'desconocida' }}"
+  - binary_sensor:
+      - name: Presencia Ramon en casa
+        unique_id: presencia_ramon_en_casa
+        default_entity_id: binary_sensor.presencia_ramon_en_casa
+        device_class: presence
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable'] }}
+        state: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'not_home'] }}
+      - name: Presencia Ramon Habitación 1
+        unique_id: presencia_ramon_habitacion_1
+        default_entity_id: binary_sensor.presencia_ramon_habitacion_1
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'habitacion_1') }}
+      - name: Presencia Ramon Habitación 2
+        unique_id: presencia_ramon_habitacion_2
+        default_entity_id: binary_sensor.presencia_ramon_habitacion_2
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'habitacion_2') }}
+      - name: Presencia Ramon Despacho
+        unique_id: presencia_ramon_despacho
+        default_entity_id: binary_sensor.presencia_ramon_despacho
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'despacho') }}
+      - name: Presencia Ramon StudioBricks
+        unique_id: presencia_ramon_studiobricks
+        default_entity_id: binary_sensor.presencia_ramon_studiobricks
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'studioBricks') }}
+      - name: Presencia Ramon Living 1
+        unique_id: presencia_ramon_living_1
+        default_entity_id: binary_sensor.presencia_ramon_living_1
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'living_1') }}
+      - name: Presencia Ramon Living 2
+        unique_id: presencia_ramon_living_2
+        default_entity_id: binary_sensor.presencia_ramon_living_2
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'living_2') }}
+      - name: Presencia Ramon Cocina
+        unique_id: presencia_ramon_cocina
+        default_entity_id: binary_sensor.presencia_ramon_cocina
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'cocina') }}
+      - name: Presencia Ramon Bathroom 1
+        unique_id: presencia_ramon_bathroom_1
+        default_entity_id: binary_sensor.presencia_ramon_bathroom_1
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'bathroom_1') }}
+      - name: Presencia Ramon Bathroom 2
+        unique_id: presencia_ramon_bathroom_2
+        default_entity_id: binary_sensor.presencia_ramon_bathroom_2
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'bathroom_2') }}
+      - name: Presencia Ramon Trastero
+        unique_id: presencia_ramon_trastero
+        default_entity_id: binary_sensor.presencia_ramon_trastero
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'trastero') }}
+      - name: Presencia Ramon Entrada
+        unique_id: presencia_ramon_entrada
+        default_entity_id: binary_sensor.presencia_ramon_entrada
+        device_class: occupancy
+        availability: >-
+          {{ states('input_select.ubicacion_ramon') not in ['unknown', 'unavailable', 'sin_area'] }}
+        state: >-
+          {{ is_state('input_select.ubicacion_ramon', 'entrada') }}
+
+automation:
+  - id: presencia_ramon_estabilizar_ubicacion
+    alias: Presencia Ramon - Estabilizar ubicación
+    description: >-
+      Bermuda debe mantener una habitación 15 segundos; sin área 30 segundos;
+      fuera de casa o desconocido 60 segundos. No se activa ninguna luz o ventilador.
+    trigger:
+      - platform: state
+        entity_id: sensor.ramon_ubicacion_candidata
+        for: '00:00:15'
+      - platform: time_pattern
+        seconds: '/15'
+      - platform: homeassistant
+        event: start
+    variables:
+      ubicacion_objetivo: "{{ states('sensor.ramon_ubicacion_candidata') }}"
+    condition:
+      - condition: template
+        value_template: >-
+          {% set s = states.sensor.ramon_ubicacion_candidata %}
+          {% set opciones = state_attr('input_select.ubicacion_ramon', 'options') or [] %}
+          {% set espera = 60 if ubicacion_objetivo in ['not_home', 'unknown']
+            else (30 if ubicacion_objetivo == 'sin_area' else 15) %}
+          {{ s is not none and ubicacion_objetivo in opciones
+            and ubicacion_objetivo != states('input_select.ubicacion_ramon')
+            and (as_timestamp(now()) - as_timestamp(s.last_changed, 0)) >= espera }}
+    action:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.ubicacion_ramon
+        data:
+          option: "{{ ubicacion_objetivo }}"
+    mode: single

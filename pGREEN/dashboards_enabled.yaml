@@ -20,7 +20,7 @@ dashboard-casa:
 dashboard-salud:
   mode: yaml
   title: Salud
-  icon: mdi:health
+  icon: mdi:heart-pulse
   show_in_sidebar: true
   filename: pGREEN/myDashboards/salud/dashboard.yaml
 

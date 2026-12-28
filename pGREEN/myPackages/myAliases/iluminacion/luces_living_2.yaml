@@ -1,0 +1,12 @@
+switch:
+  - platform: group
+    name: "Alias Lampara lectura"
+    unique_id: "alias_lampara_lectura"
+    entities:
+      - switch.wifi_muvit_miosmp009na_01_socket_2
+  - platform: group
+    name: "Alias Lampara ambiente"
+    unique_id: "alias_lampara_ambiente"
+    entities:
+      - switch.wifi_muvit_miosmp009na_01_socket_1
+

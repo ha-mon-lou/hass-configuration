@@ -1,0 +1,59 @@
+# SOMRIG: los scripts y el receptor MQTT comparten package.
+script:
+  ikea_somrig_01_event:
+    alias: IKEA Somrig 01 Evento
+    mode: single
+    fields:
+      evento:
+        description: "tipo evento: X_single/double/long"
+    sequence:
+      - choose:
+          - conditions: "{{ evento == '1_single' }}"
+            sequence:
+              - service: script.ikea_tradfri_on
+                data:
+                  luz_objetivo: light.columna_led_entrada
+
+          - conditions: "{{ evento == '2_single' }}"
+            sequence:
+              - service: script.ikea_tradfri_off
+                data:
+                  luz_objetivo: light.columna_led_entrada
+
+          - conditions: "{{ evento == '1_long' }}"
+            sequence:
+              - service: script.ikea_tradfri_on
+                data:
+                  luz_objetivo: light.alias_luz_despacho
+
+          - conditions: "{{ evento == '2_long' }}"
+            sequence:
+              - service: script.ikea_tradfri_off
+                data:
+                  luz_objetivo: light.alias_luz_despacho
+
+# Se conservan las seis pulsaciones reconocidas en BLUE.
+# Las dobles pulsaciones todavía no tienen acción asignada.
+automation:
+  - id: ikea_somrig_01_acciones
+    alias: "Mando SOMRIG - Control Total"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/ikea_somrig_button_01/action
+    variables:
+      acciones:
+        1_short_release: 1_single
+        2_short_release: 2_single
+        1_double_press: 1_double
+        2_double_press: 2_double
+        1_long_release: 1_long
+        2_long_release: 2_long
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.payload in acciones }}"
+    actions:
+      - action: script.ikea_somrig_01_event
+        data:
+          evento: "{{ acciones[trigger.payload] }}"

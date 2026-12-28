@@ -285,10 +285,14 @@ automation:
     trigger:
       - platform: tag
         tag_id: !secret nfc_tag_despacho_mesa_fan
+    condition:
+      - condition: template
+        value_template: "{{ has_value('input_select.ventilador_despacho_botonera') }}"
     action:
       - action: script.selector_ventilador
         data:
           dispositivo: ventilador_despacho
           modo: manual
-          valor: velocidad 1
+          valor: >-
+            {{ 'velocidad 1' if is_state('input_select.ventilador_despacho_botonera', 'Apagar') else 'Apagar' }}
     mode: single

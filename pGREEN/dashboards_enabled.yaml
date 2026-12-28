@@ -17,4 +17,10 @@ dashboard-casa:
   icon: mdi:floor-plan
   show_in_sidebar: true
   filename: pGREEN/myDashboards/casa/dashboard.yaml
+dashboard-salud:
+  mode: yaml
+  title: Salud
+  icon: mdi:health
+  show_in_sidebar: true
+  filename: pGREEN/myDashboards/salud/dashboard.yaml
 

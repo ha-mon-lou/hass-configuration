@@ -48,42 +48,6 @@
         value: >
           {{ states('input_text.resumen_shutdown') ~ "\n· Dispositivos salón apagados" }}
 
-    - action: script.selector_ventilador
-      data:
-        dispositivo: ventilador_habitacion
-        desde: secuencia
-        modo: manual
-        valor: Apagar
-    - service: input_text.set_value
-      data:
-        entity_id: input_text.resumen_shutdown
-        value: >
-          {{ states('input_text.resumen_shutdown') ~ "\n· Ventilador habitación apagado" }}
-
-    - delay: "00:00:01"
-    - service: input_boolean.turn_off
-      target:
-        entity_id: input_boolean.ventilador_equation
-    - service: input_text.set_value
-      data:
-        entity_id: input_text.resumen_shutdown
-        value: >
-          {{ states('input_text.resumen_shutdown') ~ "\n· Ventilador equation apagado" }}
-
-    - delay: "00:00:01"
-
-    - action: script.selector_ventilador
-      data:
-        dispositivo: ventilador_despacho
-        desde: secuencia
-        modo: manual
-        valor: Apagar
-    - service: input_text.set_value
-      data:
-        entity_id: input_text.resumen_shutdown
-        value: >
-          {{ states('input_text.resumen_shutdown') ~ "\n· Ventilador despacho apagado" }}
-
     - service: input_text.set_value
       data:
         entity_id: input_text.resumen_shutdown

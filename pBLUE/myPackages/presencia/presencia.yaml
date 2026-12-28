@@ -181,29 +181,6 @@ automation:
         data:
           option: "despacho"
 
-  ## Si no hay control por presencia entonces al leer el tag directamente lo pone en modo auto
-  - alias: Tag despacho
-    trigger:
-      - platform: tag
-        tag_id: !secret nfc_tag_ha_despacho
-      - platform: tag
-        tag_id: !secret nfc_tag_despacho_mesa_2
-    condition:
-      - condition: state
-        entity_id: input_boolean.control_por_presencia
-        state: "off"
-    action:
-      - service: input_select.select_option
-        target:
-          entity_id: input_select.ventilador_despacho_modo_auto
-        data:
-          option: "manual"
-      - delay: "00:00:01"
-      - action: script.selector_ventilador
-        data:
-          dispositivo: ventilador_despacho
-          valor: velocidad 1
-
   - alias: Ramon - Tocando el piano
     trigger:
       - platform: tag

@@ -279,3 +279,16 @@ automation:
           modo: manual
           valor: Apagar
     mode: single
+
+  - id: ventilador_despacho_nfc_mesa_fan
+    alias: Ventilador despacho - NFC mesa
+    trigger:
+      - platform: tag
+        tag_id: !secret nfc_tag_despacho_mesa_fan
+    action:
+      - action: script.selector_ventilador
+        data:
+          dispositivo: ventilador_despacho
+          modo: manual
+          valor: velocidad 1
+    mode: single

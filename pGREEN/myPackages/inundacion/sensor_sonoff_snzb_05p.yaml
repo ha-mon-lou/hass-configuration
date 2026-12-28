@@ -134,7 +134,7 @@ automation:
         to: "off"
 
     action:
-      - service: notify.mobile_app_sm_a155f
+      - service: script.notifica_alerta_movil
         data:
           title: "✅ Sensor seco"
           message: >

@@ -1,0 +1,207 @@
+# Controles Broadlink compartidos por Habitación 2 y Despacho.
+variables:
+  - id
+  - nombre
+  - fondo: 'var(--ha-card-background, var(--card-background-color))'
+card:
+  type: custom:mod-card
+  card_mod:
+    style: |
+      ha-card {
+        background: [[fondo]];
+        padding: 8px;
+        border-radius: 12px;
+      }
+  card:
+    type: vertical-stack
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            entity: input_boolean.ventilador_[[id]]
+            primary: '[[nombre]]'
+            secondary: >-
+              {{ states('input_select.ventilador_[[id]]_botonera') | title }}
+            icon: mdi:fan
+            icon_color: >-
+              {{ 'teal' if is_state('input_boolean.ventilador_[[id]]_running', 'on') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.toggle_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+            card_mod:
+              style: |
+                {% if is_state('input_boolean.ventilador_[[id]]_running', 'on') %}
+                ha-state-icon { animation: spin 1.4s linear infinite; }
+                {% endif %}
+          - type: custom:mushroom-template-card
+            entity: sensor.sensacion_termica_[[id]]
+            primary: >-
+              {% set t = states('sensor.sensacion_termica_[[id]]') %}
+              {{ (t | float | round(1) | string ~ ' °C') if is_number(t) else '— °C' }}
+            secondary: Sensación térmica
+            icon: mdi:thermometer
+            tap_action:
+              action: more-info
+      - type: custom:mushroom-chips-card
+        alignment: justify
+        chips:
+          - type: template
+            entity: input_select.ventilador_[[id]]_botonera
+            icon: mdi:power
+            icon_color: >-
+              {{ 'red' if is_state('input_select.ventilador_[[id]]_botonera', 'Apagar') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: 'Apagar'
+          - type: template
+            entity: input_select.ventilador_[[id]]_botonera
+            icon: mdi:fan-speed-1
+            icon_color: >-
+              {{ 'light-blue' if is_state('input_select.ventilador_[[id]]_botonera', 'velocidad 1') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: 'velocidad 1'
+          - type: template
+            entity: input_select.ventilador_[[id]]_botonera
+            icon: mdi:fan-speed-2
+            icon_color: >-
+              {{ 'light-blue' if is_state('input_select.ventilador_[[id]]_botonera', 'velocidad 2') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: 'velocidad 2'
+          - type: template
+            entity: input_select.ventilador_[[id]]_botonera
+            icon: mdi:fan-speed-3
+            icon_color: >-
+              {{ 'light-blue' if is_state('input_select.ventilador_[[id]]_botonera', 'velocidad 3') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: 'velocidad 3'
+          - type: template
+            entity: input_select.ventilador_[[id]]_botonera
+            icon: mdi:weather-windy
+            icon_color: >-
+              {{ 'light-green' if is_state('input_select.ventilador_[[id]]_botonera', 'brisa') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: 'brisa'
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Sentido
+            icon: mdi:sun-snowflake
+            icon_color: blue
+            tap_action:
+              action: call-service
+              service: script.envia_comando_broadlink
+              data:
+                dispositivo: ventilador_[[id]]
+                comando: reverse
+          - type: custom:mushroom-template-card
+            entity: input_select.ventilador_[[id]]_modo_auto
+            primary: Modo
+            secondary: "{{ states('input_select.ventilador_[[id]]_modo_auto') | title }}"
+            icon: >-
+              {{ 'mdi:fan-auto' if is_state('input_select.ventilador_[[id]]_modo_auto', 'auto') else 'mdi:fan' }}
+            icon_color: >-
+              {{ 'green' if is_state('input_select.ventilador_[[id]]_modo_auto', 'auto') else 'amber' }}
+            tap_action:
+              action: call-service
+              service: script.toggle_modo_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+          - type: custom:mushroom-template-card
+            entity: input_select.ventilador_[[id]]_botonera
+            primary: Brisa
+            icon: mdi:wind-power
+            icon_color: >-
+              {{ 'green' if is_state('input_select.ventilador_[[id]]_botonera', 'brisa') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.selector_ventilador
+              data:
+                dispositivo: ventilador_[[id]]
+                modo: manual
+                valor: brisa
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: timer.ventilador_[[id]]_file_timer
+            name: Temporizador
+      - type: custom:mushroom-chips-card
+        alignment: justify
+        chips:
+          - type: template
+            entity: input_select.ventilador_[[id]]_temporizador
+            icon: mdi:numeric-1-circle
+            content: 30 min
+            icon_color: >-
+              {{ 'orange' if is_state('input_select.ventilador_[[id]]_temporizador', '1') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: input_select.select_option
+              target:
+                entity_id: input_select.ventilador_[[id]]_temporizador
+              data:
+                option: '1'
+          - type: template
+            entity: input_select.ventilador_[[id]]_temporizador
+            icon: mdi:numeric-2-circle
+            content: 1 h 30
+            icon_color: >-
+              {{ 'orange' if is_state('input_select.ventilador_[[id]]_temporizador', '2') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: input_select.select_option
+              target:
+                entity_id: input_select.ventilador_[[id]]_temporizador
+              data:
+                option: '2'
+          - type: template
+            entity: input_select.ventilador_[[id]]_temporizador
+            icon: mdi:numeric-3-circle
+            content: 6 h
+            icon_color: >-
+              {{ 'orange' if is_state('input_select.ventilador_[[id]]_temporizador', '3') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: input_select.select_option
+              target:
+                entity_id: input_select.ventilador_[[id]]_temporizador
+              data:
+                option: '3'
+          - type: template
+            entity: input_select.ventilador_[[id]]_temporizador
+            icon: mdi:numeric-4-circle
+            content: 9 h
+            icon_color: >-
+              {{ 'orange' if is_state('input_select.ventilador_[[id]]_temporizador', '4') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: input_select.select_option
+              target:
+                entity_id: input_select.ventilador_[[id]]_temporizador
+              data:
+                option: '4'

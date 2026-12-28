@@ -1,0 +1,60 @@
+title: Ventiladores
+path: control-ventiladores
+icon: mdi:fan
+type: sections
+max_columns: 1
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        grid_options:
+          columns: full
+        cards:
+          - type: custom:decluttering-card
+            template: ventilador_climatizacion
+            variables:
+              - id: habitacion
+              - nombre: Habitación 2
+              - fondo: 'rgba(27, 94, 32, 0.13)'
+          - type: custom:decluttering-card
+            template: ventilador_climatizacion
+            variables:
+              - id: despacho
+              - nombre: Despacho
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                entity: input_boolean.ventilador_equation
+                primary: Equation · Living 2
+                secondary: >-
+                  {% set t = states('sensor.sensacion_termica_equation') %}
+                  {{ (t | float | round(1) | string ~ ' °C') if is_number(t) else '— °C' }}
+                icon: mdi:fan
+                icon_color: >-
+                  {{ 'teal' if is_state('input_boolean.ventilador_equation_running', 'on') else 'grey' }}
+                tap_action:
+                  action: call-service
+                  service: script.toggle_ventilador
+                  data:
+                    dispositivo: ventilador_equation
+              - type: custom:mushroom-template-card
+                entity: input_select.ventilador_equation_modo_auto
+                primary: Modo
+                secondary: "{{ states('input_select.ventilador_equation_modo_auto') | title }}"
+                icon: >-
+                  {{ 'mdi:fan-auto' if is_state('input_select.ventilador_equation_modo_auto', 'auto') else 'mdi:fan' }}
+                icon_color: >-
+                  {{ 'green' if is_state('input_select.ventilador_equation_modo_auto', 'auto') else 'amber' }}
+                tap_action:
+                  action: call-service
+                  service: script.toggle_modo_ventilador
+                  data:
+                    dispositivo: ventilador_equation
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: timer.ventilador_equation_timer
+                name: Temporizador Equation
+              - entity: input_boolean.modo_nocturno
+                name: Modo nocturno
+                icon: mdi:weather-night

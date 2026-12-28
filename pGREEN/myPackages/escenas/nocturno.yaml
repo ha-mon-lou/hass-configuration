@@ -1,0 +1,57 @@
+# Escena nocturna migrada desde BLUE.
+script:
+  escena_living_dormir:
+    alias: "Escena Living Dormir (Secuencial)"
+    icon: mdi:chat-sleep
+    mode: single
+
+    sequence:
+      # Cancela las cortesías pendientes antes de apagar.
+      - event: light01_dormir
+
+      # No accionar el cerrojo si la puerta está abierta o su estado no es fiable.
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.matter_yale_linus_01_door
+                state: "off"
+              - condition: state
+                entity_id: lock.matter_yale_linus_01
+                state: "unlocked"
+            sequence:
+              - action: lock.lock
+                target:
+                  entity_id: lock.matter_yale_linus_01
+          - conditions:
+              - condition: template
+                value_template: "{{ not is_state('lock.matter_yale_linus_01', 'locked') }}"
+            sequence:
+              - action: system_log.write
+                data:
+                  level: warning
+                  message: "Escena Living Dormir: no se ha ordenado el bloqueo de la puerta; comprobar cierre y estado de la cerradura."
+
+      - action: script.ikea_tradfri_off
+        data:
+          luz_objetivo: light.columna_led_entrada
+
+      # Mantiene las cuatro tomas originales, usando sus aliases GREEN.
+      - repeat:
+          for_each:
+            - switch.alias_luz_audio
+            - switch.alias_ventilador_living_1
+            - switch.alias_lampara_ambiente
+            - switch.alias_lampara_lectura
+          sequence:
+            - action: switch.turn_off
+              target:
+                entity_id: "{{ repeat.item }}"
+            - delay: "00:00:01"
+
+      - action: media_player.turn_off
+        target:
+          entity_id: media_player.my_box
+
+      - action: switch.turn_off
+        target:
+          entity_id: switch.alias_luz_studiobricks

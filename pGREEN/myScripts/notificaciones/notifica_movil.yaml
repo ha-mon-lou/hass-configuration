@@ -1,0 +1,17 @@
+notifica_movil:
+  alias: Notificación móvil
+  mode: queued
+  fields:
+    title:
+      description: "Título de la notificación"
+      default: "Home Assistant"
+    message:
+      description: "Contenido de la notificación"
+      required: true
+  sequence:
+    - action: notify.send_message
+      target:
+        entity_id: notify.samsung_green
+      data:
+        title: "{{ title | default('Home Assistant', true) }}"
+        message: "{{ message }}"

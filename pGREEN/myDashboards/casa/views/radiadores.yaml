@@ -133,3 +133,18 @@ cards:
         icon: mdi:radiator
         color: "{{ 'deep-orange' if is_state('binary_sensor.demanda_calefaccion','on') else 'grey' }}"
         tap_action: {action: none}
+      - type: markdown
+        title: Temperatura de referencia
+        content: |-
+          | Estancia | Sala | TRV | Fuente |
+          |:---|---:|---:|:---|
+          {% for id, nombre, zona in [('02','Habitación 1','habitacion_1'),('03','Despacho','despacho'),('01','Living 1','living_1'),('04','Living 2','living_2')] -%}
+          {% set trv = 'climate.zigbee_sonoff_trvzb_' ~ id -%}
+          {% set ids = device_entities(device_id(trv)) if device_id(trv) else [] -%}
+          {% set sel = ids | select('match', '^select[.].*_temperature_sensor_select$') | first | default('') -%}
+          {% set modo = states(sel) if sel else 'sin selector' -%}
+          {% set t = states('sensor.cfg_temperatura_' ~ zona) -%}
+          {% set v = state_attr(trv,'current_temperature') -%}
+          | {{ nombre }} | {{ (t | float | round(1) ~ '°') if is_number(t) else '—' }} | {{ (v ~ '°') if is_number(v) else '—' }} | {{ {'remote_temperature':'Sala','local_temperature':'Interna','remote_source_offline':'Interna (sin enlace)','unknown':'Sin datos','unavailable':'Sin conexión'}.get(modo, modo) }} |
+          {% endfor %}
+          TRV muestra la temperatura comunicada por la válvula.

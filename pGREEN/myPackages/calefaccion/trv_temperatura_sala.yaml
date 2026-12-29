@@ -1,0 +1,91 @@
+automation:
+  - id: green_trv_temperatura_sala
+    alias: "TRV · Sincronizar temperatura de sala"
+    mode: queued
+    max: 8
+    max_exceeded: silent
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: state
+        entity_id:
+          - sensor.cfg_temperatura_living_1
+          - sensor.cfg_temperatura_habitacion_1
+          - sensor.cfg_temperatura_despacho
+          - sensor.cfg_temperatura_living_2
+        to: null
+        for: "00:00:10"
+        id: cambio
+    actions:
+      - repeat:
+          for_each:
+            - {id: "01", zona: living_1}
+            - {id: "02", zona: habitacion_1}
+            - {id: "03", zona: despacho}
+            - {id: "04", zona: living_2}
+          sequence:
+            - variables:
+                trv: "climate.zigbee_sonoff_trvzb_{{ repeat.item.id }}"
+                cfg: "sensor.cfg_temperatura_{{ repeat.item.zona }}"
+                ids: "{{ device_entities(device_id(trv)) if device_id(trv) else [] }}"
+                selector: "{{ ids | select('match', '^select[.].*_temperature_sensor_select$') | first | default('') }}"
+                entrada: "{{ ids | select('match', '^number[.].*_external_temperature_input$') | first | default('') }}"
+                opciones: "{{ (state_attr(selector, 'options') or []) if selector else [] }}"
+                lectura: "{{ states(cfg) | float(none) }}"
+                valida: >-
+                  {% set fuentes = (state_attr(cfg, 'fuente_activa') or '').split(',') %}
+                  {% set ns = namespace(ok=lectura is number and 0 <= lectura <= 45 and state_attr(cfg,'unit_of_measurement') == '°C') %}
+                  {% for f in fuentes %}
+                    {% set e = f | trim %}
+                    {% if not e.startswith('sensor.') or e in ids or 'trvzb' in e
+                          or not is_number(states(e)) or state_attr(e,'unit_of_measurement') != '°C'
+                          or (now() - states[e].last_reported).total_seconds() > 1800 %}
+                      {% set ns.ok = false %}
+                    {% endif %}
+                  {% endfor %}
+                  {{ ns.ok }}
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ selector and has_value(selector) and 'local_temperature' in opciones
+                       and 'remote_temperature' in opciones
+                       and (trigger.id | default('') != 'cambio' or trigger.entity_id == cfg) }}
+              then:
+                - if:
+                    - condition: template
+                      value_template: "{{ valida and entrada and has_value(entrada) }}"
+                  then:
+                    - action: number.set_value
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ entrada }}"
+                      data:
+                        value: "{{ lectura | round(1) }}"
+                    - wait_template: "{{ is_number(states(entrada)) and states(entrada) | float == lectura | round(1) }}"
+                      timeout: "00:00:05"
+                      continue_on_timeout: true
+                    - variables:
+                        destino: "{{ 'remote_temperature' if wait.completed else 'local_temperature' }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ not is_state(selector, destino) }}"
+                      then:
+                        - action: select.select_option
+                          continue_on_error: true
+                          target:
+                            entity_id: "{{ selector }}"
+                          data:
+                            option: "{{ destino }}"
+                  else:
+                    - if:
+                        - condition: template
+                          value_template: "{{ not is_state(selector, 'local_temperature') }}"
+                      then:
+                        - action: select.select_option
+                          continue_on_error: true
+                          target:
+                            entity_id: "{{ selector }}"
+                          data:
+                            option: local_temperature

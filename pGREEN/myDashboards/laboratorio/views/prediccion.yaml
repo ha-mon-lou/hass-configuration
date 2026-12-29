@@ -1,0 +1,61 @@
+title: Predicción
+path: prediccion
+icon: mdi:weather-partly-cloudy
+cards:
+  - type: markdown
+    title: Temperatura prevista · °C
+    content: |-
+      {% set id = 'sensor.prediccion_exterior_laboratorio' %}
+      {% set rows = state_attr(id, 'previsiones') or [] %}
+      {% if rows and has_value(id) %}
+      Captura del {{ as_timestamp(states(id)) | timestamp_custom('%d/%m a las %H:%M') }}
+
+      | Hora local | Open-Meteo | Met.no | Media |
+      |:---|---:|---:|---:|
+      {% for r in rows -%}
+      | {{ r.target | timestamp_custom('%d/%m %H:%M') }} | {{ r.om if is_number(r.om) else '—' }} | {{ r.met if is_number(r.met) else '—' }} | {{ ((r.om + r.met) / 2) | round(1) if is_number(r.om) and is_number(r.met) else '—' }} |
+      {% endfor %}
+
+      La media prevista requiere ambas fuentes. Captura cada hora a los cinco minutos.
+      {% else %}
+      Esperando la primera captura horaria.
+      {% endif %}
+  - type: entities
+    title: Exterior ahora
+    show_header_toggle: false
+    entities:
+      - entity: sensor.temperatura_exterior
+        name: Temperatura
+      - entity: sensor.humedad_exterior
+        name: Humedad
+      - type: section
+        label: Open-Meteo
+      - sensor.temperatura_open_meteo
+      - sensor.humedad_open_meteo
+      - type: section
+        label: Met.no
+      - sensor.temperatura_met_no
+      - sensor.humedad_met_no
+  - type: markdown
+    content: |
+      Si solo hay una fuente válida, el valor actual usa esa fuente. Sin datos válidos queda no disponible.
+  - type: history-graph
+    title: Temperatura estimada · 24 h
+    hours_to_show: 24
+    entities:
+      - entity: sensor.temperatura_open_meteo
+        name: Open-Meteo
+      - entity: sensor.temperatura_met_no
+        name: Met.no
+      - entity: sensor.temperatura_exterior
+        name: Exterior
+  - type: history-graph
+    title: Humedad estimada · 24 h
+    hours_to_show: 24
+    entities:
+      - entity: sensor.humedad_open_meteo
+        name: Open-Meteo
+      - entity: sensor.humedad_met_no
+        name: Met.no
+      - entity: sensor.humedad_exterior
+        name: Exterior

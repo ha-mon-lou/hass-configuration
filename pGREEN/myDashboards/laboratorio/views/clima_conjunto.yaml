@@ -1,0 +1,618 @@
+# 720 h para Givoni. Solo las últimas 24 h se dibujan como trayectorias.
+title: Clima conjunto
+path: clima-conjunto
+icon: mdi:chart-bell-curve-cumulative
+type: panel
+cards:
+- type: vertical-stack
+  cards:
+  - type: markdown
+    content: |-
+      **Estancias · 24 horas**　 Los símbolos grandes muestran el estado actual. La trayectoria une medias horarias y los puntos recientes son más intensos.
+
+      El verde representa el perfil interior común, sin ajustes por estancia. La línea de puntos marca la temperatura ideal. El contorno gris puede quedar parcialmente fuera del zoom y usa la media exterior disponible de los últimos 30 días. Las curvas indican humedad relativa.
+  - type: custom:plotly-graph
+    hours_to_show: 720
+    refresh_interval: 300
+    raw_plotly_config: true
+    entities:
+    - entity: sensor.temperatura_exterior
+      internal: true
+      statistic: mean
+      period: hour
+      fn: |-
+        $fn ({hass,vars:v,ys,xs}) => {
+          // Presión estándar a la altitud de Home Assistant. Razón de humedad en g/kg.
+          const pressure = 1013.25 * (1 - 2.25577e-5 * (Number(hass.config.elevation)||0))**5.25588;
+          const ratio = (t,h) => {
+            const pv = h/100 * 6.1121 * Math.exp((18.678-t/234.5)*t/(257.14+t));
+            return 621.945 * pv / (pressure-pv);
+          };
+          const now = Date.now();
+          const valid = x => x != null && String(x).trim() !== '' && Number.isFinite(Number(x));
+          const read = id => hass.states['sensor.'+id]?.state;
+          const days = ys.filter((x,i)=>valid(x) && +new Date(xs[i]) >= now-720*3600000).map(Number);
+          v.mean = days.length ? days.reduce((a,b)=>a+b,0)/days.length : 19;
+          v.reference = days.length ? 'Givoni · '+v.mean.toFixed(1)+' °C ext.' : 'Givoni · supuesto 19 °C';
+          const winter = v.mean < 10;
+          const low = Math.round((14.1+0.31*v.mean-(winter?2:0))*10)/10;
+          const high = low+(winter?9:7);
+          const curve = (a,b,h,cap=Infinity) => Array.from({length:61},(_,i)=>{
+            const t=a+(b-a)*i/60;
+            return [t,Math.min(cap,ratio(t,h))];
+          });
+          const corner = [high,Math.min(16,ratio(high,50))];
+          v.givoni=[corner,...curve(high,low,20),...curve(low,high-2,80,16),corner];
+          const p=hass.states['sensor.cfg_confort_interior']?.attributes?.perfil;
+          v.green=[]; v.ideal=[];
+          if(valid(p?.minima) && valid(p?.maxima) && valid(p?.humedad_minima) && valid(p?.humedad_maxima)){
+            v.green=[...curve(p.minima,p.maxima,p.humedad_minima),...curve(p.maxima,p.minima,p.humedad_maxima)];
+            v.green.push(v.green[0]);
+            v.ideal=[p.humedad_minima,p.humedad_maxima].map(h=>[p.ideal,ratio(p.ideal,h)]);
+          }
+          v.bounds=v.green.length ? [...v.green] : [...v.givoni];
+          v.storeT=(times,values)=>{
+            v.temps=new Map();
+            times.forEach((x,i)=>{
+              const stamp=+new Date(x);
+              if(stamp>=now-86400000 && stamp<=now && valid(values[i])) v.temps.set(stamp,Number(values[i]));
+            });
+          };
+          v.room=(key,times,values)=>{
+            const ext=key==='exterior', prefix=ext?'':'cfg_';
+            const point=(t,h,time)=>{
+              if(!valid(t)||!valid(h)||h<0||h>100) return null;
+              const row=[+t,ratio(+t,+h),Number(h).toFixed(1)+' % HR · '+time];
+              if(!ext) v.bounds.push(row);
+              return row;
+            };
+            const trail=[];
+            let prev=0;
+            times.forEach((x,i)=>{
+              const stamp=+new Date(x);
+              if(!v.temps.has(stamp)) return;
+              const r=point(v.temps.get(stamp),values[i],new Date(stamp).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));
+              if(!r) return;
+              if(prev && stamp-prev>5400000) trail.push([null,null,'',0]);
+              trail.push([...r,0.12+0.73*(1-(now-stamp)/86400000)]);
+              prev=stamp;
+            });
+            const current=point(read(prefix+'temperatura_'+key),read(prefix+'humedad_'+key),'ahora');
+            v[key]={trail,live:current?[current]:[]};
+          };
+          v.finish=()=>{
+            const tx=v.bounds.map(r=>r[0]), hy=v.bounds.map(r=>r[1]);
+            v.xr=[Math.floor(Math.min(...tx)-0.6),Math.ceil(Math.max(...tx)+0.6)];
+            v.yr=[Math.max(0,Math.floor(Math.min(...hy)-0.6)),Math.ceil(Math.max(...hy)+0.6)];
+            for(let h=20;h<=100;h+=10) v['rh'+h]=curve(...v.xr,h);
+          };
+        }
+    - entity: sensor.cfg_temperatura_living_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_living_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('living_1',xs,ys)
+    - entity: sensor.cfg_temperatura_living_2
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_living_2
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('living_2',xs,ys)
+    - entity: sensor.cfg_temperatura_despacho
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_despacho
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('despacho',xs,ys)
+    - entity: sensor.cfg_temperatura_habitacion_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_habitacion_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('habitacion_1',xs,ys)
+    - entity: sensor.cfg_temperatura_habitacion_2
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_habitacion_2
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('habitacion_2',xs,ys)
+    - entity: sensor.cfg_temperatura_bathroom_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_bathroom_1
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('bathroom_1',xs,ys)
+    - entity: sensor.cfg_temperatura_interior
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.storeT(xs,ys)
+    - entity: sensor.cfg_humedad_interior
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => { vars.room('interior',xs,ys); vars.finish(); vars.room('exterior',[],[]); }
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 20 % HR
+      x: $fn ({vars}) => vars.rh20.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh20.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 20 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 30 % HR
+      x: $fn ({vars}) => vars.rh30.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh30.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 30 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 40 % HR
+      x: $fn ({vars}) => vars.rh40.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh40.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 40 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 50 % HR
+      x: $fn ({vars}) => vars.rh50.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh50.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 50 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 60 % HR
+      x: $fn ({vars}) => vars.rh60.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh60.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 60 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 70 % HR
+      x: $fn ({vars}) => vars.rh70.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh70.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 70 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 80 % HR
+      x: $fn ({vars}) => vars.rh80.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh80.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 80 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 90 % HR
+      x: $fn ({vars}) => vars.rh90.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh90.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 90 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: 100 % HR
+      x: $fn ({vars}) => vars.rh100.map(r=>r[0])
+      y: $fn ({vars}) => vars.rh100.map(r=>r[1])
+      showlegend: false
+      line:
+        color: rgba(103,125,151,0.27)
+        width: 1
+      hovertemplate: 100 % HR<extra></extra>
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: Confort interior
+      x: $fn ({vars}) => vars.green.map(r=>r[0])
+      y: $fn ({vars}) => vars.green.map(r=>r[1])
+      hoverinfo: skip
+      showlegend: true
+      line:
+        color: '#15803d'
+        width: 2
+      fill: toself
+      fillcolor: rgba(34,197,94,0.15)
+      legendgroup: personal
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: Ideal
+      x: $fn ({vars}) => vars.ideal.map(r=>r[0])
+      y: $fn ({vars}) => vars.ideal.map(r=>r[1])
+      hoverinfo: skip
+      showlegend: false
+      line:
+        color: '#15803d'
+        width: 1.5
+        dash: dot
+      legendgroup: personal
+    - entity: ''
+      type: scatter
+      mode: lines
+      name: $fn ({vars}) => vars.reference
+      x: $fn ({vars}) => vars.givoni.map(r=>r[0])
+      y: $fn ({vars}) => vars.givoni.map(r=>r[1])
+      hoverinfo: skip
+      showlegend: true
+      line:
+        color: '#87919d'
+        width: 2
+        dash: dash
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Living 1
+      x: $fn ({vars}) => vars.living_1.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.living_1.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: living_1
+      legendrank: 2
+      text: $fn ({vars}) => vars.living_1.trail.map(r=>r[2])
+      hovertemplate: <b>Living 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#d4384266'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#d43842'
+        opacity: $fn ({vars}) => vars.living_1.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Living 2
+      x: $fn ({vars}) => vars.living_2.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.living_2.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: living_2
+      legendrank: 3
+      text: $fn ({vars}) => vars.living_2.trail.map(r=>r[2])
+      hovertemplate: <b>Living 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#e5791366'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#e57913'
+        opacity: $fn ({vars}) => vars.living_2.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Despacho
+      x: $fn ({vars}) => vars.despacho.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.despacho.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: despacho
+      legendrank: 4
+      text: $fn ({vars}) => vars.despacho.trail.map(r=>r[2])
+      hovertemplate: <b>Despacho</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#2563eb66'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#2563eb'
+        opacity: $fn ({vars}) => vars.despacho.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Habitación 1
+      x: $fn ({vars}) => vars.habitacion_1.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.habitacion_1.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: habitacion_1
+      legendrank: 5
+      text: $fn ({vars}) => vars.habitacion_1.trail.map(r=>r[2])
+      hovertemplate: <b>Habitación 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#8b42c966'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#8b42c9'
+        opacity: $fn ({vars}) => vars.habitacion_1.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Habitación 2
+      x: $fn ({vars}) => vars.habitacion_2.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.habitacion_2.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: habitacion_2
+      legendrank: 6
+      text: $fn ({vars}) => vars.habitacion_2.trail.map(r=>r[2])
+      hovertemplate: <b>Habitación 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#00856b66'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#00856b'
+        opacity: $fn ({vars}) => vars.habitacion_2.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Baño 1
+      x: $fn ({vars}) => vars.bathroom_1.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.bathroom_1.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: bathroom_1
+      legendrank: 7
+      text: $fn ({vars}) => vars.bathroom_1.trail.map(r=>r[2])
+      hovertemplate: <b>Baño 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#bf910066'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#bf9100'
+        opacity: $fn ({vars}) => vars.bathroom_1.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Interior
+      x: $fn ({vars}) => vars.interior.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.interior.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: interior
+      legendrank: 8
+      text: $fn ({vars}) => vars.interior.trail.map(r=>r[2])
+      hovertemplate: <b>Interior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#17233766'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#172337'
+        opacity: $fn ({vars}) => vars.interior.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Exterior
+      x: $fn ({vars}) => vars.exterior.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.exterior.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: exterior
+      legendrank: 15
+      text: $fn ({vars}) => vars.exterior.live.map(r=>r[2])
+      hovertemplate: <b>Exterior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      visible: legendonly
+      marker:
+        symbol: cross
+        color: '#718096'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Living 1
+      x: $fn ({vars}) => vars.living_1.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.living_1.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: living_1
+      legendrank: 2
+      text: $fn ({vars}) => vars.living_1.live.map(r=>r[2])
+      hovertemplate: <b>Living 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: circle
+        color: '#d43842'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Living 2
+      x: $fn ({vars}) => vars.living_2.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.living_2.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: living_2
+      legendrank: 3
+      text: $fn ({vars}) => vars.living_2.live.map(r=>r[2])
+      hovertemplate: <b>Living 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: square
+        color: '#e57913'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Despacho
+      x: $fn ({vars}) => vars.despacho.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.despacho.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: despacho
+      legendrank: 4
+      text: $fn ({vars}) => vars.despacho.live.map(r=>r[2])
+      hovertemplate: <b>Despacho</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: diamond
+        color: '#2563eb'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Habitación 1
+      x: $fn ({vars}) => vars.habitacion_1.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.habitacion_1.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: habitacion_1
+      legendrank: 5
+      text: $fn ({vars}) => vars.habitacion_1.live.map(r=>r[2])
+      hovertemplate: <b>Habitación 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: triangle-up
+        color: '#8b42c9'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Habitación 2
+      x: $fn ({vars}) => vars.habitacion_2.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.habitacion_2.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: habitacion_2
+      legendrank: 6
+      text: $fn ({vars}) => vars.habitacion_2.live.map(r=>r[2])
+      hovertemplate: <b>Habitación 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: triangle-down
+        color: '#00856b'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Baño 1
+      x: $fn ({vars}) => vars.bathroom_1.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.bathroom_1.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: bathroom_1
+      legendrank: 7
+      text: $fn ({vars}) => vars.bathroom_1.live.map(r=>r[2])
+      hovertemplate: <b>Baño 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: pentagon
+        color: '#bf9100'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    - entity: ''
+      type: scatter
+      mode: markers
+      name: Interior
+      x: $fn ({vars}) => vars.interior.live.map(r=>r[0])
+      y: $fn ({vars}) => vars.interior.live.map(r=>r[1])
+      showlegend: true
+      legendgroup: interior
+      legendrank: 8
+      text: $fn ({vars}) => vars.interior.live.map(r=>r[2])
+      hovertemplate: <b>Interior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      marker:
+        symbol: star
+        color: '#172337'
+        size: 14
+        line:
+          width: 1.4
+          color: white
+    layout:
+      height: 590
+      margin:
+        t: 15
+        r: 20
+        b: 60
+        l: 55
+      hovermode: closest
+      dragmode: zoom
+      showlegend: true
+      legend:
+        orientation: h
+        y: -0.16
+        x: 0
+        groupclick: togglegroup
+        traceorder: normal
+      xaxis:
+        type: linear
+        title:
+          text: Temperatura (°C)
+        range: $fn ({vars}) => vars.xr
+        autorange: false
+        automargin: true
+        zeroline: false
+        gridcolor: rgba(128,140,155,0.15)
+      yaxis:
+        type: linear
+        title:
+          text: Vapor de agua (g/kg de aire seco)
+        range: $fn ({vars}) => vars.yr
+        autorange: false
+        automargin: true
+        zeroline: false
+        gridcolor: rgba(128,140,155,0.15)
+      uirevision: psicro-comparativa-v1
+    config:
+      displaylogo: false
+      displayModeBar: true
+      scrollZoom: false
+      responsive: true
+  - type: markdown
+    content: Pulsa una leyenda para ocultar o mostrar su serie. Para localizar el exterior, activa **Exterior** y pulsa **Autoescala** en la barra del gráfico. Usa
+      **Restablecer ejes** para volver al encuadre interior.

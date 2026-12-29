@@ -1,5 +1,7 @@
 - alias: Abrir puerta con botón Shelly BLU a16c tough
   id: shelly_blu_a16c_abrir_puerta
+  # Pendiente de adaptar a GREEN: el script Yale se ha trasladado.
+  initial_state: false
   trigger:
     - platform: state
       entity_id: event.bthome_sensor_a16c_button

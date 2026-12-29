@@ -14,6 +14,8 @@
 
 - alias: Retardo Abrir puerta con botón Shelly BLU 908F
   id: shelly_blu_908f_abrir_puerta_retardo
+  # Pendiente de adaptar a GREEN: el script Yale se ha trasladado.
+  initial_state: false
   trigger:
     - platform: state
       entity_id: event.shelly_blu_button1_908f_button

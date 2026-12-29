@@ -11,11 +11,11 @@
       from: "on"
       to: "off"
   action:
-    - service: script.cerrar_puerta_principal
+    # El bloqueo de Yale se ha trasladado a GREEN; esta secuencia ya no lo ejecuta.
     - service: input_text.set_value
       data:
         entity_id: input_text.resumen_shutdown
-        value: "🛑 Cerrando puerta..."
+        value: "🛑 Iniciando desconexión..."
     - action: script.notificacion_movil
       data:
         title: "Shut down"

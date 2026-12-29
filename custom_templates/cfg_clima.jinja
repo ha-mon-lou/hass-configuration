@@ -1,31 +1,52 @@
-{# Solo fuentes físicas. No etiquetar entidades CFG como termometro. #}
-{% macro fuente(zona, clase) -%}
-  {%- set ns = namespace(ids=[]) -%}
+{# Etiquetas de entidad en el sensor físico de temperatura:
+   termometro = candidato, termometro_principal = prioridad adicional.
+   La humedad hereda la prioridad del termómetro del mismo dispositivo.
+   Por magnitud, promediar los principales válidos o, si faltan, los demás.
+   La disponibilidad numérica no garantiza la antigüedad de la lectura. #}
+{% macro seleccion(zona, clase, salida) -%}
+  {%- set ns = namespace(ids=[], principales=[], validos=[]) -%}
+  {%- set prioridad = label_entities('termometro_principal') -%}
   {%- for t in label_entities('termometro') if t.startswith('sensor.') and not t.startswith('sensor.cfg_') -%}
-    {%- if area_id(t) == zona and state_attr(t,'device_class') == 'temperature' -%}
+    {%- if area_id(t) == zona and state_attr(t, 'device_class') == 'temperature' -%}
       {%- set d = device_id(t) -%}
-      {%- if d and clase == 'temperature' -%}
-        {%- set ns.ids = ns.ids + [t] -%}
-      {%- elif d and clase == 'humidity' -%}
-        {%- for e in device_entities(d) if e.startswith('sensor.') and not e.startswith('sensor.cfg_') -%}
-          {%- if area_id(e) == zona and state_attr(e,'device_class') == 'humidity' -%}
-            {%- set ns.ids = ns.ids + [e] -%}
+      {%- set candidatos = [t] if clase == 'temperature' else (device_entities(d) if d and clase == 'humidity' else []) -%}
+      {%- for id in candidatos if id.startswith('sensor.') and not id.startswith('sensor.cfg_') -%}
+        {%- if area_id(id) == zona and state_attr(id, 'device_class') == clase -%}
+          {%- set ns.ids = ns.ids + [id] -%}
+          {%- if t in prioridad -%}
+            {%- set ns.principales = ns.principales + [id] -%}
           {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
     {%- endif -%}
   {%- endfor -%}
-  {%- set ids = ns.ids | unique | list -%}
-  {{- ids[0] if ids|length == 1 else ('ambigua' if ids else 'ninguna') -}}
+  {%- set ids = ns.ids | unique | sort -%}
+  {%- if salida == 'configurada' -%}
+    {{- ids | join(', ') if ids else 'ninguna' -}}
+  {%- else -%}
+    {%- for id in ids -%}
+      {%- set v = states(id) -%}
+      {%- set unidad = state_attr(id, 'unit_of_measurement') -%}
+      {%- if is_number(v) and ((clase == 'temperature' and unidad == '°C')
+            or (clase == 'humidity' and unidad == '%' and 0 <= v|float <= 100)) -%}
+        {%- set ns.validos = ns.validos + [id] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set activos = (ns.validos | select('in', ns.principales) | list) or ns.validos -%}
+    {%- if salida == 'activa' -%}
+      {{- activos | join(', ') if activos else 'ninguna' -}}
+    {%- elif activos | length == 1 -%}
+      {{- states(activos[0]) | float -}}
+    {%- elif activos -%}
+      {{- (activos | map('states') | map('float') | sum / (activos | length)) | round(2) -}}
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro fuente(zona, clase, salida='activa') -%}
+  {{- seleccion(zona, clase, salida) -}}
 {%- endmacro %}
 
 {% macro lectura(zona, clase) -%}
-  {%- set id = fuente(zona, clase) | trim -%}
-  {%- if id.startswith('sensor.') -%}
-    {%- set v = states(id) -%}
-    {%- set unidad = state_attr(id,'unit_of_measurement') -%}
-    {%- if is_number(v) and ((clase == 'temperature' and unidad == '°C') or (clase == 'humidity' and unidad == '%' and 0 <= v|float <= 100)) -%}
-      {{- v|float -}}
-    {%- endif -%}
-  {%- endif -%}
+  {{- seleccion(zona, clase, 'lectura') -}}
 {%- endmacro %}

@@ -17,10 +17,10 @@ template:
         attributes:
           fuente_configurada: >-
             {% from 'cfg_clima.jinja' import fuente, lectura %}
-            {{ fuente('bathroom_1', 'temperature') }}
+            {{ fuente('bathroom_1', 'temperature', 'configurada') }}
           fuente_activa: >-
             {% from 'cfg_clima.jinja' import fuente, lectura %}
-            {{ fuente('bathroom_1', 'temperature') if is_number(lectura('bathroom_1', 'temperature')) else 'ninguna' }}
+            {{ fuente('bathroom_1', 'temperature') }}
 
       - name: CFG Humedad Bathroom 1
         unique_id: cfg_humedad_bathroom_1
@@ -38,10 +38,10 @@ template:
         attributes:
           fuente_configurada: >-
             {% from 'cfg_clima.jinja' import fuente, lectura %}
-            {{ fuente('bathroom_1', 'humidity') }}
+            {{ fuente('bathroom_1', 'humidity', 'configurada') }}
           fuente_activa: >-
             {% from 'cfg_clima.jinja' import fuente, lectura %}
-            {{ fuente('bathroom_1', 'humidity') if is_number(lectura('bathroom_1', 'humidity')) else 'ninguna' }}
+            {{ fuente('bathroom_1', 'humidity') }}
 
       - name: CFG Sensacion Termica Bathroom 1
         unique_id: cfg_sensacion_termica_bathroom_1

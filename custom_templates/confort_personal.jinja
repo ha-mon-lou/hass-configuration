@@ -1,0 +1,29 @@
+{# Calcula límites y diagnóstico con las mismas reglas para todas las zonas. #}
+{% macro confort(zona) -%}
+  {% set modo = states('input_select.confort_temporada') %}
+  {% set temporada = ('Invierno' if is_state('input_boolean.invierno','on') else 'Verano') if modo == 'Auto' and has_value('input_boolean.invierno') else modo %}
+  {% set pref = 'input_select.confort_' ~ temporada | lower ~ '_' %}
+  {% set ajuste = states('input_select.confort_ajuste_' ~ zona) | float(none) if zona in ['despacho','habitacion_1','habitacion_2'] else 0 %}
+  {% set lo = states(pref ~ 'minima') | float(none) %}
+  {% set ideal = states(pref ~ 'ideal') | float(none) %}
+  {% set hi = states(pref ~ 'maxima') | float(none) %}
+  {% set seco = states(pref ~ 'humedad_minima') | float(none) %}
+  {% set humedo = states(pref ~ 'humedad_maxima') | float(none) %}
+  {% set t = states('sensor.cfg_temperatura_' ~ zona) | float(none) %}
+  {% set h = states('sensor.cfg_humedad_' ~ zona) | float(none) %}
+  {% if none in [lo, ideal, hi, seco, humedo, ajuste] %}
+    {{ dict(estado='Sin perfil') | to_json }}
+  {% elif not (lo < ideal < hi and seco < humedo) %}
+    {{ dict(estado='Revisar límites') | to_json }}
+  {% else %}
+    {% set lo, ideal, hi = lo + ajuste, ideal + ajuste, hi + ajuste %}
+    {% set valido = is_number(t) and is_number(h) and 0 <= h <= 100 %}
+    {% if valido %}
+      {% set causas = (['Frío'] if t < lo else ['Calor'] if t > hi else []) + (['Seco'] if h < seco else ['Húmedo'] if h > humedo else []) %}
+    {% endif %}
+    {{ dict(estado=(causas | join(' · ') or 'Confort') if valido else 'Sin datos',
+            temporada=temporada, minima=lo, ideal=ideal, maxima=hi,
+            humedad_minima=seco, humedad_maxima=humedo,
+            deficit=([lo - t, 0] | max | round(2)) if valido else none) | to_json }}
+  {% endif %}
+{%- endmacro %}

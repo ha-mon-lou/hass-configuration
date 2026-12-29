@@ -8,3 +8,4 @@ views:
   - !include views/yale.yaml
   - !include views/prediccion.yaml
   - !include views/psicrometria.yaml
+  - !include views/confort.yaml

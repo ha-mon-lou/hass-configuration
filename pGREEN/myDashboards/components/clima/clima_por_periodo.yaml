@@ -6,6 +6,7 @@ card:
     variables:
     - nombre: Exterior · Media
     - temp: sensor.temperatura_exterior
+    - perfil: sensor.cfg_confort_interior
     - hum: sensor.humedad_exterior
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -14,6 +15,7 @@ card:
     variables:
     - nombre: Open-Meteo
     - temp: sensor.temperatura_open_meteo
+    - perfil: sensor.cfg_confort_interior
     - hum: sensor.humedad_open_meteo
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -22,6 +24,7 @@ card:
     variables:
     - nombre: Met.no
     - temp: sensor.temperatura_met_no
+    - perfil: sensor.cfg_confort_interior
     - hum: sensor.humedad_met_no
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -30,6 +33,7 @@ card:
     variables:
     - nombre: Interior
     - temp: sensor.cfg_temperatura_interior
+    - perfil: sensor.cfg_confort_interior
     - hum: sensor.cfg_humedad_interior
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -38,6 +42,7 @@ card:
     variables:
     - nombre: Living 1
     - temp: sensor.cfg_temperatura_living_1
+    - perfil: sensor.cfg_confort_living_1
     - hum: sensor.cfg_humedad_living_1
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -46,6 +51,7 @@ card:
     variables:
     - nombre: Living 2
     - temp: sensor.cfg_temperatura_living_2
+    - perfil: sensor.cfg_confort_living_2
     - hum: sensor.cfg_humedad_living_2
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -54,6 +60,7 @@ card:
     variables:
     - nombre: Despacho
     - temp: sensor.cfg_temperatura_despacho
+    - perfil: sensor.cfg_confort_despacho
     - hum: sensor.cfg_humedad_despacho
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -62,6 +69,7 @@ card:
     variables:
     - nombre: Habitación 1
     - temp: sensor.cfg_temperatura_habitacion_1
+    - perfil: sensor.cfg_confort_habitacion_1
     - hum: sensor.cfg_humedad_habitacion_1
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -70,6 +78,7 @@ card:
     variables:
     - nombre: Habitación 2
     - temp: sensor.cfg_temperatura_habitacion_2
+    - perfil: sensor.cfg_confort_habitacion_2
     - hum: sensor.cfg_humedad_habitacion_2
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -78,6 +87,7 @@ card:
     variables:
     - nombre: Baño 1
     - temp: sensor.cfg_temperatura_bathroom_1
+    - perfil: sensor.cfg_confort_bathroom_1
     - hum: sensor.cfg_humedad_bathroom_1
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
@@ -86,6 +96,7 @@ card:
     variables:
     - nombre: Shelly BLU 5480
     - temp: sensor.shelly_blu_5480_temperature
+    - perfil: sensor.cfg_confort_interior
     - hum: sensor.shelly_blu_5480_humidity
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'

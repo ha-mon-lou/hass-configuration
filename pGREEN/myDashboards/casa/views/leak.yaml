@@ -92,7 +92,7 @@ sections:
               **{{ ids | count }} entidades** · Solo consulta. La escena usa una lista fija.
 
               {% for e in ids %}
-              - **{{ state_attr(e, 'friendly_name') or e }}** · {{ {'on':'Encendido', 'off':'Apagado', 'unknown':'Sin datos', 'unavailable':'No disponible'}.get(states(e), states(e)) }}
+              - **{{ state_attr(e, 'friendly_name') or e }}** · {{ {'on':'<font color="#FBC02D">●</font>', 'off':'<font color="#909090">●</font>', 'unknown':'Sin datos', 'unavailable':'No disponible'}.get(states(e), states(e)) }}
                 `{{ e }}`
               {% else %}
               No hay entidades con la etiqueta aplicada directamente.
@@ -105,7 +105,7 @@ sections:
               **{{ ids | count }} entidades** · Solo consulta. La escena usa una lista fija.
 
               {% for e in ids %}
-              - **{{ state_attr(e, 'friendly_name') or e }}** · {{ {'on':'Encendido', 'off':'Apagado', 'unknown':'Sin datos', 'unavailable':'No disponible'}.get(states(e), states(e)) }}
+              - **{{ state_attr(e, 'friendly_name') or e }}** · {{ {'on':'<font color="#FBC02D">●</font>', 'off':'<font color="#909090">●</font>', 'unknown':'Sin datos', 'unavailable':'No disponible'}.get(states(e), states(e)) }}
                 `{{ e }}`
               {% else %}
               No hay entidades con la etiqueta aplicada directamente.

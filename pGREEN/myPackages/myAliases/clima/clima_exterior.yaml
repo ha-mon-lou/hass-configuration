@@ -5,7 +5,7 @@ rest:
     params:
       latitude: "{{ state_attr('zone.home', 'latitude') }}"
       longitude: "{{ state_attr('zone.home', 'longitude') }}"
-      current: "temperature_2m,relative_humidity_2m"
+      current: "temperature_2m,relative_humidity_2m,surface_pressure"
       temperature_unit: celsius
       timeformat: unixtime
       timezone: UTC
@@ -28,6 +28,7 @@ rest:
         json_attributes:
           - temperature_2m
           - relative_humidity_2m
+          - surface_pressure
           - interval
 
   # Serie horaria UTC independiente de la consulta de condiciones actuales.

@@ -1,0 +1,40 @@
+{# GREEN: T en °C, HR en %, presión de superficie en hPa.
+   Se conserva la independencia entre la validez de T, HR y presión. #}
+{% macro presion_local() -%}
+  {% set id = 'sensor.open_meteo_exterior_datos' %}
+  {% set ts = states(id) | float(0) %}
+  {% set p = state_attr(id, 'surface_pressure') | float(none) %}
+  {{ p if is_number(p) and 300 < p < 1100 and -300 <= as_timestamp(now()) - ts <= 2700 else none }}
+{%- endmacro %}
+
+{% macro psicrometria(zona, campo) -%}
+  {% set t = states('sensor.cfg_temperatura_' ~ zona) | float(none) %}
+  {% set h = states('sensor.cfg_humedad_' ~ zona) | float(none) %}
+  {% set t = t if is_number(t) and -80 <= t <= 80 else none %}
+  {% set h = h if is_number(h) and 0 <= h <= 100 else none %}
+  {% if campo == 'temperatura' %}
+    {{ t }}
+  {% elif campo == 'humedad_relativa' %}
+    {{ h }}
+  {% elif t is none or h is none %}
+    {{ none }}
+  {% else %}
+    {# Buck sobre agua líquida. Presión parcial de vapor en hPa. #}
+    {% set pv = 6.1121 * (2.718281828459045 ** ((18.678 - t / 234.5) * t / (257.14 + t))) * h / 100 %}
+    {% if campo == 'humedad_absoluta' %}
+      {# g/m³ #}
+      {{ (216.674 * pv / (273.15 + t)) | round(2) }}
+    {% elif campo == 'razon_humedad' %}
+      {# g de vapor por kg de aire seco #}
+      {% set p = presion_local() | float(none) %}
+      {{ (621.945 * pv / (p - pv)) | round(3) if p is not none and p > pv else none }}
+    {% elif campo == 'punto_rocio' and pv > 0 %}
+      {# Inversa de Buck (raíz física), °C. #}
+      {% set a = log(pv / 6.1121) %}
+      {% set b = 18.678 - a %}
+      {{ (2 * 257.14 * a / (b + (b*b - 4*257.14*a/234.5) ** 0.5)) | round(2) }}
+    {% else %}
+      {{ none }}
+    {% endif %}
+  {% endif %}
+{%- endmacro %}

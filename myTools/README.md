@@ -1,0 +1,22 @@
+# myTools
+
+Utilidades independientes para la consola del navegador en Home Assistant. No se cargan al arrancar HA.
+
+Abre GREEN, comprueba la instancia y entra en **F12 → Console**. Copia el contenido completo del archivo elegido y pulsa Intro. Cada script funciona por separado.
+
+## Etiquetas de entidades
+
+| Archivo | Función |
+| --- | --- |
+| [alerta.js](alerta.js) | Crea o reutiliza alerta y la asigna a la columna LED, las lámparas de lectura y ambiente, luz/audio y la luz de habitación 2. |
+| [alerta_apagar.js](alerta_apagar.js) | Crea o reutiliza alerta_apagar para el lavavajillas y My Box. |
+| [listar_alertas.js](listar_alertas.js) | Consulta las asignaciones directas, el estado y los conflictos. |
+
+Los dos primeros requieren permisos para modificar el registro. Revisa la lista de entidades al principio de cada archivo. Conservan las etiquetas existentes y omiten las entidades que ya tienen la etiqueta contraria. Si hay errores, revisa la tabla y vuelve a ejecutar el script tras corregirlos. Para deshacer una asignación, quita la etiqueta en la configuración de la entidad.
+
+Estos scripts no accionan dispositivos ni modifican la escena. La escena de inundación de la rama base todavía usa destinos fijos.
+
+## Diagnóstico de Lovelace
+
+- [comprobar_tarjetas.js](comprobar_tarjetas.js) muestra los componentes registrados en la página actual. Abre primero la vista afectada. Un componente puede estar instalado y aún sin cargar.
+- [errores_lovelace.js](errores_lovelace.js) busca tarjetas de error en el DOM accesible. Puede mostrar detalles de configuración en la consola. Revísalos antes de compartirlos.

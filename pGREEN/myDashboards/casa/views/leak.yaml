@@ -85,5 +85,18 @@ sections:
                 icon_color: blue
                 tap_action:
                   action: more-info
+          - type: markdown
+            title: Entidades con etiqueta alerta
+            content: |-
+              {% set ids = label_entities('alerta') | sort | list %}
+              **{{ ids | count }} entidades** · Solo consulta. La escena usa una lista fija.
+
+              {% for e in ids %}
+              - **{{ state_attr(e, 'friendly_name') or e }}** · {{ {'on':'Encendido', 'off':'Apagado', 'unknown':'Sin datos', 'unavailable':'No disponible'}.get(states(e), states(e)) }}
+                `{{ e }}`
+              {% else %}
+              No hay entidades con la etiqueta aplicada directamente.
+              {% endfor %}
+              {% set refresco = now().minute %}
 icon: mdi:water-check
 

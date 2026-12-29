@@ -20,3 +20,7 @@ Estos scripts no accionan dispositivos ni modifican la escena. La escena de inun
 
 - [comprobar_tarjetas.js](comprobar_tarjetas.js) muestra los componentes registrados en la página actual. Abre primero la vista afectada. Un componente puede estar instalado y aún sin cargar.
 - [errores_lovelace.js](errores_lovelace.js) busca tarjetas de error en el DOM accesible. Puede mostrar detalles de configuración en la consola. Revísalos antes de compartirlos.
+
+## Recargar dashboards YAML
+
+Después de actualizar los archivos con `git pull`, ejecuta [reload_dashboards.js](reload_dashboards.js) en la consola. Solicita por WebSocket una lectura forzada de cada panel registrado en modo YAML. Revisa los resultados por panel y pulsa F5 si la vista abierta sigue mostrando el contenido anterior. No reinicia Core ni recarga recursos JavaScript o CSS.

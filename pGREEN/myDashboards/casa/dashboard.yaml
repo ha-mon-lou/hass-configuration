@@ -1,7 +1,6 @@
 title: Casa
 decluttering_templates:
   ventilador_climatizacion: !include ../components/ventilacion/ventilador_climatizacion.yaml
-  tarjeta_ventilador_control_auto: !include ../components/ventilacion/tarjeta_ventilador_control_auto.yaml
 views:
   - !include views/floorplan.yaml
   - !include views/radiadores.yaml

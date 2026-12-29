@@ -1,0 +1,160 @@
+# Los selectores restauran la última selección. La primera opción es el valor de fábrica.
+input_select:
+  confort_temporada:
+    name: Temporada de confort
+    options: [Auto, Invierno, Verano]
+  confort_ajuste_despacho:
+    name: Despacho
+    options: ["0","-4","-3.5","-3","-2.5","-2","-1.5","-1","-0.5","0.5","1","1.5","2","2.5","3","3.5","4"]
+  confort_ajuste_habitacion_1:
+    name: Habitación 1
+    options: ["0","-4","-3.5","-3","-2.5","-2","-1.5","-1","-0.5","0.5","1","1.5","2","2.5","3","3.5","4"]
+  confort_ajuste_habitacion_2:
+    name: Habitación 2
+    options: ["0","-4","-3.5","-3","-2.5","-2","-1.5","-1","-0.5","0.5","1","1.5","2","2.5","3","3.5","4"]
+  confort_invierno_minima:
+    name: Mínima (°C)
+    options: ["19","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19.5","20","20.5","21","21.5","22","22.5","23","23.5","24","24.5","25","25.5","26","26.5","27","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_invierno_ideal:
+    name: Ideal (°C)
+    options: ["21","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19","19.5","20","20.5","21.5","22","22.5","23","23.5","24","24.5","25","25.5","26","26.5","27","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_invierno_maxima:
+    name: Máxima (°C)
+    options: ["23","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19","19.5","20","20.5","21","21.5","22","22.5","23.5","24","24.5","25","25.5","26","26.5","27","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_invierno_humedad_minima:
+    name: Humedad mínima (%)
+    options: ["40","20","25","30","35","45","50","55","60","65","70","75","80","85"]
+  confort_invierno_humedad_maxima:
+    name: Humedad máxima (%)
+    options: ["60","20","25","30","35","40","45","50","55","65","70","75","80","85"]
+  confort_verano_minima:
+    name: Mínima (°C)
+    options: ["23","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19","19.5","20","20.5","21","21.5","22","22.5","23.5","24","24.5","25","25.5","26","26.5","27","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_verano_ideal:
+    name: Ideal (°C)
+    options: ["25","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19","19.5","20","20.5","21","21.5","22","22.5","23","23.5","24","24.5","25.5","26","26.5","27","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_verano_maxima:
+    name: Máxima (°C)
+    options: ["27","14","14.5","15","15.5","16","16.5","17","17.5","18","18.5","19","19.5","20","20.5","21","21.5","22","22.5","23","23.5","24","24.5","25","25.5","26","26.5","27.5","28","28.5","29","29.5","30","30.5","31","31.5","32"]
+  confort_verano_humedad_minima:
+    name: Humedad mínima (%)
+    options: ["40","20","25","30","35","45","50","55","60","65","70","75","80","85"]
+  confort_verano_humedad_maxima:
+    name: Humedad máxima (%)
+    options: ["65","20","25","30","35","40","45","50","55","60","70","75","80","85"]
+
+template:
+  - sensor:
+      - name: Confort Interior
+        unique_id: cfg_confort_interior
+        default_entity_id: sensor.cfg_confort_interior
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('interior') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('interior') | from_json) }}
+      - name: Confort Living 1
+        unique_id: cfg_confort_living_1
+        default_entity_id: sensor.cfg_confort_living_1
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('living_1') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('living_1') | from_json) }}
+      - name: Confort Living 2
+        unique_id: cfg_confort_living_2
+        default_entity_id: sensor.cfg_confort_living_2
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('living_2') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('living_2') | from_json) }}
+      - name: Confort Despacho
+        unique_id: cfg_confort_despacho
+        default_entity_id: sensor.cfg_confort_despacho
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('despacho') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('despacho') | from_json) }}
+      - name: Confort Habitación 1
+        unique_id: cfg_confort_habitacion_1
+        default_entity_id: sensor.cfg_confort_habitacion_1
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('habitacion_1') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('habitacion_1') | from_json) }}
+      - name: Confort Habitación 2
+        unique_id: cfg_confort_habitacion_2
+        default_entity_id: sensor.cfg_confort_habitacion_2
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('habitacion_2') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('habitacion_2') | from_json) }}
+      - name: Confort Baño 1
+        unique_id: cfg_confort_bathroom_1
+        default_entity_id: sensor.cfg_confort_bathroom_1
+        state: >-
+          {% from 'confort_personal.jinja' import confort %}
+          {{ (confort('bathroom_1') | from_json).estado }}
+        attributes:
+          perfil: >-
+            {% from 'confort_personal.jinja' import confort %}
+            {{ (confort('bathroom_1') | from_json) }}
+  - binary_sensor:
+      - name: En confort Interior
+        unique_id: cfg_confort_interior
+        default_entity_id: binary_sensor.cfg_confort_interior
+        availability: >-
+          {{ has_value('sensor.cfg_confort_interior') and states('sensor.cfg_confort_interior') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_interior', 'Confort') }}"
+      - name: En confort Living 1
+        unique_id: cfg_confort_living_1
+        default_entity_id: binary_sensor.cfg_confort_living_1
+        availability: >-
+          {{ has_value('sensor.cfg_confort_living_1') and states('sensor.cfg_confort_living_1') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_living_1', 'Confort') }}"
+      - name: En confort Living 2
+        unique_id: cfg_confort_living_2
+        default_entity_id: binary_sensor.cfg_confort_living_2
+        availability: >-
+          {{ has_value('sensor.cfg_confort_living_2') and states('sensor.cfg_confort_living_2') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_living_2', 'Confort') }}"
+      - name: En confort Despacho
+        unique_id: cfg_confort_despacho
+        default_entity_id: binary_sensor.cfg_confort_despacho
+        availability: >-
+          {{ has_value('sensor.cfg_confort_despacho') and states('sensor.cfg_confort_despacho') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_despacho', 'Confort') }}"
+      - name: En confort Habitación 1
+        unique_id: cfg_confort_habitacion_1
+        default_entity_id: binary_sensor.cfg_confort_habitacion_1
+        availability: >-
+          {{ has_value('sensor.cfg_confort_habitacion_1') and states('sensor.cfg_confort_habitacion_1') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_habitacion_1', 'Confort') }}"
+      - name: En confort Habitación 2
+        unique_id: cfg_confort_habitacion_2
+        default_entity_id: binary_sensor.cfg_confort_habitacion_2
+        availability: >-
+          {{ has_value('sensor.cfg_confort_habitacion_2') and states('sensor.cfg_confort_habitacion_2') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_habitacion_2', 'Confort') }}"
+      - name: En confort Baño 1
+        unique_id: cfg_confort_bathroom_1
+        default_entity_id: binary_sensor.cfg_confort_bathroom_1
+        availability: >-
+          {{ has_value('sensor.cfg_confort_bathroom_1') and states('sensor.cfg_confort_bathroom_1') not in ['Sin datos','Sin perfil','Revisar límites'] }}
+        state: "{{ is_state('sensor.cfg_confort_bathroom_1', 'Confort') }}"

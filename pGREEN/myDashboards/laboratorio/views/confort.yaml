@@ -1,0 +1,74 @@
+title: Confort
+path: confort
+icon: mdi:home-thermometer-outline
+cards:
+  - type: entities
+    title: Confort actual
+    show_header_toggle: false
+    entities:
+      - input_select.confort_temporada
+      - entity: sensor.cfg_confort_interior
+        name: Interior
+      - entity: sensor.cfg_confort_living_1
+        name: Living 1
+      - entity: sensor.cfg_confort_living_2
+        name: Living 2
+      - entity: sensor.cfg_confort_despacho
+        name: Despacho
+      - entity: sensor.cfg_confort_habitacion_1
+        name: Habitación 1
+      - entity: sensor.cfg_confort_habitacion_2
+        name: Habitación 2
+      - entity: sensor.cfg_confort_bathroom_1
+        name: Baño 1
+  - type: markdown
+    title: Límites activos
+    content: |-
+      {% set p = state_attr('sensor.cfg_confort_interior','perfil') or {} %}
+      **{{ p.get('temporada', 'Perfil pendiente') }}** · Auto sigue el interruptor de invierno de la calefacción.
+
+      | Zona | Mín. | Ideal | Máx. | Faltan |
+      |:---|---:|---:|---:|---:|
+      {% for zona, nombre in {"interior":"Interior","living_1":"Living 1","living_2":"Living 2","despacho":"Despacho","habitacion_1":"Habitación 1","habitacion_2":"Habitación 2","bathroom_1":"Baño 1"}.items() -%}
+      {% set a = state_attr('sensor.cfg_confort_' ~ zona,'perfil') or {} -%}
+      | {{ nombre }} | {{ a.get('minima','—') }} | {{ a.get('ideal','—') }} | {{ a.get('maxima','—') }} | {{ a.get('deficit') if a.get('deficit') is number else '—' }} |
+      {% endfor %}
+
+      Temperaturas en °C. «Faltan» indica los grados hasta la mínima. Humedad común de {{ p.get('humedad_minima','—') }} a {{ p.get('humedad_maxima','—') }} %.
+
+      Los ajustes solo afectan al diagnóstico y a la zona verde de Casa → Clima.
+  - type: entities
+    title: Ajustes por estancia · °C
+    entities:
+      - entity: input_select.confort_ajuste_despacho
+        name: Despacho
+      - entity: input_select.confort_ajuste_habitacion_1
+        name: Habitación 1
+      - entity: input_select.confort_ajuste_habitacion_2
+        name: Habitación 2
+  - type: entities
+    title: Invierno
+    entities:
+      - entity: input_select.confort_invierno_minima
+        name: Mínima (°C)
+      - entity: input_select.confort_invierno_ideal
+        name: Ideal (°C)
+      - entity: input_select.confort_invierno_maxima
+        name: Máxima (°C)
+      - entity: input_select.confort_invierno_humedad_minima
+        name: Humedad mínima (%)
+      - entity: input_select.confort_invierno_humedad_maxima
+        name: Humedad máxima (%)
+  - type: entities
+    title: Verano
+    entities:
+      - entity: input_select.confort_verano_minima
+        name: Mínima (°C)
+      - entity: input_select.confort_verano_ideal
+        name: Ideal (°C)
+      - entity: input_select.confort_verano_maxima
+        name: Máxima (°C)
+      - entity: input_select.confort_verano_humedad_minima
+        name: Humedad mínima (%)
+      - entity: input_select.confort_verano_humedad_maxima
+        name: Humedad máxima (%)

@@ -6,79 +6,8 @@ card:
     secondary: '{{ states(''[[temp]]'', with_unit=True) if has_value(''[[temp]]'') else ''—'' }} · {{ states(''[[hum]]'', with_unit=True) if has_value(''[[hum]]'') else ''—'' }}'
     icon: mdi:thermometer
   - type: custom:plotly-graph
+    refresh_interval: 60
     entities:
-    - entity: ''
-      x: |
-        $fn ({}) => {
-          const xc = 24, yc = 50;
-          const a = 8, b = 12;
-          const theta = Math.PI/6;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
-        }
-      y: |
-        $fn ({}) => {
-          const xc = 24, yc = 50;
-          const a = 8, b = 12;
-          const theta = Math.PI/6;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
-        }
-      mode: lines
-      fill: toself
-      fillcolor: rgba(255,255,0,0.1)
-      line:
-        color: rgba(255,255,0,0)
-      name: zona aceptable
-      type: scatter
-    - entity: ''
-      x: |
-        $fn ({}) => {
-          const xc = 24, yc = 50;
-          const a = 5, b = 12;
-          const theta = Math.PI/6;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
-        }
-      y: |
-        $fn ({}) => {
-          const xc = 24, yc = 50;
-          const a = 5, b = 12;
-          const theta = Math.PI/6;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
-        }
-      mode: lines
-      fill: toself
-      fillcolor: rgba(0,255,0,0.2)
-      line:
-        color: rgba(0,255,0,0)
-      name: zona confort
-      type: scatter
-    - entity: ''
-      x: |
-        $fn ({}) => {
-          const xc = 30, yc = 70;
-          const a = 5, b = 12;
-          const theta = Math.PI/8;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
-        }
-      y: |
-        $fn ({}) => {
-          const xc = 30, yc = 70;
-          const a = 5, b = 12;
-          const theta = Math.PI/8;
-          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
-          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
-        }
-      mode: lines
-      fill: toself
-      fillcolor: rgba(255,0,0,0.2)
-      line:
-        color: rgba(255,0,0,0)
-      name: zona peligrosa
-      type: scatter
     - entity: '[[temp]]'
       internal: true
       period: '[[periodo]]'
@@ -120,6 +49,39 @@ card:
         color: null
       type: histogram2dcontour
       opacity: 0.55
+    - entity: ''
+      x: >-
+        $fn ({hass}) => {
+          const p = hass.states['[[perfil]]']?.attributes?.perfil;
+          return p?.minima != null ? [p.minima,p.maxima,p.maxima,p.minima,p.minima] : [];
+        }
+      y: >-
+        $fn ({hass}) => {
+          const p = hass.states['[[perfil]]']?.attributes?.perfil;
+          return p?.minima != null ? [p.humedad_minima,p.humedad_minima,p.humedad_maxima,p.humedad_maxima,p.humedad_minima] : [];
+        }
+      type: scatter
+      name: Confort personal
+      mode: lines
+      fill: toself
+      fillcolor: rgba(22,163,74,0.16)
+      line: {color: '#15803d', width: 2}
+      hoverinfo: skip
+    - entity: ''
+      x: >-
+        $fn ({hass}) => {
+          const p = hass.states['[[perfil]]']?.attributes?.perfil;
+          return p?.ideal != null ? [p.ideal,p.ideal] : [];
+        }
+      y: >-
+        $fn ({hass}) => {
+          const p = hass.states['[[perfil]]']?.attributes?.perfil;
+          return p?.ideal != null ? [p.humedad_minima,p.humedad_maxima] : [];
+        }
+      type: scatter
+      name: Ideal
+      mode: lines
+      line: {color: '#15803d', width: 2, dash: dot}
     - entity: ''
       x: $fn ({vars}) => vars.temperature || []
       y: $fn ({vars}) => vars.humidity || []

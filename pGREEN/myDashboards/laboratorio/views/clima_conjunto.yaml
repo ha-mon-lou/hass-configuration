@@ -22,8 +22,9 @@ cards:
       period: hour
       fn: |-
         $fn ({hass,vars:v,ys,xs}) => {
-          // Presión estándar a la altitud de Home Assistant. Razón de humedad en g/kg.
-          const pressure = 1013.25 * (1 - 2.25577e-5 * (Number(hass.config.elevation)||0))**5.25588;
+          // Presión actual para todo el trazado. Respaldo por altitud. Razón de humedad en g/kg.
+          const local = Number(hass.states['sensor.cfg_confort_interior']?.attributes?.presion_hpa);
+          const pressure = local > 300 && local < 1100 ? local : 1013.25 * (1 - 2.25577e-5 * (Number(hass.config.elevation)||0))**5.25588;
           const ratio = (t,h) => {
             const pv = h/100 * 6.1121 * Math.exp((18.678-t/234.5)*t/(257.14+t));
             return 621.945 * pv / (pressure-pv);
@@ -60,9 +61,9 @@ cards:
           };
           v.room=(key,times,values)=>{
             const ext=key==='exterior', prefix=ext?'':'cfg_';
-            const point=(t,h,time)=>{
+            const point=(t,h,time,w=null)=>{
               if(!valid(t)||!valid(h)||h<0||h>100) return null;
-              const row=[+t,ratio(+t,+h),Number(h).toFixed(1)+' % HR · '+time];
+              const row=[+t,valid(w)?Number(w):ratio(+t,+h),Number(h).toFixed(1)+' % HR · '+time];
               if(!ext) v.bounds.push(row);
               return row;
             };
@@ -77,7 +78,10 @@ cards:
               trail.push([...r,0.12+0.73*(1-(now-stamp)/86400000)]);
               prev=stamp;
             });
-            const current=point(read(prefix+'temperatura_'+key),read(prefix+'humedad_'+key),'ahora');
+            const a = ext ? null : hass.states['sensor.cfg_confort_'+key]?.attributes;
+            const t=read(prefix+'temperatura_'+key), h=read(prefix+'humedad_'+key);
+            const synced=a && +t===a.temperatura && +h===a.humedad_relativa && a.presion_hpa===pressure;
+            const current=point(t,h,'ahora',synced ? a.razon_humedad : null);
             v[key]={trail,live:current?[current]:[]};
           };
           v.finish=()=>{

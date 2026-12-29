@@ -1,0 +1,214 @@
+title: Estancias
+path: estancias
+icon: mdi:home-group
+cards:
+- type: custom:tabbed-card
+  options:
+    defaultTabIndex: 0
+  tabs:
+  - attributes:
+      icon: mdi:microphone-settings
+    card:
+      type: entities
+      title: studioBricks
+      state_color: true
+      show_header_toggle: true
+      entities:
+      - entity: switch.alias_ventilador_living_1
+        name: Ventilador Living 1
+        secondary_info: last-changed
+      - entity: switch.enchufe_habitacion_socket_1
+        name: Luz & Audio piano y PC
+        secondary_info: last-changed
+      - entity: switch.regleta_antela_socket_3
+        secondary_info: last-changed
+      - entity: switch.regleta_antela_socket_2
+        secondary_info: last-changed
+      - entity: switch.regleta_antela_socket_1
+        secondary_info: last-changed
+      - entity: switch.regleta_antela_socket_5
+        secondary_info: last-changed
+      - entity: input_button.studiobricks_toggle
+      - entity: sensor.regleta_antela_power
+  - attributes:
+      icon: mdi:bed-double-outline
+    card:
+      type: vertical-stack
+      cards:
+      - type: entities
+        title: Grande
+        state_color: true
+        show_header_toggle: true
+        entities:
+        - entity: sensor.zigbee_heiman_hs3aq_01_co2
+        - entity: sensor.zigbee_heiman_hs3aq_01_temperature
+          name: Temperatura Heiman
+        - entity: sensor.zigbee_heiman_hs3aq_01_humidity
+          name: Humedad Heiman
+        - entity: light.ikea_tradfri_led_e27_07
+          name: Lampara IKEA
+        - entity: switch.shelly1minig3_34b7dac6f3e4_switch_0
+        - entity: sensor.zigbee_sonoff_trvzb_02_battery
+        - entity: sensor.zigbee_scene_switch_01_battery
+          name: Pulsador Scene switch
+        - entity: switch.zigbee_tuya_ts0012_01_left
+          name: Luz y extractor
+        - entity: switch.zigbee_tuya_ts0012_01_right
+          name: Luz baño
+      - type: custom:mushroom-climate-card
+        entity: climate.zigbee_sonoff_trvzb_02
+        show_temperature_control: false
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+        collapsible_controls: true
+        tap_action:
+          action: more-info
+        hold_action:
+          action: toggle
+        grid_options:
+          columns: 6
+          rows: 2
+  - attributes:
+      icon: mdi:bed-single-outline
+    card:
+      type: vertical-stack
+      cards:
+      - type: entities
+        title: Pequeña
+        state_color: true
+        show_header_toggle: true
+        entities:
+        - entity: sensor.zigbee_sonoff_snzb02_01_temperature
+          name: Temperatura Sonoff
+        - entity: sensor.zigbee_sonoff_snzb02_01_humidity
+          name: Humedad Sonoff
+        - entity: switch.regleta_antela_socket_1_2
+          secondary_info: last-changed
+        - entity: switch.regleta_antela_socket_2_2
+          secondary_info: last-changed
+        - entity: switch.regleta_antela_socket_3_2
+          secondary_info: last-changed
+        - entity: switch.regleta_antela_socket_4_2
+          secondary_info: last-changed
+        - entity: switch.regleta_antela_socket_5_2
+          secondary_info: last-changed
+      - type: custom:decluttering-card
+        template: tarjeta_ventilador_control_auto
+        variables:
+        - id: habitacion
+  - attributes:
+      icon: mdi:desktop-classic
+    card:
+      type: vertical-stack
+      cards:
+      - type: entities
+        title: Despacho
+        state_color: true
+        show_header_toggle: true
+        entities:
+        - entity: sensor.tuya_termometro_wifi_temperature
+          name: Temperatura Tuya
+        - entity: sensor.tuya_termometro_wifi_humidity
+          name: Humedad Tuya
+        - entity: sensor.confort_termico_tuya_wifi_1
+        - entity: sensor.sensacion_termica_tuya_wifi_1
+        - entity: sensor.zigbee_sonoff_trvzb_03_battery
+      - type: custom:decluttering-card
+        template: tarjeta_ventilador_control_auto
+        variables:
+        - id: despacho
+      - type: custom:mushroom-climate-card
+        entity: climate.zigbee_sonoff_trvzb_03
+        show_temperature_control: false
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+        collapsible_controls: true
+        tap_action:
+          action: more-info
+        hold_action:
+          action: toggle
+        grid_options:
+          columns: 6
+          rows: 2
+  - attributes:
+      icon: mdi:sofa-outline
+    card:
+      type: vertical-stack
+      cards:
+      - type: entities
+        title: Living
+        state_color: true
+        show_header_toggle: true
+        entities:
+        - entity: sensor.temperatura_interior
+          name: Temperatura interior
+        - entity: sensor.humedad_interior
+          name: Humedad
+        - entity: sensor.confort_termico
+        - entity: sensor.sensacion_termica
+        - entity: sensor.zigbee_sonoff_trvzb_01_battery
+      - type: custom:decluttering-card
+        template: tarjeta_ventilador_control_auto
+        variables:
+        - id: equation
+      - type: custom:mushroom-climate-card
+        entity: climate.zigbee_sonoff_trvzb_01
+        show_temperature_control: false
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+        collapsible_controls: true
+        tap_action:
+          action: more-info
+        hold_action:
+          action: toggle
+        grid_options:
+          columns: 6
+          rows: 2
+      - type: custom:mushroom-climate-card
+        entity: climate.zigbee_sonoff_trvzb_04
+        show_temperature_control: false
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+        collapsible_controls: true
+        tap_action:
+          action: more-info
+        hold_action:
+          action: toggle
+        grid_options:
+          columns: 6
+          rows: 2
+      - type: custom:mushroom-climate-card
+        entity: climate.aire_acondicionado_virtual
+        show_temperature_control: false
+        hvac_modes:
+        - auto
+        - cool
+        - 'off'
+        collapsible_controls: true
+        tap_action:
+          action: more-info
+        hold_action:
+          action: toggle
+        grid_options:
+          columns: 6
+          rows: 2
+  - attributes:
+      icon: mdi:knife-military
+    card:
+      type: entities
+      title: Cocina
+      state_color: true
+      show_header_toggle: true
+      entities:
+      - entity: switch.alias_frigorifico
+        secondary_info: last-changed
+      - entity: switch.alias_lavavajillas
+        secondary_info: last-changed

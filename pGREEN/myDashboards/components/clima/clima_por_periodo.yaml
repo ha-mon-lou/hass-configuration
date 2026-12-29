@@ -1,0 +1,91 @@
+card:
+  type: vertical-stack
+  cards:
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Exterior · Media
+    - temp: sensor.temperatura_exterior
+    - hum: sensor.humedad_exterior
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Open-Meteo
+    - temp: sensor.temperatura_open_meteo
+    - hum: sensor.humedad_open_meteo
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Met.no
+    - temp: sensor.temperatura_met_no
+    - hum: sensor.humedad_met_no
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Interior
+    - temp: sensor.cfg_temperatura_interior
+    - hum: sensor.cfg_humedad_interior
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Living 1
+    - temp: sensor.cfg_temperatura_living_1
+    - hum: sensor.cfg_humedad_living_1
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Living 2
+    - temp: sensor.cfg_temperatura_living_2
+    - hum: sensor.cfg_humedad_living_2
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Despacho
+    - temp: sensor.cfg_temperatura_despacho
+    - hum: sensor.cfg_humedad_despacho
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Habitación 1
+    - temp: sensor.cfg_temperatura_habitacion_1
+    - hum: sensor.cfg_humedad_habitacion_1
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Habitación 2
+    - temp: sensor.cfg_temperatura_habitacion_2
+    - hum: sensor.cfg_humedad_habitacion_2
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Baño 1
+    - temp: sensor.cfg_temperatura_bathroom_1
+    - hum: sensor.cfg_humedad_bathroom_1
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: Shelly BLU 5480
+    - temp: sensor.shelly_blu_5480_temperature
+    - hum: sensor.shelly_blu_5480_humidity
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'

@@ -4,7 +4,7 @@ card:
   - type: custom:decluttering-card
     template: histograma_temperatura_humedad
     variables:
-    - nombre: Exterior · Media
+    - nombre: Exterior · Mediana
     - temp: sensor.temperatura_exterior
     - perfil: sensor.cfg_confort_interior
     - hum: sensor.humedad_exterior
@@ -26,6 +26,15 @@ card:
     - temp: sensor.temperatura_met_no
     - perfil: sensor.cfg_confort_interior
     - hum: sensor.humedad_met_no
+    - hours_to_show: '[[horas]]'
+    - periodo: '[[intervalo]]'
+  - type: custom:decluttering-card
+    template: histograma_temperatura_humedad
+    variables:
+    - nombre: AEMET
+    - temp: sensor.temperatura_aemet
+    - perfil: sensor.cfg_confort_interior
+    - hum: sensor.humedad_aemet
     - hours_to_show: '[[horas]]'
     - periodo: '[[intervalo]]'
   - type: custom:decluttering-card

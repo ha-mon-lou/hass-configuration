@@ -14,7 +14,7 @@ Abre GREEN, comprueba la instancia y entra en **F12 → Console**. Copia el cont
 
 Los dos primeros requieren permisos para modificar el registro. Revisa la lista de entidades al principio de cada archivo. Conservan las etiquetas existentes y omiten las entidades que ya tienen la etiqueta contraria. Si hay errores, revisa la tabla y vuelve a ejecutar el script tras corregirlos. Para deshacer una asignación, quita la etiqueta en la configuración de la entidad.
 
-Estos scripts no accionan dispositivos ni modifican la escena. La escena de inundación de la rama base todavía usa destinos fijos.
+Estos scripts no accionan dispositivos ni modifican la escena. En GREEN, `script.escena_alerta` consulta las etiquetas en cada ejecución. Primero apaga luces, interruptores y reproductores con `alerta_apagar`. Después enciende luces e interruptores con `alerta`, con un segundo entre encendidos. Si una entidad tiene ambas etiquetas, prevalece el apagado. Sin entidades etiquetadas no se envían órdenes.
 
 ## Diagnóstico de Lovelace
 

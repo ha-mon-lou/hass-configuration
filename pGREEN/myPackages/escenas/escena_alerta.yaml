@@ -5,35 +5,31 @@ script:
     mode: single
 
     sequence:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.alias_lavavajillas
+      # Etiquetas directas de entidad. Si coinciden, prevalece apagar.
+      - variables:
+          apagar: >-
+            {{ label_entities('alerta_apagar')
+               | select('match', '^(light|switch|media_player)[.]') | sort | list }}
+          encender: >-
+            {{ label_entities('alerta')
+               | select('match', '^(light|switch)[.]')
+               | reject('in', apagar) | sort | list }}
 
-      - service: script.ikea_tradfri_on
-        data:
-          luz_objetivo: light.columna_led_entrada
+      - repeat:
+          for_each: "{{ apagar }}"
+          sequence:
+            - action: homeassistant.turn_off
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item }}"
 
-      - service: switch.turn_on
-        target:
-          entity_id: switch.alias_lampara_lectura
-      - delay: "00:00:01"
-
-      - service: switch.turn_on
-        target:
-          entity_id: switch.alias_lampara_ambiente
-
-      - delay: "00:00:01"
-
-      - service: switch.turn_on
-        target:
-          entity_id: switch.alias_luz_audio
-
-      - delay: "00:00:01"
-
-      - service: media_player.turn_off
-        target:
-          entity_id: media_player.my_box
-
-      - service: switch.turn_on
-        target:
-          entity_id: switch.alias_luz_habitacion_2
+      - repeat:
+          for_each: "{{ encender }}"
+          sequence:
+            - if: "{{ not repeat.first }}"
+              then:
+                - delay: "00:00:01"
+            - action: homeassistant.turn_on
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item }}"

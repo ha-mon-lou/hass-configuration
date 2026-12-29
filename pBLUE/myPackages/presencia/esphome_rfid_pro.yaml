@@ -54,33 +54,3 @@ script:
           entity_id: input_select.rfid_persona
         data:
           option: "{{ persona }}"
-
-automation:
-  - alias: "Guardar UID RFID"
-    trigger:
-      - platform: state
-        entity_id: sensor.esp32_rfid_rfid_tag
-    condition:
-      - condition: template
-        value_template: "{{ trigger.to_state.state not in ['unknown', 'unavailable', ''] }}"
-    action:
-      - service: input_text.set_value
-        target:
-          entity_id: input_text.rfid_tag_last_pro
-        data:
-          value: "{{ trigger.to_state.state }}"
-      - delay: "00:00:00.1"
-      - service: script.lookup_rfid_persona
-
-  - alias: "Reset RFID inactivo"
-    trigger:
-      - platform: state
-        entity_id: sensor.esp32_rfid_rfid_tag
-        to: "unknown"
-        for: "00:00:30"
-    action:
-      - service: input_select.select_option
-        target:
-          entity_id: input_select.rfid_persona
-        data:
-          option: "Desconocido"

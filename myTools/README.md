@@ -2,7 +2,7 @@
 
 Utilidades independientes para la consola del navegador en Home Assistant. No se cargan al arrancar HA.
 
-Abre GREEN, comprueba la instancia y entra en **F12 → Console**. Copia el contenido completo del archivo elegido y pulsa Intro. Cada script funciona por separado.
+Abre la instancia indicada (GREEN por defecto), comprueba la instancia y entra en **F12 → Console**. Copia el contenido completo del archivo elegido y pulsa Intro. Cada script funciona por separado.
 
 ## Etiquetas de entidades
 
@@ -24,3 +24,10 @@ Estos scripts no accionan dispositivos ni modifican la escena. En GREEN, `script
 ## Recargar dashboards YAML
 
 Después de actualizar los archivos con `git pull`, ejecuta [reload_dashboards.js](reload_dashboards.js) en la consola. Solicita por WebSocket una lectura forzada de cada panel registrado en modo YAML. Revisa los resultados por panel y pulsa F5 si la vista abierta sigue mostrando el contenido anterior. No reinicia Core ni recarga recursos JavaScript o CSS.
+
+## Migrar zonas geográficas de BLUE a GREEN
+
+1. En BLUE, ejecuta [exportar_zonas.js](exportar_zonas.js). Guarda `zonas-blue.json` localmente. Contiene coordenadas privadas y debe quedar fuera del repositorio.
+2. En GREEN, ejecuta [importar_zonas.js](importar_zonas.js) y selecciona el JSON. Comprueba el destino y confirma la creación. Si el navegador bloquea el selector, vuelve a ejecutar el script desde la consola con la página activa.
+
+Se exportan las zonas editables salvo Casa. Se recortan espacios del nombre y se redondean los radios al metro más cercano. Se omiten nombres y centros repetidos, incluso dentro del mismo archivo. Las zonas existentes se conservan. Si falla alguna creación, revisa la consola y repite la importación. Los identificadores pueden cambiar.

@@ -20,11 +20,11 @@ template:
       fuente_configurada: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('despacho', 'temperature') }}
+        {{ fuente('despacho', 'temperature', 'configurada') }}
       fuente_activa: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('despacho', 'temperature') if is_number(lectura('despacho', 'temperature')) else 'ninguna' }}
+        {{ fuente('despacho', 'temperature') }}
   - name: CFG Humedad Despacho
     unique_id: cfg_humedad_despacho
     default_entity_id: sensor.cfg_humedad_despacho
@@ -44,11 +44,11 @@ template:
       fuente_configurada: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('despacho', 'humidity') }}
+        {{ fuente('despacho', 'humidity', 'configurada') }}
       fuente_activa: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('despacho', 'humidity') if is_number(lectura('despacho', 'humidity')) else 'ninguna' }}
+        {{ fuente('despacho', 'humidity') }}
   - name: CFG Sensacion Termica Despacho
     unique_id: cfg_sensacion_termica_despacho
     default_entity_id: sensor.cfg_sensacion_termica_despacho

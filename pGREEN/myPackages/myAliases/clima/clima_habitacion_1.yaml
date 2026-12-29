@@ -24,51 +24,47 @@ template:
           humedad_fuente: sensor.cfg_humedad_habitacion_1
 
   - sensor:
-      - name: "CFG Temperatura Habitacion 1"
+      - name: CFG Temperatura Habitacion 1
         unique_id: cfg_temperatura_habitacion_1
         default_entity_id: sensor.cfg_temperatura_habitacion_1
         device_class: temperature
         state_class: measurement
-        unit_of_measurement: "°C"
+        unit_of_measurement: °C
         icon: mdi:thermometer
         availability: >-
-          {{ is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) }}
+          {% from 'cfg_clima.jinja' import fuente, lectura %}
+          {{ is_number(lectura('habitacion_1', 'temperature')) }}
         state: >-
-          {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) %}
-            {{ states('sensor.zigbee_heiman_hs3aq_01_temperature') | float(none) }}
-          {% else %}
-            {{ none }}
-          {% endif %}
+          {% from 'cfg_clima.jinja' import fuente, lectura %}
+          {{ lectura('habitacion_1', 'temperature') | float(none) }}
         attributes:
+          fuente_configurada: >-
+            {% from 'cfg_clima.jinja' import fuente, lectura %}
+            {{ fuente('habitacion_1', 'temperature', 'configurada') }}
           fuente_activa: >-
-            {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_temperature')) %}
-              sensor.zigbee_heiman_hs3aq_01_temperature
-            {% else %}
-              ninguna
-            {% endif %}
+            {% from 'cfg_clima.jinja' import fuente, lectura %}
+            {{ fuente('habitacion_1', 'temperature') }}
 
-      - name: "CFG Humedad Habitacion 1"
+      - name: CFG Humedad Habitacion 1
         unique_id: cfg_humedad_habitacion_1
         default_entity_id: sensor.cfg_humedad_habitacion_1
         device_class: humidity
         state_class: measurement
-        unit_of_measurement: "%"
+        unit_of_measurement: '%'
         icon: mdi:water-percent
         availability: >-
-          {{ is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) }}
+          {% from 'cfg_clima.jinja' import fuente, lectura %}
+          {{ is_number(lectura('habitacion_1', 'humidity')) }}
         state: >-
-          {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) %}
-            {{ states('sensor.zigbee_heiman_hs3aq_01_humidity') | float(none) }}
-          {% else %}
-            {{ none }}
-          {% endif %}
+          {% from 'cfg_clima.jinja' import fuente, lectura %}
+          {{ lectura('habitacion_1', 'humidity') | float(none) }}
         attributes:
+          fuente_configurada: >-
+            {% from 'cfg_clima.jinja' import fuente, lectura %}
+            {{ fuente('habitacion_1', 'humidity', 'configurada') }}
           fuente_activa: >-
-            {% if is_number(states('sensor.zigbee_heiman_hs3aq_01_humidity')) %}
-              sensor.zigbee_heiman_hs3aq_01_humidity
-            {% else %}
-              ninguna
-            {% endif %}
+            {% from 'cfg_clima.jinja' import fuente, lectura %}
+            {{ fuente('habitacion_1', 'humidity') }}
 
       - name: "CFG CO2 Habitacion 1"
         unique_id: cfg_co2_habitacion_1

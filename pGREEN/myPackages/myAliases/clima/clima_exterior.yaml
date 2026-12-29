@@ -1,4 +1,4 @@
-# GREEN · Datos exteriores de Open-Meteo y Met.no.
+# GREEN · Datos exteriores de Open-Meteo, Met.no y AEMET. Mediana de las lecturas válidas.
 # Datos actuales cada 15 minutos. Coordenadas tomadas de zone.home.
 rest:
   - resource: https://api.open-meteo.com/v1/forecast
@@ -80,6 +80,20 @@ template:
              and is_number(v) }}
         state: "{{ state_attr('weather.home', 'temperature') | float(none) }}"
 
+      - name: temperatura AEMET
+        unique_id: temperatura_aemet
+        default_entity_id: sensor.temperatura_aemet
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: >-
+          {% set v = state_attr('weather.aemet', 'temperature') %}
+          {{ has_value('weather.aemet')
+             and -300 <= as_timestamp(now()) - as_timestamp(states.weather.aemet.last_reported) <= 14400
+             and state_attr('weather.aemet', 'temperature_unit') == '°C'
+             and is_number(v) }}
+        state: "{{ state_attr('weather.aemet', 'temperature') | float(none) }}"
+
       - name: Temperatura exterior
         unique_id: temperatura_exterior
         default_entity_id: sensor.temperatura_exterior
@@ -87,12 +101,12 @@ template:
         state_class: measurement
         unit_of_measurement: "°C"
         icon: mdi:thermometer
-        availability: "{{ ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no'] | select('has_value') | list | count > 0 }}"
+        availability: "{{ ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no', 'sensor.temperatura_aemet'] | select('has_value') | list | count > 0 }}"
         state: >-
-          {% set vals = ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no'] | map('states') | select('is_number') | map('float') | list %}
-          {{ (vals | average) | round(1) if vals else none }}
+          {% set vals = ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no', 'sensor.temperatura_aemet'] | map('states') | select('is_number') | map('float') | list %}
+          {{ (vals | median) | round(1) if vals else none }}
         attributes:
-          fuente: "{{ ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no'] | select('has_value') | join(', ') }}"
+          fuente: "{{ ['sensor.temperatura_open_meteo', 'sensor.temperatura_met_no', 'sensor.temperatura_aemet'] | select('has_value') | join(', ') }}"
           tipo_dato: estimacion_meteorologica
 
       - name: humedad open meteo
@@ -121,6 +135,19 @@ template:
              and is_number(v) and 0 <= v | float <= 100 }}
         state: "{{ state_attr('weather.home', 'humidity') | float(none) }}"
 
+      - name: humedad AEMET
+        unique_id: humedad_aemet
+        default_entity_id: sensor.humedad_aemet
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: >-
+          {% set v = state_attr('weather.aemet', 'humidity') %}
+          {{ has_value('weather.aemet')
+             and -300 <= as_timestamp(now()) - as_timestamp(states.weather.aemet.last_reported) <= 14400
+             and is_number(v) and 0 <= v | float <= 100 }}
+        state: "{{ state_attr('weather.aemet', 'humidity') | float(none) }}"
+
       - name: Humedad exterior
         unique_id: humedad_exterior
         default_entity_id: sensor.humedad_exterior
@@ -128,12 +155,12 @@ template:
         state_class: measurement
         unit_of_measurement: "%"
         icon: mdi:water-percent
-        availability: "{{ ['sensor.humedad_open_meteo', 'sensor.humedad_met_no'] | select('has_value') | list | count > 0 }}"
+        availability: "{{ ['sensor.humedad_open_meteo', 'sensor.humedad_met_no', 'sensor.humedad_aemet'] | select('has_value') | list | count > 0 }}"
         state: >-
-          {% set vals = ['sensor.humedad_open_meteo', 'sensor.humedad_met_no'] | map('states') | select('is_number') | map('float') | list %}
-          {{ (vals | average) | round(1) if vals else none }}
+          {% set vals = ['sensor.humedad_open_meteo', 'sensor.humedad_met_no', 'sensor.humedad_aemet'] | map('states') | select('is_number') | map('float') | list %}
+          {{ (vals | median) | round(1) if vals else none }}
         attributes:
-          fuente: "{{ ['sensor.humedad_open_meteo', 'sensor.humedad_met_no'] | select('has_value') | join(', ') }}"
+          fuente: "{{ ['sensor.humedad_open_meteo', 'sensor.humedad_met_no', 'sensor.humedad_aemet'] | select('has_value') | join(', ') }}"
           tipo_dato: estimacion_meteorologica
 
   # Captura cada hora. Recorder conserva la edición emitida para cada hora objetivo.
@@ -156,6 +183,13 @@ template:
           type: hourly
         response_variable: met
         continue_on_error: true
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.aemet
+        data:
+          type: hourly
+        response_variable: aemet
+        continue_on_error: true
     sensor:
       - name: Prediccion exterior laboratorio
         unique_id: prediccion_exterior_laboratorio
@@ -169,17 +203,25 @@ template:
             {% set times = state_attr(om, 'time') or [] %}
             {% set temps = state_attr(om, 'temperature_2m') or [] %}
             {% set fresh = 0 <= as_timestamp(now()) - states(om) | float(0) <= 5400 %}
-            {% set fc = (met | default({}, true)).get('weather.home', {}).get('forecast', [])
+            {% set fc = (met | default({}, true)).get('weather.home', {}).get('forecast') or []
                if state_attr('weather.home', 'temperature_unit') == '°C' else [] %}
-            {% set ns = namespace(rows=[], meteo=none) %}
+            {% set ae = (aemet | default({}, true)).get('weather.aemet', {}).get('forecast') or []
+               if state_attr('weather.aemet', 'temperature_unit') == '°C' else [] %}
+            {% set ns = namespace(rows=[], meteo=none, oficial=none) %}
             {% for h in [1, 3, 6, 12, 24] %}
               {% set target = base + h * 3600 %}
               {% set idx = times.index(target) if fresh and target in times else -1 %}
               {% set a = temps[idx] | float(none) if 0 <= idx < temps | length else none %}
               {% set ns.meteo = none %}
-              {% for item in fc if as_timestamp(item.datetime, 0) == target %}
+              {% for item in fc if as_timestamp(item.datetime | default(none), 0) == target %}
                 {% set ns.meteo = item.temperature | default(none) | float(none) %}
               {% endfor %}
-              {% set ns.rows = ns.rows + [dict(h=h, target=target, om=a, met=ns.meteo)] %}
+              {% set ns.oficial = none %}
+              {% for item in ae if as_timestamp(item.datetime | default(none), 0) == target %}
+                {% set ns.oficial = item.temperature | default(none) | float(none) %}
+              {% endfor %}
+              {% set vals = [a, ns.meteo, ns.oficial] | select('is_number') | list %}
+              {% set med = (vals | median) | round(1) if vals else none %}
+              {% set ns.rows = ns.rows + [dict(h=h, target=target, om=a, met=ns.meteo, aemet=ns.oficial, mediana=med)] %}
             {% endfor %}
             {{ ns.rows }}

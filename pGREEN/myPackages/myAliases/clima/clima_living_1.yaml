@@ -20,11 +20,11 @@ template:
       fuente_configurada: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('living_1', 'temperature') }}
+        {{ fuente('living_1', 'temperature', 'configurada') }}
       fuente_activa: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('living_1', 'temperature') if is_number(lectura('living_1', 'temperature')) else 'ninguna' }}
+        {{ fuente('living_1', 'temperature') }}
   - name: CFG Humedad Living 1
     unique_id: cfg_humedad_living_1
     default_entity_id: sensor.cfg_humedad_living_1
@@ -44,11 +44,11 @@ template:
       fuente_configurada: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('living_1', 'humidity') }}
+        {{ fuente('living_1', 'humidity', 'configurada') }}
       fuente_activa: >-
         {% from 'cfg_clima.jinja' import fuente, lectura %}
 
-        {{ fuente('living_1', 'humidity') if is_number(lectura('living_1', 'humidity')) else 'ninguna' }}
+        {{ fuente('living_1', 'humidity') }}
   - name: CFG Sensacion Termica Living 1
     unique_id: cfg_sensacion_termica_living_1
     default_entity_id: sensor.cfg_sensacion_termica_living_1

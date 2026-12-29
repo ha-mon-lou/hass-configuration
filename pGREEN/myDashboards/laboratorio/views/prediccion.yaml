@@ -10,13 +10,13 @@ cards:
       {% if rows and has_value(id) %}
       Captura del {{ as_timestamp(states(id)) | timestamp_custom('%d/%m a las %H:%M') }}
 
-      | Hora local | Open-Meteo | Met.no | Media |
-      |:---|---:|---:|---:|
+      | Hora local | Open-Meteo | Met.no | AEMET | Mediana |
+      |:---|---:|---:|---:|---:|
       {% for r in rows -%}
-      | {{ r.target | timestamp_custom('%d/%m %H:%M') }} | {{ r.om if is_number(r.om) else '—' }} | {{ r.met if is_number(r.met) else '—' }} | {{ ((r.om + r.met) / 2) | round(1) if is_number(r.om) and is_number(r.met) else '—' }} |
+      | {{ r.target | timestamp_custom('%d/%m %H:%M') }} | {{ r.om if is_number(r.om) else '—' }} | {{ r.met if is_number(r.met) else '—' }} | {{ r.get('aemet') if is_number(r.get('aemet')) else '—' }} | **{{ r.get('mediana') if is_number(r.get('mediana')) else '—' }}** |
       {% endfor %}
 
-      La media prevista requiere ambas fuentes. Captura cada hora a los cinco minutos.
+      Captura a los cinco minutos de cada hora. El guion indica que falta una previsión para esa hora.
       {% else %}
       Esperando la primera captura horaria.
       {% endif %}
@@ -36,9 +36,13 @@ cards:
         label: Met.no
       - sensor.temperatura_met_no
       - sensor.humedad_met_no
+      - type: section
+        label: AEMET
+      - sensor.temperatura_aemet
+      - sensor.humedad_aemet
   - type: markdown
     content: |
-      Si solo hay una fuente válida, el valor actual usa esa fuente. Sin datos válidos queda no disponible.
+      La mediana usa el valor central de tres fuentes, la media de dos o la única disponible. Sin datos válidos no se calcula.
   - type: history-graph
     title: Temperatura estimada · 24 h
     hours_to_show: 24
@@ -47,8 +51,10 @@ cards:
         name: Open-Meteo
       - entity: sensor.temperatura_met_no
         name: Met.no
+      - entity: sensor.temperatura_aemet
+        name: AEMET
       - entity: sensor.temperatura_exterior
-        name: Exterior
+        name: Mediana
   - type: history-graph
     title: Humedad estimada · 24 h
     hours_to_show: 24
@@ -57,5 +63,7 @@ cards:
         name: Open-Meteo
       - entity: sensor.humedad_met_no
         name: Met.no
+      - entity: sensor.humedad_aemet
+        name: AEMET
       - entity: sensor.humedad_exterior
-        name: Exterior
+        name: Mediana

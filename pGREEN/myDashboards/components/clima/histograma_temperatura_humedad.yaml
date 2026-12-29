@@ -1,0 +1,159 @@
+card:
+  type: vertical-stack
+  cards:
+  - type: custom:mushroom-template-card
+    primary: '[[nombre]]'
+    secondary: '{{ states(''[[temp]]'', with_unit=True) if has_value(''[[temp]]'') else ''—'' }} · {{ states(''[[hum]]'', with_unit=True) if has_value(''[[hum]]'') else ''—'' }}'
+    icon: mdi:thermometer
+  - type: custom:plotly-graph
+    entities:
+    - entity: ''
+      x: |
+        $fn ({}) => {
+          const xc = 24, yc = 50;
+          const a = 8, b = 12;
+          const theta = Math.PI/6;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
+        }
+      y: |
+        $fn ({}) => {
+          const xc = 24, yc = 50;
+          const a = 8, b = 12;
+          const theta = Math.PI/6;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
+        }
+      mode: lines
+      fill: toself
+      fillcolor: rgba(255,255,0,0.1)
+      line:
+        color: rgba(255,255,0,0)
+      name: zona aceptable
+      type: scatter
+    - entity: ''
+      x: |
+        $fn ({}) => {
+          const xc = 24, yc = 50;
+          const a = 5, b = 12;
+          const theta = Math.PI/6;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
+        }
+      y: |
+        $fn ({}) => {
+          const xc = 24, yc = 50;
+          const a = 5, b = 12;
+          const theta = Math.PI/6;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
+        }
+      mode: lines
+      fill: toself
+      fillcolor: rgba(0,255,0,0.2)
+      line:
+        color: rgba(0,255,0,0)
+      name: zona confort
+      type: scatter
+    - entity: ''
+      x: |
+        $fn ({}) => {
+          const xc = 30, yc = 70;
+          const a = 5, b = 12;
+          const theta = Math.PI/8;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => xc + a*Math.cos(tt)*Math.cos(theta) - b*Math.sin(tt)*Math.sin(theta));
+        }
+      y: |
+        $fn ({}) => {
+          const xc = 30, yc = 70;
+          const a = 5, b = 12;
+          const theta = Math.PI/8;
+          const t = Array.from({length:100}, (_,i) => i*2*Math.PI/99);
+          return t.map(tt => yc + a*Math.cos(tt)*Math.sin(theta) + b*Math.sin(tt)*Math.cos(theta));
+        }
+      mode: lines
+      fill: toself
+      fillcolor: rgba(255,0,0,0.2)
+      line:
+        color: rgba(255,0,0,0)
+      name: zona peligrosa
+      type: scatter
+    - entity: '[[temp]]'
+      internal: true
+      period: '[[periodo]]'
+      statistic: mean
+      fn: |-
+        $fn ({xs, ys, vars}) => {
+          vars.temps = new Map();
+          xs.forEach((x,i) => {
+            const v = parseFloat(ys[i]);
+            if (Number.isFinite(v)) vars.temps.set(+new Date(x), v);
+          });
+        }
+    - entity: '[[hum]]'
+      internal: true
+      period: '[[periodo]]'
+      statistic: mean
+      fn: |-
+        $fn ({xs, ys, vars}) => {
+          vars.temperature = [];
+          vars.humidity = [];
+          xs.forEach((x,i) => {
+            const t = vars.temps?.get(+new Date(x));
+            const h = parseFloat(ys[i]);
+            if (Number.isFinite(t) && h >= 0 && h <= 100) {
+              vars.temperature.push(t);
+              vars.humidity.push(h);
+            }
+          });
+        }
+    - entity: ''
+      x: $fn ({vars}) => vars.temperature || []
+      y: $fn ({vars}) => vars.humidity || []
+      name: Densidad
+      ncontours: 20
+      colorscale: Hot
+      reversescale: true
+      showscale: false
+      line:
+        color: null
+      type: histogram2dcontour
+      opacity: 0.55
+    - entity: ''
+      x: $fn ({vars}) => vars.temperature || []
+      y: $fn ({vars}) => vars.humidity || []
+      mode: markers
+      name: Medias simultáneas
+      marker:
+        color: rgb(102,0,0)
+        size: 4
+        opacity: 0.4
+      type: scatter
+    hours_to_show: '[[hours_to_show]]'
+    raw_plotly_config: true
+    layout:
+      plot_bgcolor: white
+      paper_bgcolor: white
+      margin:
+        t: 10
+        l: 40
+        r: 10
+        b: 40
+      showlegend: false
+      xaxis:
+        title:
+          text: Temperatura (°C)
+        autorange: true
+        showgrid: true
+        gridcolor: rgba(0,0,0,0.3)
+        zeroline: false
+      yaxis:
+        title:
+          text: Humedad (%)
+        autorange: true
+        showgrid: true
+        gridcolor: rgba(0,0,0,0.3)
+        zeroline: false
+      font:
+        color: '#263746'

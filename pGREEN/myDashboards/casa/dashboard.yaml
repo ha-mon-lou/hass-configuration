@@ -1,6 +1,9 @@
 title: Casa
 decluttering_templates:
   ventilador_climatizacion: !include ../components/ventilacion/ventilador_climatizacion.yaml
+  tarjeta_ventilador_control_auto: !include ../components/ventilacion/tarjeta_ventilador_control_auto.yaml
+  histograma_temperatura_humedad: !include ../components/clima/histograma_temperatura_humedad.yaml
+  clima_por_periodo: !include ../components/clima/clima_por_periodo.yaml
 views:
   - !include views/floorplan.yaml
   - !include views/radiadores.yaml
@@ -8,4 +11,5 @@ views:
   - !include views/extractor.yaml
   - !include views/ventiladores.yaml
   - !include views/estancias.yaml
+  - !include views/clima.yaml
   - !include views/settings.yaml

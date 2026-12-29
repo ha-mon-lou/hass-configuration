@@ -5,6 +5,10 @@ timer:
     duration: "00:00:20"
     restore: false
 
+input_boolean:
+  yale_cortesia_entrada:
+    name: Luz de entrada encendida por Yale
+
 automation:
   - alias: Iniciar o reiniciar temporizador de bloqueo al desbloquear o cerrar puerta
     id: iniciar_temporizador_bloqueo_puerta
@@ -79,6 +83,11 @@ automation:
           - locked
           - unlocking
         to: unlocked
+    condition:
+      # Si ya estaba encendida, respetar el uso manual.
+      - condition: state
+        entity_id: light.columna_led_entrada
+        state: "off"
     action:
       - action: light.turn_on
         target:
@@ -86,6 +95,38 @@ automation:
         data:
           brightness_pct: 100
           transition: 0
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.yale_cortesia_entrada
+
+  - alias: Liberar cortesía Yale al apagar la columna de entrada
+    id: yale_liberar_cortesia_entrada
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: light.columna_led_entrada
+        to: "off"
+    action:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.yale_cortesia_entrada
+
+  - alias: Apagar luz de cortesía tras confirmar el bloqueo Yale
+    id: yale_apagar_cortesia_entrada
+    mode: single
+    trigger:
+      # Al abrir o desbloquear se anula la cuenta de 15 segundos.
+      - platform: template
+        value_template: >-
+          {{ is_state('input_boolean.yale_cortesia_entrada', 'on')
+             and is_state('binary_sensor.matter_yale_linus_01_door', 'off')
+             and is_state('lock.matter_yale_linus_01', 'locked')
+             and is_state('light.columna_led_entrada', 'on') }}
+        for: "00:00:15"
+    action:
+      - action: light.turn_off
+        target:
+          entity_id: light.columna_led_entrada
 
   - alias: Bloquear puerta al terminar temporizador
     id: bloquear_puerta_tras_temporizador

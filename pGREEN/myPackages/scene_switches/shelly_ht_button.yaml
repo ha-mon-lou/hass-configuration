@@ -1,0 +1,45 @@
+# Shelly H&T: la entidad física de pulsación aún no existe en GREEN.
+# Se conserva el control por voz y helper, y la acción de la doble pulsación
+# como script; no se reutiliza el device_id de BLUE.
+input_button:
+  studiobricks_toggle:
+    name: StudioBricks · Alternar luz
+    icon: mdi:light-switch
+
+script:
+  shelly_ht_button_double_press:
+    alias: Shelly H&T - Luz piano
+    mode: single
+    sequence:
+      - action: switch.toggle
+        target:
+          entity_id: switch.alias_luz_audio
+
+automation:
+  - id: boton_shelly_1_press_studioBricks_luz
+    alias: Shelly H&T - Luz StudioBricks
+    description: Alternar la iluminación por voz o mediante el botón virtual.
+    mode: single
+    trigger:
+      - platform: conversation
+        command: caja
+        id: voz
+      - platform: state
+        entity_id: input_button.studiobricks_toggle
+        to:
+        id: boton
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.id == 'voz' or (trigger.from_state is not none
+             and trigger.to_state is not none
+             and trigger.from_state.state != trigger.to_state.state
+             and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10) }}
+    action:
+      - action: switch.toggle
+        target:
+          entity_id: switch.alias_luz_studiobricks
+
+  # Pendiente: enlazar la entidad event del Shelly H&T a la automatización
+  # anterior y al script shelly_ht_button_double_press al detectar double_press.
+  # ID original de la doble pulsación: boton_shelly_1_double_press.

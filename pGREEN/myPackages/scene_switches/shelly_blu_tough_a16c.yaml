@@ -1,0 +1,23 @@
+# Shelly BLU Tough A16C · BTHome GREEN.
+automation:
+  - id: shelly_blu_a16c_encender_luz_entrada
+    alias: Shelly BLU Tough A16C - Luz entrada
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: event.bthome_sensor_a16c
+        to:
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state != trigger.to_state.state
+             and trigger.to_state.state not in ['unknown', 'unavailable']
+             and trigger.to_state.attributes.get('event_type') == 'press'
+             and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10 }}
+    action:
+      - action: light.toggle
+        target:
+          entity_id: light.columna_led_entrada
+
+# Apertura con pulsación doble: conservada en shelly_yale_apertura.yaml.disabled.

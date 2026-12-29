@@ -12,4 +12,5 @@ views:
   - !include views/ventiladores.yaml
   - !include views/estancias.yaml
   - !include views/clima.yaml
+  - !include views/leak.yaml
   - !include views/settings.yaml

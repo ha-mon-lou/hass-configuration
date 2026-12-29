@@ -9,3 +9,4 @@ views:
   - !include views/prediccion.yaml
   - !include views/psicrometria.yaml
   - !include views/confort.yaml
+  - !include views/clima_conjunto.yaml

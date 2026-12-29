@@ -1,4 +1,5 @@
-# Shelly H&T: la entidad física de pulsación aún no existe en GREEN.
+# Shelly BLU H&T 5480: sensor.shelly_blu_5480_temperature confirmado.
+# Falta identificar la entidad event de pulsación en GREEN.
 # Se conserva el control por voz y helper, y la acción de la doble pulsación
 # como script; no se reutiliza el device_id de BLUE.
 input_button:

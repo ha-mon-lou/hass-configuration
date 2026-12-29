@@ -1,0 +1,178 @@
+# Yale Linus · GREEN · Matter.
+timer:
+  bloqueo_puerta_principal:
+    name: Bloqueo puerta principal
+    duration: "00:00:20"
+    restore: false
+
+automation:
+  - alias: Iniciar o reiniciar temporizador de bloqueo al desbloquear o cerrar puerta
+    id: iniciar_temporizador_bloqueo_puerta
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: lock.matter_yale_linus_01
+        from:
+          - locked
+          - unlocking
+          - opening
+          - open
+        to: unlocked
+      - platform: state
+        entity_id: lock.matter_yale_linus_01
+        from:
+          - locked
+          - unlocking
+          - unlocked
+          - opening
+        to: open
+      - platform: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        from: "on"
+        to: "off"
+    condition:
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: "off"
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state:
+          - unlocked
+          - open
+    action:
+      - action: timer.start
+        target:
+          entity_id: timer.bloqueo_puerta_principal
+
+  - alias: Cancelar temporizador de bloqueo si la puerta no está cerrada o la Yale no es accionable
+    id: yale_cancelar_temporizador_bloqueo
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        to:
+          - "on"
+          - unknown
+          - unavailable
+      - platform: state
+        entity_id: lock.matter_yale_linus_01
+        to:
+          - locked
+          - locking
+          - unlocking
+          - opening
+          - jammed
+          - unknown
+          - unavailable
+    action:
+      - action: timer.cancel
+        target:
+          entity_id: timer.bloqueo_puerta_principal
+
+  - alias: Encender luz de entrada al desbloquear puerta principal
+    id: encender_luz_entrada_al_desbloquear_puerta
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: lock.matter_yale_linus_01
+        from:
+          - locked
+          - unlocking
+        to: unlocked
+    action:
+      - action: light.turn_on
+        target:
+          entity_id: light.columna_led_entrada
+        data:
+          brightness_pct: 100
+          transition: 0
+
+  - alias: Bloquear puerta al terminar temporizador
+    id: bloquear_puerta_tras_temporizador
+    mode: single
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.bloqueo_puerta_principal
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.matter_yale_linus_01_door
+                state: "off"
+              - condition: state
+                entity_id: lock.matter_yale_linus_01
+                state:
+                  - unlocked
+                  - open
+            sequence:
+              - action: script.cerrar_puerta_principal
+        default:
+          - action: system_log.write
+            data:
+              level: warning
+              message: "Yale: autobloqueo omitido; comprobar puerta y cerradura."
+
+script:
+  desbloquear_puerta_principal:
+    alias: Desbloquear puerta principal
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state: locked
+      - action: lock.unlock
+        target:
+          entity_id: lock.matter_yale_linus_01
+
+  abrir_puerta_principal:
+    alias: Abrir puerta principal
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state:
+          - locked
+          - unlocked
+          - open
+      - if:
+          - condition: state
+            entity_id: lock.matter_yale_linus_01
+            state: locked
+        then:
+          - action: lock.unlock
+            target:
+              entity_id: lock.matter_yale_linus_01
+          - wait_template: "{{ states('lock.matter_yale_linus_01') in ['unlocked', 'open'] }}"
+            timeout: "00:00:15"
+            continue_on_timeout: false
+      # Matter puede exponer unlock sin soportar la apertura del resbalón.
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: lock.matter_yale_linus_01
+                state: unlocked
+              - condition: template
+                value_template: "{{ (state_attr('lock.matter_yale_linus_01', 'supported_features') | int(0)) % 2 == 1 }}"
+            sequence:
+              - action: lock.open
+                target:
+                  entity_id: lock.matter_yale_linus_01
+
+  cerrar_puerta_principal:
+    alias: Cerrar puerta principal
+    description: Bloquea únicamente si el contacto confirma que la puerta está cerrada.
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: "off"
+      - condition: state
+        entity_id: lock.matter_yale_linus_01
+        state:
+          - unlocked
+          - open
+      - action: lock.lock
+        target:
+          entity_id: lock.matter_yale_linus_01

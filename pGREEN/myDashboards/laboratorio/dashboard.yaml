@@ -2,7 +2,7 @@ title: Laboratorio
 views:
   - !include views/calefaccion.yaml
   - !include views/clima.yaml
-  - !include views/cortesia.yaml
   - !include views/aliases.yaml
   - !include views/esphome_health.yaml
   - !include views/presencia.yaml
+  - !include views/yale.yaml

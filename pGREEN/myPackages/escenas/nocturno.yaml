@@ -6,9 +6,6 @@ script:
     mode: single
 
     sequence:
-      # Cancela las cortesías pendientes antes de apagar.
-      - event: light01_dormir
-
       # No accionar el cerrojo si la puerta está abierta o su estado no es fiable.
       - choose:
           - conditions:

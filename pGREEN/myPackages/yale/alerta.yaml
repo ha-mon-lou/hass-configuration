@@ -1,0 +1,117 @@
+# Yale · aviso de puerta físicamente abierta y temporizador visible.
+timer:
+  aviso_puerta_principal_abierta:
+    name: Aviso puerta abierta
+    duration: "00:10:00"
+    restore: false
+
+automation:
+  - id: yale_iniciar_aviso_puerta_abierta
+    alias: Yale - Iniciar aviso de puerta abierta
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        to: "on"
+      - platform: homeassistant
+        event: start
+    condition:
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: "on"
+      - condition: state
+        entity_id: timer.aviso_puerta_principal_abierta
+        state: idle
+    action:
+      - action: timer.start
+        target:
+          entity_id: timer.aviso_puerta_principal_abierta
+
+  - id: yale_cancelar_aviso_puerta_abierta
+    alias: Yale - Cancelar aviso al cerrar o perder contacto
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        to:
+          - "off"
+          - unknown
+          - unavailable
+    action:
+      - action: timer.cancel
+        target:
+          entity_id: timer.aviso_puerta_principal_abierta
+
+  - alias: Notificar puerta abierta más de 10 minutos
+    id: notificar_puerta_abierta_10min
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.aviso_puerta_principal_abierta
+    condition:
+      - condition: state
+        entity_id: binary_sensor.matter_yale_linus_01_door
+        state: "on"
+    action:
+      - action: notify.mobile_app_sm_a155f_tailscale
+        data:
+          title: "Puerta principal abierta"
+          message: "La puerta lleva abierta 10 minutos. Ciérrala físicamente antes de bloquearla."
+          data:
+            actions:
+              - action: SABE_ABIERTA
+                title: "Sí, lo sé"
+              - action: CERRAR_PUERTA
+                title: "Bloquear si ya está cerrada"
+
+  - alias: Responder notificación interactiva - cerrar puerta
+    id: respuesta_cerrar_puerta
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: CERRAR_PUERTA
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.matter_yale_linus_01_door
+                state: "off"
+              - condition: state
+                entity_id: lock.matter_yale_linus_01
+                state:
+                  - unlocked
+                  - open
+            sequence:
+              - action: script.cerrar_puerta_principal
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.matter_yale_linus_01_door
+                state: "off"
+              - condition: state
+                entity_id: lock.matter_yale_linus_01
+                state: locked
+            sequence:
+              - action: script.notifica_movil
+                data:
+                  title: "Puerta principal"
+                  message: "La puerta ya está cerrada y bloqueada."
+        default:
+          - action: script.notifica_movil
+            data:
+              title: "Puerta principal"
+              message: "No se ordenó el bloqueo. Comprueba que la puerta esté cerrada y la Yale disponible."
+
+  - alias: Registrar respuesta "sí, lo sé"
+    id: respuesta_sabe_abierta
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SABE_ABIERTA
+    action:
+      - action: logbook.log
+        data:
+          name: "Puerta principal"
+          message: "El usuario ha confirmado que sabía que estaba abierta"

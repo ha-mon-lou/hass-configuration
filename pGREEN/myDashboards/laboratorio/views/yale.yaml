@@ -1,0 +1,98 @@
+# Laboratorio · Yale Linus Matter · Diagnóstico.
+title: Yale
+path: yale
+icon: mdi:lock-smart
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: entities
+        title: Puerta principal
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: lock.matter_yale_linus_01
+            type: simple-entity
+            name: Cerradura Matter
+            secondary_info: last-changed
+          - entity: binary_sensor.matter_yale_linus_01_door
+            name: Contacto puerta
+            secondary_info: last-changed
+          - entity: binary_sensor.matter_yale_linus_01_actuator
+            name: Actuador
+          - entity: binary_sensor.matter_yale_linus_01_battery
+            name: Estado batería Matter
+          - entity: sensor.puerta_principal_battery
+            name: Batería Yale (%)
+          - entity: select.matter_yale_linus_01_operating_mode
+            type: simple-entity
+            name: Modo operativo
+        grid_options:
+          columns: full
+      - type: entities
+        title: Temporizadores
+        show_header_toggle: false
+        entities:
+          - entity: timer.bloqueo_puerta_principal
+            name: Autobloqueo (20 s)
+            tap_action:
+              action: none
+          - entity: timer.aviso_puerta_principal_abierta
+            name: Aviso puerta abierta (10 min)
+            tap_action:
+              action: none
+        grid_options:
+          columns: full
+      - type: entities
+        title: Diagnóstico Matter
+        show_header_toggle: false
+        entities:
+          - entity: sensor.matter_yale_linus_01_boot_reason
+            name: Motivo de arranque
+          - entity: sensor.matter_yale_linus_01_reboot_count
+            name: Reinicios
+          - entity: sensor.matter_yale_linus_01_uptime
+            name: Último arranque
+        grid_options:
+          columns: full
+  - type: grid
+    cards:
+      - type: history-graph
+        title: Puerta y cerradura · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: lock.matter_yale_linus_01
+            name: Yale
+          - entity: binary_sensor.matter_yale_linus_01_door
+            name: Puerta
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Temporizadores · 24 h
+        hours_to_show: 24
+        entities:
+          - entity: timer.bloqueo_puerta_principal
+            name: Bloqueo
+          - entity: timer.aviso_puerta_principal_abierta
+            name: Aviso
+        grid_options:
+          columns: full
+      - type: history-graph
+        title: Batería Yale · 7 días
+        hours_to_show: 168
+        entities:
+          - entity: sensor.puerta_principal_battery
+            name: Batería
+        grid_options:
+          columns: full
+      - type: logbook
+        title: Actividad Yale
+        hours_to_show: 24
+        entities:
+          - lock.matter_yale_linus_01
+          - binary_sensor.matter_yale_linus_01_door
+          - timer.bloqueo_puerta_principal
+          - timer.aviso_puerta_principal_abierta
+        grid_options:
+          columns: full

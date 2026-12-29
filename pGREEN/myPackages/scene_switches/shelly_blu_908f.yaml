@@ -1,0 +1,43 @@
+# Shelly BLU 908F · BTHome GREEN. Cada pulsación actualiza el timestamp del evento.
+automation:
+  - id: shelly_blu_908f_abrir_puerta
+    alias: Shelly BLU 908F - Luz entrada
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: event.bthome_sensor_908f
+        to:
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state != trigger.to_state.state
+             and trigger.to_state.state not in ['unknown', 'unavailable']
+             and trigger.to_state.attributes.get('event_type') == 'press'
+             and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10 }}
+    action:
+      - action: light.toggle
+        target:
+          entity_id: light.columna_led_entrada
+
+  - id: shelly_blu_908f_luz_piano
+    alias: Shelly BLU 908F - Luz piano
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: event.bthome_sensor_908f
+        to:
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state != trigger.to_state.state
+             and trigger.to_state.state not in ['unknown', 'unavailable']
+             and trigger.to_state.attributes.get('event_type') == 'double_press'
+             and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10 }}
+    action:
+      - action: switch.toggle
+        target:
+          entity_id: switch.alias_luz_audio
+
+# Apertura con pulsación larga: conservada en shelly_yale_apertura.yaml.disabled.

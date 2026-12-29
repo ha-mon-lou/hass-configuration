@@ -66,10 +66,6 @@ sections:
                 entity: input_number.nivel_sensacion_termica_ideal
                 name: Sensación ideal
                 hide_icon: true
-              - type: custom:slider-entity-row
-                entity: input_number.ventilador_margen_calor
-                name: Margen de calor
-                hide_icon: true
               - type: divider
               - type: custom:slider-entity-row
                 entity: input_number.ventilador_umbral_velocidad_1
@@ -87,16 +83,15 @@ sections:
             title: Despacho y habitación 2
             content: |-
               {% set ideal = states('input_number.nivel_sensacion_termica_ideal') | float(none) -%}
-              {% set margen = states('input_number.ventilador_margen_calor') | float(none) -%}
               {% set u1 = states('input_number.ventilador_umbral_velocidad_1') | float(none) -%}
               {% set u2 = states('input_number.ventilador_umbral_velocidad_2') | float(none) -%}
               {% set u3 = states('input_number.ventilador_umbral_velocidad_3') | float(none) -%}
-              {% if none in [ideal, margen, u1, u2, u3] %}
+              {% if none in [ideal, u1, u2, u3] %}
               **Sin datos.** Falta algún ajuste para calcular los cambios de velocidad.
               {% elif not (0 < u1 < u2 < u3) %}
               **Revisa los umbrales.** Cada salto de velocidad debe ser mayor que el anterior (U1 < U2 < U3).
               {% else %}
-              {% set base = ideal - margen -%}
+              {% set base = ideal -%}
               {% macro temp(x) %}{{ ('%.1f' | format(x)) | replace('.', ',') }} °C{% endmacro -%}
               | Modo automático | Sensación térmica |
               |:---|---:|
@@ -106,7 +101,7 @@ sections:
               | Velocidad 3 | > {{ temp(base + u2) }} y ≤ {{ temp(base + u3) }} |
               | Brisa | > {{ temp(base + u3) }} |
 
-              Los tres saltos se miden desde **{{ temp(base) }}** (ideal menos margen).
+              Los tres saltos se miden desde **{{ temp(base) }}** de sensación ideal.
               {% endif %}
 
-              Equation solo se enciende y se apaga. Comparte la sensación ideal y el margen.
+              Equation solo se enciende y se apaga. Se activa al superar la sensación ideal en más de 0,2 °C y se apaga al volver a la ideal o por debajo.

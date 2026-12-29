@@ -10,33 +10,19 @@ input_number:
     max: 10
     step: 0.1
     unit_of_measurement: °C
-    mode: box
+    mode: slider
   ventilador_umbral_velocidad_2:
     name: Umbral velocidad 2
     min: 0.1
     max: 10
     step: 0.1
     unit_of_measurement: °C
-    mode: box
+    mode: slider
   ventilador_umbral_velocidad_3:
     name: Umbral velocidad 3
     min: 0.1
     max: 10
     step: 0.1
-    unit_of_measurement: °C
-    mode: box
-  ventilador_umbral_brisa:
-    name: Umbral brisa
-    min: 0.1
-    max: 10
-    step: 0.1
-    unit_of_measurement: °C
-    mode: box
-  ventilador_margen_calor:
-    name: Margen temperatura para los ventiladores
-    min: 0
-    max: 10
-    step: 0.5
     unit_of_measurement: °C
     mode: slider
   nivel_sensacion_termica_ideal:
@@ -45,8 +31,43 @@ input_number:
     max: 35
     step: 0.5
     unit_of_measurement: °C
-    mode: box
+    mode: slider
 automation:
+  # Inicializar solo la combinación de mínimos de una instalación sin ajustes.
+  - id: ventiladores_inicializar_umbrales
+    alias: Ventiladores · Inicializar umbrales
+    trigger:
+      - platform: homeassistant
+        event: start
+    condition:
+      - condition: template
+        value_template: >-
+          {{ states('input_number.nivel_sensacion_termica_ideal') | float(-1) == 15
+             and states('input_number.ventilador_umbral_velocidad_1') | float(-1) == 0.1
+             and states('input_number.ventilador_umbral_velocidad_2') | float(-1) == 0.1
+             and states('input_number.ventilador_umbral_velocidad_3') | float(-1) == 0.1 }}
+    action:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.nivel_sensacion_termica_ideal
+        data:
+          value: 25
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.ventilador_umbral_velocidad_3
+        data:
+          value: 3
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.ventilador_umbral_velocidad_2
+        data:
+          value: 2.5
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.ventilador_umbral_velocidad_1
+        data:
+          value: 1.5
+
   - alias: PKG TH Apagar ventiladores al desactivar verano
     id: pkg_th_apagar_ventiladores_fin_verano
     description: Apaga todos los dispositivos

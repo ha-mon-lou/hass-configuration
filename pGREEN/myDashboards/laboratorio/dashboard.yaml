@@ -7,3 +7,4 @@ views:
   - !include views/presencia.yaml
   - !include views/yale.yaml
   - !include views/prediccion.yaml
+  - !include views/psicrometria.yaml

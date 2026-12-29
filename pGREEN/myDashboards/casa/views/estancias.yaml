@@ -17,19 +17,18 @@ cards:
       - entity: switch.alias_ventilador_living_1
         name: Ventilador Living 1
         secondary_info: last-changed
-      - entity: switch.enchufe_habitacion_socket_1
+      - entity: switch.alias_luz_audio
         name: Luz & Audio piano y PC
         secondary_info: last-changed
-      - entity: switch.regleta_antela_socket_3
+      - entity: switch.alias_luz_studiobricks
         secondary_info: last-changed
-      - entity: switch.regleta_antela_socket_2
+      - entity: switch.alias_aire_studiobricks
         secondary_info: last-changed
-      - entity: switch.regleta_antela_socket_1
+      - entity: switch.alias_studiobricks_socket_1
         secondary_info: last-changed
-      - entity: switch.regleta_antela_socket_5
+      - entity: switch.alias_studiobricks_usb
         secondary_info: last-changed
       - entity: input_button.studiobricks_toggle
-      - entity: sensor.regleta_antela_power
   - attributes:
       icon: mdi:bed-double-outline
     card:
@@ -45,13 +44,13 @@ cards:
           name: Temperatura Heiman
         - entity: sensor.zigbee_heiman_hs3aq_01_humidity
           name: Humedad Heiman
-        - entity: light.ikea_tradfri_led_e27_07
+        - entity: light.alias_luz_habitacion_1
           name: Lampara IKEA
-        - entity: switch.shelly1minig3_34b7dac6f3e4_switch_0
+        - entity: switch.wifi_shelly_1_mini_gen3_02
         - entity: sensor.zigbee_sonoff_trvzb_02_battery
         - entity: sensor.zigbee_scene_switch_01_battery
           name: Pulsador Scene switch
-        - entity: switch.zigbee_tuya_ts0012_01_left
+        - entity: switch.alias_aire_extractor_bathroom_01
           name: Luz y extractor
         - entity: switch.zigbee_tuya_ts0012_01_right
           name: Luz baño
@@ -84,20 +83,21 @@ cards:
           name: Temperatura Sonoff
         - entity: sensor.zigbee_sonoff_snzb02_01_humidity
           name: Humedad Sonoff
-        - entity: switch.regleta_antela_socket_1_2
+        - entity: switch.wifi_antela_regleta_02_socket_1
           secondary_info: last-changed
-        - entity: switch.regleta_antela_socket_2_2
+        - entity: switch.wifi_antela_regleta_02_socket_2
           secondary_info: last-changed
-        - entity: switch.regleta_antela_socket_3_2
+        - entity: switch.wifi_antela_regleta_02_socket_3
           secondary_info: last-changed
-        - entity: switch.regleta_antela_socket_4_2
+        - entity: switch.alias_luz_habitacion_2
           secondary_info: last-changed
-        - entity: switch.regleta_antela_socket_5_2
+        - entity: switch.wifi_antela_regleta_02_usb
           secondary_info: last-changed
       - type: custom:decluttering-card
-        template: tarjeta_ventilador_control_auto
+        template: ventilador_climatizacion
         variables:
         - id: habitacion
+        - nombre: Habitación 2
   - attributes:
       icon: mdi:desktop-classic
     card:
@@ -108,17 +108,17 @@ cards:
         state_color: true
         show_header_toggle: true
         entities:
-        - entity: sensor.tuya_termometro_wifi_temperature
-          name: Temperatura Tuya
-        - entity: sensor.tuya_termometro_wifi_humidity
-          name: Humedad Tuya
-        - entity: sensor.confort_termico_tuya_wifi_1
-        - entity: sensor.sensacion_termica_tuya_wifi_1
+        - entity: sensor.cfg_temperatura_despacho
+          name: Temperatura despacho
+        - entity: sensor.cfg_humedad_despacho
+          name: Humedad despacho
+        - entity: sensor.cfg_sensacion_termica_despacho
         - entity: sensor.zigbee_sonoff_trvzb_03_battery
       - type: custom:decluttering-card
-        template: tarjeta_ventilador_control_auto
+        template: ventilador_climatizacion
         variables:
         - id: despacho
+        - nombre: Despacho
       - type: custom:mushroom-climate-card
         entity: climate.zigbee_sonoff_trvzb_03
         show_temperature_control: false
@@ -148,13 +148,46 @@ cards:
           name: Temperatura interior
         - entity: sensor.humedad_interior
           name: Humedad
-        - entity: sensor.confort_termico
-        - entity: sensor.sensacion_termica
+        - entity: sensor.cfg_sensacion_termica_living_1
+          name: Sensación térmica Living 1
         - entity: sensor.zigbee_sonoff_trvzb_01_battery
-      - type: custom:decluttering-card
-        template: tarjeta_ventilador_control_auto
-        variables:
-        - id: equation
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            entity: input_boolean.ventilador_equation
+            primary: Equation · Living 2
+            secondary: >-
+              {% set t = states('sensor.sensacion_termica_equation') %}
+              {{ (t | float | round(1) | string ~ ' °C') if is_number(t) else '— °C' }}
+            icon: mdi:fan
+            icon_color: >-
+              {{ 'teal' if is_state('input_boolean.ventilador_equation_running', 'on') else 'grey' }}
+            tap_action:
+              action: call-service
+              service: script.toggle_ventilador
+              data:
+                dispositivo: ventilador_equation
+          - type: custom:mushroom-template-card
+            entity: input_select.ventilador_equation_modo_auto
+            primary: Modo
+            secondary: "{{ states('input_select.ventilador_equation_modo_auto') | title }}"
+            icon: >-
+              {{ 'mdi:fan-auto' if is_state('input_select.ventilador_equation_modo_auto', 'auto') else 'mdi:fan' }}
+            icon_color: >-
+              {{ 'green' if is_state('input_select.ventilador_equation_modo_auto', 'auto') else 'amber' }}
+            tap_action:
+              action: call-service
+              service: script.toggle_modo_ventilador
+              data:
+                dispositivo: ventilador_equation
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: timer.ventilador_equation_timer
+            name: Temporizador Equation
+          - entity: input_boolean.modo_nocturno
+            name: Modo nocturno
+            icon: mdi:weather-night
       - type: custom:mushroom-climate-card
         entity: climate.zigbee_sonoff_trvzb_01
         show_temperature_control: false

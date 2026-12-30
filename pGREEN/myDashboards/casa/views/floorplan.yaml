@@ -696,7 +696,7 @@ cards:
                       entity_id: script.floorplan_toggle
                       variables:
                         entidad: switch.wifi_antela_regleta_02_socket_2
-                - entity: switch.wifi_antela_regleta_02_socket_3
+                - entity: switch.alias_netatmo
                   element: switch.wifi_antela_regleta_02_socket_3
                   state_action:
                     action: call-service

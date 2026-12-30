@@ -1,22 +1,17 @@
-# Aplicar las etiquetas directamente a la entidad representada en el plano.
-script:
-  floorplan_toggle:
-    alias: FloorPlan · Alternar si la entidad permite control
-    mode: parallel
-    fields:
-      entidad:
-        required: true
-        selector:
-          entity:
-            domain: [switch, light, input_boolean]
-    sequence:
-      - condition: template
-        value_template: >-
-          {{ entidad is defined and entidad is string
-             and entidad.split('.')[0] in ['switch', 'light', 'input_boolean']
-             and states(entidad) in ['on', 'off']
-             and entidad not in label_entities('watchdog')
-             and entidad not in label_entities('floorplan_solo_lectura') }}
-      - action: homeassistant.toggle
-        target:
-          entity_id: "{{ entidad }}"
+# Las etiquetas se aplican a la entidad representada en el plano.
+template:
+  - sensor:
+      - name: Floorplan protegidas
+        unique_id: floorplan_protegidas
+        default_entity_id: sensor.floorplan_protegidas
+        state: "listo"
+        attributes:
+          entidades: >-
+            {{ (label_entities('watchdog') + label_entities('floorplan_solo_lectura'))
+               | unique | list }}
+    binary_sensor:
+      - name: Floorplan Netatmo alimentacion
+        unique_id: floorplan_netatmo_alimentacion
+        default_entity_id: binary_sensor.floorplan_netatmo_alimentacion
+        availability: "{{ has_value('switch.alias_netatmo') }}"
+        state: "{{ is_state('switch.alias_netatmo', 'on') }}"

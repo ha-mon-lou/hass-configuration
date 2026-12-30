@@ -87,7 +87,7 @@ cards:
           secondary_info: last-changed
         - entity: switch.wifi_antela_regleta_02_socket_2
           secondary_info: last-changed
-        - entity: switch.wifi_antela_regleta_02_socket_3
+        - entity: switch.alias_netatmo
           secondary_info: last-changed
         - entity: switch.alias_luz_habitacion_2
           secondary_info: last-changed

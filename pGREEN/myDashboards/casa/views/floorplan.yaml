@@ -476,16 +476,16 @@ cards:
                             transition: fill 1s ease;
                           `;
                   tap_action: false
-                - entity: sensor.bms_pau_weight
+                - entity: sensor.pau_weight
                   tap_action: more-info
-                  element: sensor.bms_pau_weight
+                  element: sensor.pau_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state} kg
-                - entity: sensor.bms_ramon_weight
+                - entity: sensor.ramon_weight
                   tap_action: more-info
-                  element: sensor.bms_ramon_weight
+                  element: sensor.ramon_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
@@ -622,8 +622,8 @@ cards:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}º
-                - entity: switch.wifi_antela_regleta_01_socket_1
-                  element: switch.wifi_antela_regleta_01_socket_1
+                - entity: switch.alias_studiobricks_socket_1
+                  element: switch.alias_studiobricks_socket_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -634,9 +634,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_antela_regleta_01_socket_1
-                - entity: switch.wifi_antela_regleta_01_socket_2
-                  element: switch.wifi_antela_regleta_01_socket_2
+                        entidad: switch.alias_studiobricks_socket_1
+                - entity: switch.alias_aire_studiobricks
+                  element: switch.alias_aire_studiobricks
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -647,9 +647,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_antela_regleta_01_socket_2
-                - entity: switch.wifi_antela_regleta_01_socket_3
-                  element: switch.wifi_antela_regleta_01_socket_3
+                        entidad: switch.alias_aire_studiobricks
+                - entity: switch.alias_luz_studiobricks
+                  element: switch.alias_luz_studiobricks
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -660,9 +660,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_antela_regleta_01_socket_3
-                - entity: switch.wifi_antela_regleta_01_socket_4
-                  element: switch.wifi_antela_regleta_01_socket_4
+                        entidad: switch.alias_luz_studiobricks
+                - entity: switch.alias_studiobricks_socket_4
+                  element: switch.alias_studiobricks_socket_4
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -697,15 +697,15 @@ cards:
                       variables:
                         entidad: switch.wifi_antela_regleta_02_socket_2
                 - entity: switch.alias_netatmo
-                  element: switch.wifi_antela_regleta_02_socket_3
+                  element: switch.alias_netatmo
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: false  # Alimentación de Netatmo
-                - entity: switch.wifi_antela_regleta_02_socket_4
-                  element: switch.wifi_antela_regleta_02_socket_4
+                - entity: switch.alias_luz_habitacion_2
+                  element: switch.alias_luz_habitacion_2
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -717,7 +717,7 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_antela_regleta_02_socket_4
+                        entidad: switch.alias_luz_habitacion_2
                 - entity: switch.wifi_antela_regleta_02_usb
                   element: switch.wifi_antela_regleta_02_usb
                   state_action:
@@ -726,8 +726,8 @@ cards:
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
                   tap_action: false
-                - entity: switch.wifi_muvit_miosmp009_01_socket_1
-                  element: switch.wifi_muvit_miosmp009_01_socket_1
+                - entity: switch.alias_luz_audio
+                  element: switch.alias_luz_audio
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -738,9 +738,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_muvit_miosmp009_01_socket_1
-                - entity: switch.wifi_muvit_miosmp009_01_socket_2
-                  element: switch.wifi_muvit_miosmp009_01_socket_2
+                        entidad: switch.alias_luz_audio
+                - entity: switch.alias_ventilador_living_1
+                  element: switch.alias_ventilador_living_1
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -751,9 +751,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_muvit_miosmp009_01_socket_2
-                - entity: switch.wifi_muvit_miosmp009na_01_socket_1
-                  element: switch.wifi_muvit_miosmp009na_01_socket_1
+                        entidad: switch.alias_ventilador_living_1
+                - entity: switch.alias_lampara_ambiente
+                  element: switch.alias_lampara_ambiente
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -765,9 +765,9 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_muvit_miosmp009na_01_socket_1
-                - entity: switch.wifi_muvit_miosmp009na_01_socket_2
-                  element: switch.wifi_muvit_miosmp009na_01_socket_2
+                        entidad: switch.alias_lampara_ambiente
+                - entity: switch.alias_lampara_lectura
+                  element: switch.alias_lampara_lectura
                   state_action:
                     - action: call-service
                       service: floorplan.image_set
@@ -779,7 +779,7 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.wifi_muvit_miosmp009na_01_socket_2
+                        entidad: switch.alias_lampara_lectura
                 - entity: switch.alias_lavavajillas
                   element: switch.alias_lavavajillas
                   state_action:
@@ -800,18 +800,32 @@ cards:
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
                   tap_action: false
-                - entity: switch.wifi_meross_mss305_01
-                  element: switch.wifi_meross_mss305_01
+                - entity: switch.alias_lavanderia
+                  element: switch.alias_lavanderia
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                - entity: switch.wifi_meross_mss305_02
-                  element: switch.wifi_meross_mss305_02
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.alias_lavanderia
+                - entity: switch.alias_aire_acondicionado
+                  element: switch.alias_aire_acondicionado
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.alias_aire_acondicionado
                 - entity: lock.matter_yale_linus_01
                   element: cerrada
                   state_action:
@@ -996,8 +1010,8 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                                             
-                - entity: switch.zigbee_tuya_ts0012_01_left
-                  element: zigbee_tuya_ts0012_01_left
+                - entity: switch.alias_aire_extractor_bathroom_01
+                  element: switch.alias_aire_extractor_bathroom_01
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -1008,7 +1022,7 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: switch.zigbee_tuya_ts0012_01_left
+                        entidad: switch.alias_aire_extractor_bathroom_01
                 - entity: switch.zigbee_tuya_ts0012_01_right
                   element: zigbee_tuya_ts0012_01_right
                   state_action:
@@ -1036,8 +1050,8 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/occupancy/presence-${entity.state}.svg
-                - entity: light.ikea_tradfri_led_01
-                  element: light.ikea_tradfri_led_01
+                - entity: light.alias_luz_despacho
+                  element: light.alias_luz_despacho
                   state_action:
                     action: call-service
                     service: floorplan.image_set
@@ -1049,7 +1063,7 @@ cards:
                     service_data:
                       entity_id: script.floorplan_toggle
                       variables:
-                        entidad: light.ikea_tradfri_led_01
+                        entidad: light.alias_luz_despacho
                 - entity: light.zigbee_ikea_tradfri_group_01
                   element: light.zigbee_ikea_tradfri_group_01
                   state_action:

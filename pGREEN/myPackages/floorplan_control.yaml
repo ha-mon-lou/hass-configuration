@@ -1,0 +1,22 @@
+# Aplicar las etiquetas directamente a la entidad representada en el plano.
+script:
+  floorplan_toggle:
+    alias: FloorPlan · Alternar si la entidad permite control
+    mode: parallel
+    fields:
+      entidad:
+        required: true
+        selector:
+          entity:
+            domain: [switch, light, input_boolean]
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ entidad is defined and entidad is string
+             and entidad.split('.')[0] in ['switch', 'light', 'input_boolean']
+             and states(entidad) in ['on', 'off']
+             and entidad not in label_entities('watchdog')
+             and entidad not in label_entities('floorplan_solo_lectura') }}
+      - action: homeassistant.toggle
+        target:
+          entity_id: "{{ entidad }}"

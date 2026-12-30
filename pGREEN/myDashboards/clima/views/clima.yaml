@@ -2,7 +2,7 @@
 # Añadir a views en myDashboards/laboratorio/dashboard.yaml
 #   - !include views/clima.yaml
 title: Clima interior
-path: clima
+path: clima-interior
 icon: mdi:home-thermometer-outline
 type: panel
 cards:

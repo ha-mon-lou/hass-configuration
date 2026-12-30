@@ -1,0 +1,4 @@
+title: Configuraciones
+views:
+  - !include views/horarios_trvs.yaml
+  - !include views/settings.yaml

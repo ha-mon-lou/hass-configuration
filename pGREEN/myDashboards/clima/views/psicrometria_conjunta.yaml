@@ -90,7 +90,13 @@ cards:
             v.yr=[Math.max(0,Math.floor(Math.min(...hy)-0.6)),Math.ceil(Math.max(...hy)+0.6)];
             for(let h=20;h<=100;h+=10) v['rh'+h]=curve(...v.xr,h);
           };
+          v.storeT(xs,ys);
         }
+    - entity: sensor.humedad_exterior
+      internal: true
+      statistic: mean
+      period: hour
+      fn: $fn ({vars,xs,ys}) => vars.room('exterior',xs,ys)
     - entity: sensor.cfg_temperatura_living_1
       internal: true
       statistic: mean
@@ -160,7 +166,7 @@ cards:
       internal: true
       statistic: mean
       period: hour
-      fn: $fn ({vars,xs,ys}) => { vars.room('interior',xs,ys); vars.finish(); vars.room('exterior',[],[]); }
+      fn: $fn ({vars,xs,ys}) => { vars.room('interior',xs,ys); vars.finish(); }
     - entity: ''
       type: scatter
       mode: lines
@@ -432,6 +438,26 @@ cards:
         size: 6
         color: '#172337'
         opacity: $fn ({vars}) => vars.interior.trail.map(r=>r[3])
+    - entity: ''
+      type: scatter
+      mode: lines+markers
+      name: Exterior
+      x: $fn ({vars}) => vars.exterior.trail.map(r=>r[0])
+      y: $fn ({vars}) => vars.exterior.trail.map(r=>r[1])
+      showlegend: false
+      legendgroup: exterior
+      legendrank: 15
+      visible: legendonly
+      text: $fn ({vars}) => vars.exterior.trail.map(r=>r[2])
+      hovertemplate: <b>Exterior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
+      line:
+        width: 1
+        color: '#71809666'
+      connectgaps: false
+      marker:
+        size: 6
+        color: '#718096'
+        opacity: $fn ({vars}) => vars.exterior.trail.map(r=>r[3])
     - entity: ''
       type: scatter
       mode: markers

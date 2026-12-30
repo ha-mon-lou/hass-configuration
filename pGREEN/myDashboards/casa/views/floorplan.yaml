@@ -997,9 +997,9 @@ cards:
                         Math.min(100, Math.max(0, Math.round(raw / 10) * 10)) :
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
-                - entity: sensor.shelly_blu_button1_908f_battery
+                - entity: sensor.bthome_sensor_908f_battery
                   tap_action: more-info
-                  element: sensor.shelly_blu_button1_908f_battery
+                  element: sensor.bthome_sensor_908f_battery
                   state_action:
                     - action: call-service
                       service: floorplan.image_set

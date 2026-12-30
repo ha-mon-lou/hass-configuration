@@ -15,7 +15,10 @@ cards:
               console_log_level: info
               defaults:
                 hover_action: hover-info
-                tap_action: more-info
+                # Las nuevas tomas quedan en solo lectura por defecto.
+                tap_action: false
+                hold_action: false
+                double_tap_action: false
               rules:
                 - entity: switch.alias_caldera
                   element: switch.alias_caldera
@@ -30,6 +33,7 @@ cards:
                         opacity: ${["on", "off"].includes(entity.state) ? 1 : 0.55};
                         transition: color 0.5s ease, filter 0.5s ease;
                 - entity: climate.termostato_virtual
+                  tap_action: more-info
                   elements:
                     - radiador_habitacion_2
                     - radiador_bathroom_1
@@ -66,6 +70,7 @@ cards:
                             `;
                           }
                 - entity: climate.zigbee_sonoff_trvzb_01
+                  tap_action: more-info
                   element: climate.zigbee_sonoff_trvzb_01
                   state_action:
                     - action: call-service
@@ -118,6 +123,7 @@ cards:
                             transition: fill 0.5s ease;
                           `;
                 - entity: climate.zigbee_sonoff_trvzb_02
+                  tap_action: more-info
                   element: climate.zigbee_sonoff_trvzb_02
                   state_action:
                     - action: call-service
@@ -170,6 +176,7 @@ cards:
                             transition: fill 0.5s ease;
                           `;
                 - entity: climate.zigbee_sonoff_trvzb_03
+                  tap_action: more-info
                   element: climate.zigbee_sonoff_trvzb_03
                   state_action:
                     - action: call-service
@@ -222,6 +229,7 @@ cards:
                             transition: fill 0.5s ease;
                           `;
                 - entity: climate.zigbee_sonoff_trvzb_04
+                  tap_action: more-info
                   element: climate.zigbee_sonoff_trvzb_04
                   state_action:
                     - action: call-service
@@ -274,6 +282,7 @@ cards:
                             transition: fill 0.5s ease;
                           `;
                 - entity: input_number.nivel_sensacion_termica_ideal
+                  tap_action: more-info
                   element: puerta-test
                   state_action:
                     - action: call-service
@@ -289,6 +298,7 @@ cards:
                             transform: rotate(${rotation}deg);
                           `;
                 - entity: climate.aire_acondicionado_virtual
+                  tap_action: more-info
                   element: climate.aire_acondicionado_virtual
                   state_action:
                     action: call-service
@@ -304,7 +314,13 @@ cards:
                       service: floorplan.class_set
                       service_data:
                         class: '${(entity.state === "on") ? "spinning" : ""}'
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: input_boolean.ventilador_despacho
                 - entity: input_boolean.ventilador_habitacion
                   element: input_boolean.ventilador_habitacion
                   state_action:
@@ -315,7 +331,13 @@ cards:
                       service: floorplan.class_set
                       service_data:
                         class: '${(entity.state === "on") ? "spinning" : ""}'
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: input_boolean.ventilador_habitacion
                 - entity: input_boolean.ventilador_equation
                   element: input_boolean.ventilador_equation
                   state_action:
@@ -327,7 +349,13 @@ cards:
                       service: floorplan.class_set
                       service_data:
                         class: '${(entity.state === "on") ? "spinning" : ""}'
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: input_boolean.ventilador_equation
                 - entity: switch.alias_pinguino
                   element: switch.alias_pinguino
                   state_action:
@@ -339,20 +367,29 @@ cards:
                       service: floorplan.class_set
                       service_data:
                         class: '${(entity.state === "on") ? "spinning" : ""}'
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.alias_pinguino
                 - entity: sensor.cfg_temperatura_bathroom_1
+                  tap_action: more-info
                   element: sensor.cfg_temperatura_bathroom_1
                   state_action:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: ${entity.state}º
                 - entity: sensor.cfg_humedad_bathroom_1
+                  tap_action: more-info
                   element: sensor.cfg_humedad_bathroom_1
                   state_action:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: ${entity.state}%
                 - entity: sensor.temperatura_exterior
+                  tap_action: more-info
                   element: sensor.temperatura_exterior
                   state_action:
                     - action: call-service
@@ -360,6 +397,7 @@ cards:
                       service_data: >-
                         ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) ? Number(entity.state).toFixed(1) + '°' : '–°'}
                 - entity: sensor.humedad_exterior
+                  tap_action: more-info
                   element: sensor.humedad_exterior
                   state_action:
                     - action: call-service
@@ -395,6 +433,7 @@ cards:
                           `;
                   tap_action: false
                 - entity: sensor.temperatura_interior
+                  tap_action: more-info
                   element: sensor.temperatura_interior
                   state_action:
                     - action: call-service
@@ -402,6 +441,7 @@ cards:
                       service_data: >-
                         ${entity.state.trim() !== '' && Number.isFinite(Number(entity.state)) ? Number(entity.state).toFixed(1) + '°' : '–°'}
                 - entity: sensor.humedad_interior
+                  tap_action: more-info
                   element: sensor.humedad_interior
                   state_action:
                     - action: call-service
@@ -437,30 +477,35 @@ cards:
                           `;
                   tap_action: false
                 - entity: sensor.bms_pau_weight
+                  tap_action: more-info
                   element: sensor.bms_pau_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state} kg
                 - entity: sensor.bms_ramon_weight
+                  tap_action: more-info
                   element: sensor.bms_ramon_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state} kg
                 - entity: sensor.um_pasitos
+                  tap_action: more-info
                   element: sensor.um_pasitos
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}
                 - entity: sensor.netatmo_coach_carbon_dioxide
+                  tap_action: more-info
                   element: sensor.netatmo_coach_carbon_dioxide
                   state_action:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: ${entity.state} ppm
                 - entity: sensor.netatmo_coach_carbon_dioxide
+                  tap_action: more-info
                   element: sensor.netatmo_coach_carbon_dioxide.fondo
                   state_action:
                     - action: call-service
@@ -488,12 +533,14 @@ cards:
                             transition: fill 1s ease;
                           `;
                 - entity: sensor.zigbee_heiman_hs3aq_01_co2
+                  tap_action: more-info
                   element: sensor.zigbee_heiman_hs3aq_01_co2
                   state_action:
                     - action: call-service
                       service: floorplan.text_set
                       service_data: ${entity.state} ppm
                 - entity: sensor.zigbee_heiman_hs3aq_01_co2
+                  tap_action: more-info
                   element: sensor.zigbee_heiman_hs3aq_01_co2.fondo
                   state_action:
                     - action: call-service
@@ -521,6 +568,7 @@ cards:
                             transition: fill 1s ease;
                           `;
                 - entity: climate.ventilador_habitacion_01
+                  tap_action: more-info
                   element: climate.ventilador_habitacion_01
                   state_action:
                     action: call-service
@@ -532,32 +580,43 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: light.alias_luz_habitacion_1
                 - entity: sensor.cfg_sensacion_termica_habitacion_1
+                  tap_action: more-info
                   element: sensor.cfg_sensacion_termica_habitacion_1
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}º
                 - entity: sensor.cfg_sensacion_termica_habitacion_2
+                  tap_action: more-info
                   element: sensor.cfg_sensacion_termica_habitacion_2
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}º
                 - entity: sensor.cfg_sensacion_termica_despacho
+                  tap_action: more-info
                   element: sensor.cfg_sensacion_termica_despacho
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}º
                 - entity: sensor.cfg_sensacion_termica_living_1
+                  tap_action: more-info
                   element: sensor.cfg_sensacion_termica_living_1
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state}º
                 - entity: sensor.cfg_sensacion_termica_living_2
+                  tap_action: more-info
                   element: sensor.cfg_sensacion_termica_living_2
                   state_action:
                     action: call-service
@@ -569,21 +628,39 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_01_socket_1
                 - entity: switch.wifi_antela_regleta_01_socket_2
                   element: switch.wifi_antela_regleta_01_socket_2
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_01_socket_2
                 - entity: switch.wifi_antela_regleta_01_socket_3
                   element: switch.wifi_antela_regleta_01_socket_3
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_01_socket_3
                 - entity: switch.wifi_antela_regleta_01_socket_4
                   element: switch.wifi_antela_regleta_01_socket_4
                   state_action:
@@ -598,7 +675,13 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_02_socket_1
                 - entity: switch.wifi_antela_regleta_02_socket_2
                   element: switch.wifi_antela_regleta_02_socket_2
                   state_action:
@@ -606,7 +689,13 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_02_socket_2
                 - entity: switch.wifi_antela_regleta_02_socket_3
                   element: switch.wifi_antela_regleta_02_socket_3
                   state_action:
@@ -614,7 +703,7 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action: false  # Alimentación de Netatmo
                 - entity: switch.wifi_antela_regleta_02_socket_4
                   element: switch.wifi_antela_regleta_02_socket_4
                   state_action:
@@ -622,7 +711,13 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_antela_regleta_02_socket_4
                 - entity: switch.wifi_antela_regleta_02_usb
                   element: switch.wifi_antela_regleta_02_usb
                   state_action:
@@ -637,14 +732,26 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_muvit_miosmp009_01_socket_1
                 - entity: switch.wifi_muvit_miosmp009_01_socket_2
                   element: switch.wifi_muvit_miosmp009_01_socket_2
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_muvit_miosmp009_01_socket_2
                 - entity: switch.wifi_muvit_miosmp009na_01_socket_1
                   element: switch.wifi_muvit_miosmp009na_01_socket_1
                   state_action:
@@ -652,7 +759,13 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_muvit_miosmp009na_01_socket_1
                 - entity: switch.wifi_muvit_miosmp009na_01_socket_2
                   element: switch.wifi_muvit_miosmp009na_01_socket_2
                   state_action:
@@ -660,14 +773,26 @@ cards:
                       service: floorplan.image_set
                       service_data: >-
                         /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.wifi_muvit_miosmp009na_01_socket_2
                 - entity: switch.alias_lavavajillas
                   element: switch.alias_lavavajillas
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.alias_lavavajillas
                 - entity: switch.alias_frigorifico
                   element: switch.alias_frigorifico
                   state_action:
@@ -714,6 +839,7 @@ cards:
                         ease" : "" };                      
                   tap_action: toggle
                 - entity: climate.aire_acondicionado_virtual
+                  tap_action: more-info
                   element: compresor.aire
                   state_action:
                     - action: call-service
@@ -726,6 +852,7 @@ cards:
                           transition: ${ entity.state === "cool" ? "fill 5s
                           ease" : "" };                      
                 - entity: sensor.puerta_principal_battery
+                  tap_action: more-info
                   element: sensor.puerta_principal_battery
                   state_action:
                     - action: call-service
@@ -737,6 +864,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_snzb02p_01_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_snzb02p_01_battery
                   state_action:
                     - action: call-service
@@ -748,6 +876,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_snzb02p_02_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_snzb02p_02_battery
                   state_action:
                     - action: call-service
@@ -759,6 +888,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.shelly_blu_5480_battery
+                  tap_action: more-info
                   element: sensor.shelly_blu_5480_battery
                   state_action:
                     - action: call-service
@@ -770,6 +900,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.ble_switchbot_thermohygrometer_5427_battery
+                  tap_action: more-info
                   element: sensor.ble_switchbot_thermohygrometer_5427_battery
                   state_action:
                     - action: call-service
@@ -781,6 +912,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_01_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_trvzb_01_battery
                   state_action:
                     - action: call-service
@@ -792,6 +924,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_02_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_trvzb_02_battery
                   state_action:
                     - action: call-service
@@ -803,6 +936,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_03_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_trvzb_03_battery
                   state_action:
                     - action: call-service
@@ -814,6 +948,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_trvzb_04_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_trvzb_04_battery
                   state_action:
                     - action: call-service
@@ -825,6 +960,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_sonoff_snzb02_01_battery
+                  tap_action: more-info
                   element: sensor.zigbee_sonoff_snzb02_01_battery
                   state_action:
                     - action: call-service
@@ -836,6 +972,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.zigbee_scene_switch_01_battery
+                  tap_action: more-info
                   element: sensor.zigbee_scene_switch_01_battery
                   state_action:
                     - action: call-service
@@ -847,6 +984,7 @@ cards:
                         'unavailable'; return
                         `/local/floorplan/assets/battery/battery-level-${level}.svg`;
                 - entity: sensor.shelly_blu_button1_908f_battery
+                  tap_action: more-info
                   element: sensor.shelly_blu_button1_908f_battery
                   state_action:
                     - action: call-service
@@ -864,21 +1002,35 @@ cards:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/switch/switch-circle-${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.zigbee_tuya_ts0012_01_left
                 - entity: switch.zigbee_tuya_ts0012_01_right
                   element: zigbee_tuya_ts0012_01_right
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/switch/switch-circle-${entity.state}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: switch.zigbee_tuya_ts0012_01_right
                 - entity: binary_sensor.wifi_wenzhi_radar_01_occupancy
+                  tap_action: more-info
                   element: binary_sensor.wifi_wenzhi_radar_01_occupancy
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/occupancy/presence-${entity.state}.svg
                 - entity: binary_sensor.wifi_wenzhi_radar_02_occupancy
+                  tap_action: more-info
                   element: binary_sensor.wifi_wenzhi_radar_02_occupancy
                   state_action:
                     action: call-service
@@ -891,7 +1043,13 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: light.ikea_tradfri_led_01
                 - entity: light.zigbee_ikea_tradfri_group_01
                   element: light.zigbee_ikea_tradfri_group_01
                   state_action:
@@ -899,4 +1057,10 @@ cards:
                     service: floorplan.image_set
                     service_data: >-
                       /local/floorplan/assets/light/light_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
-                  tap_action: toggle
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.floorplan_toggle
+                      variables:
+                        entidad: light.zigbee_ikea_tradfri_group_01

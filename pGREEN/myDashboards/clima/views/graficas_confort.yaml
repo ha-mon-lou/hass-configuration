@@ -1,5 +1,5 @@
-title: Clima
-path: clima
+title: Graficas confort
+path: graficas-confort
 icon: mdi:thermometer-water
 cards:
 - type: custom:tabbed-card

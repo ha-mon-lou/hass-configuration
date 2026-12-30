@@ -7,10 +7,7 @@ decluttering_templates:
 views:
   - !include views/floorplan.yaml
   - !include views/radiadores.yaml
-  - !include views/horarios_trvs.yaml
   - !include views/extractor.yaml
   - !include views/ventiladores.yaml
   - !include views/estancias.yaml
-  - !include views/clima.yaml
   - !include views/leak.yaml
-  - !include views/settings.yaml

@@ -1,5 +1,5 @@
 # GREEN · Netatmo Home Coach
-# Etiquetar SOLO la entidad de la toma con watchdog y floorplan_solo_lectura.
+# Etiquetar switch.alias_netatmo con watchdog y floorplan_solo_lectura.
 # Sin initial para conservar los bloqueos tras reiniciar. Habilitar una vez.
 input_boolean:
   watchdog_netatmo:
@@ -30,13 +30,13 @@ automation:
           {{ is_state('input_boolean.watchdog_netatmo', 'on')
              and is_state('input_boolean.watchdog_netatmo_ciclo_realizado', 'off')
              and is_state('input_boolean.watchdog_netatmo_reponer', 'off')
-             and is_state('switch.wifi_antela_regleta_02_socket_3', 'on')
+             and is_state('switch.alias_netatmo', 'on')
              and is_state('binary_sensor.watchdog_netatmo_sin_datos', 'on') }}
         for: "00:30:00"
     conditions:
       - condition: template
         value_template: >-
-          {{ 'switch.wifi_antela_regleta_02_socket_3' in label_entities('watchdog') }}
+          {{ 'switch.alias_netatmo' in label_entities('watchdog') }}
     actions:
       - action: input_boolean.turn_on
         target:
@@ -52,12 +52,12 @@ automation:
             la red y la integración. No se repetirá hasta recuperar datos estables.
       - action: switch.turn_off
         target:
-          entity_id: switch.wifi_antela_regleta_02_socket_3
+          entity_id: switch.alias_netatmo
         continue_on_error: true
       - delay: "00:00:15"
       - action: switch.turn_on
         target:
-          entity_id: switch.wifi_antela_regleta_02_socket_3
+          entity_id: switch.alias_netatmo
 
   # Independiente del permiso de corte. Reintenta incluso tras reiniciar HA.
   - id: watchdog_netatmo_reposicion
@@ -74,7 +74,7 @@ automation:
     actions:
       - if:
           - condition: state
-            entity_id: switch.wifi_antela_regleta_02_socket_3
+            entity_id: switch.alias_netatmo
             state: "on"
         then:
           - action: input_boolean.turn_off
@@ -83,7 +83,7 @@ automation:
         else:
           - action: switch.turn_on
             target:
-              entity_id: switch.wifi_antela_regleta_02_socket_3
+              entity_id: switch.alias_netatmo
 
   - id: watchdog_netatmo_rearme
     alias: "Netatmo · Rearmar tras recuperar ambas lecturas"
@@ -92,7 +92,7 @@ automation:
         value_template: >-
           {{ is_state('input_boolean.watchdog_netatmo_ciclo_realizado', 'on')
              and is_state('input_boolean.watchdog_netatmo_reponer', 'off')
-             and is_state('switch.wifi_antela_regleta_02_socket_3', 'on')
+             and is_state('switch.alias_netatmo', 'on')
              and is_number(states('sensor.netatmo_coach_carbon_dioxide'))
              and is_number(states('sensor.netatmo_coach_noise')) }}
         for: "00:10:00"

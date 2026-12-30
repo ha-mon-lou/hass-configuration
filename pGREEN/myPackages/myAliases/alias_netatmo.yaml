@@ -1,0 +1,6 @@
+switch:
+  - platform: group
+    name: "Alias Netatmo"
+    unique_id: "alias_netatmo"
+    entities:
+      - switch.wifi_antela_regleta_02_socket_3

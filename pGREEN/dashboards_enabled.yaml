@@ -23,6 +23,12 @@ dashboard-salud:
   icon: mdi:heart-pulse
   show_in_sidebar: true
   filename: pGREEN/myDashboards/salud/dashboard.yaml
+dashboard-pau:
+  mode: yaml
+  title: Pau
+  icon: mdi:account-settings
+  show_in_sidebar: true
+  filename: pGREEN/myDashboards/pau/dashboard.yaml
 dashboard-clima:
   mode: yaml
   title: Clima
@@ -31,7 +37,7 @@ dashboard-clima:
   filename: pGREEN/myDashboards/clima/dashboard.yaml
 dashboard-configuraciones:
   mode: yaml
-  title: configuraciones
+  title: Configuraciones
   icon: mdi:account-settings-outline
   show_in_sidebar: true
   filename: pGREEN/myDashboards/configuraciones/dashboard.yaml

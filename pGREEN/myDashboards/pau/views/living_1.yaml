@@ -1,0 +1,59 @@
+# Laboratorio · Yale Linus Matter · Diagnóstico.
+title: Living 1
+path: living-1
+icon: mdi:microphone-settings
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+        - type: entities
+          state_color: true
+          title: studioBricks
+          show_header_toggle: false
+          entities:
+          - entity: switch.alias_ventilador_living_1
+            name: Ventilador Living 1
+          - entity: switch.alias_luz_audio
+            name: Luz & Audio piano y PC
+          - entity: switch.alias_luz_studiobricks
+          - entity: switch.alias_aire_studiobricks
+            card_mod:
+              style: |
+                :host {
+                  pointer-events: none;
+                  interactivity: inert;
+                  opacity: 0.45;
+                }          
+          - entity: switch.alias_studiobricks_socket_1
+            card_mod:
+              style: |
+                :host {
+                  pointer-events: none;
+                  interactivity: inert;
+                  opacity: 0.45;
+                }          
+          - entity: switch.alias_studiobricks_usb
+            card_mod:
+                style: |
+                  :host {
+                    pointer-events: none;
+                    interactivity: inert;
+                    opacity: 0.45;
+                  }          
+
+        - type: entities
+          state_color: true
+          title: Luces
+          show_header_toggle: true
+          entities:
+          - entity: switch.alias_lampara_ambiente
+          - entity: switch.alias_lampara_lectura
+        - type: entities
+          state_color: true
+          title: Habitación
+          show_header_toggle: true
+          entities:
+          - entity: light.alias_luz_habitacion_1
+
+

@@ -1,0 +1,3 @@
+title: Pau
+views:
+  - !include views/living_1.yaml

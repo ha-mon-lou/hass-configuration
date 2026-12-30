@@ -3,9 +3,9 @@ switch:
     name: Alias Lavanderia
     unique_id: alias_lavanderia
     entities:
-      - switch.alias_lavanderia
+      - switch.wifi_meross_mss305_01
   - platform: group
     name: Alias Aire Acondicionado
     unique_id: alias_aire_acondicionado
     entities:
-      - switch.alias_aire_acondicionado
+      - switch.wifi_meross_mss305_02

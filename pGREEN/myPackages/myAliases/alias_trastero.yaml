@@ -1,0 +1,11 @@
+switch:
+  - platform: group
+    name: Alias Lavanderia
+    unique_id: alias_lavanderia
+    entities:
+      - switch.alias_lavanderia
+  - platform: group
+    name: Alias Aire Acondicionado
+    unique_id: alias_aire_acondicionado
+    entities:
+      - switch.alias_aire_acondicionado

@@ -32,7 +32,7 @@ sections:
         filter:
           include:
             - options: {}
-              entity_id: sensor.bms_ramon*
+              entity_id: sensor.ramon*
         sort:
           method: name
   - type: grid

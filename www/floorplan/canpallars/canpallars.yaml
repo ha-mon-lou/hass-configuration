@@ -195,14 +195,14 @@ views:
                                 transition: fill 1s ease;
                               `;
                       tap_action: false
-                    - entity: sensor.bms_pau_weight
-                      element: sensor.bms_pau_weight
+                    - entity: sensor.pau_weight
+                      element: sensor.pau_weight
                       state_action:
                         action: call-service
                         service: floorplan.text_set
                         service_data: ${entity.state} kg
-                    - entity: sensor.bms_ramon_weight
-                      element: sensor.bms_ramon_weight
+                    - entity: sensor.ramon_weight
+                      element: sensor.ramon_weight
                       state_action:
                         action: call-service
                         service: floorplan.text_set

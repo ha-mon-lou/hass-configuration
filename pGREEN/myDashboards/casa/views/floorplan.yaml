@@ -476,16 +476,16 @@ cards:
                             transition: fill 1s ease;
                           `;
                   tap_action: false
-                - entity: sensor.bms_pau_weight
+                - entity: sensor.pau_weight
                   tap_action: more-info
-                  element: sensor.bms_pau_weight
+                  element: sensor.pau_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
                     service_data: ${entity.state} kg
-                - entity: sensor.bms_ramon_weight
+                - entity: sensor.ramon_weight
                   tap_action: more-info
-                  element: sensor.bms_ramon_weight
+                  element: sensor.ramon_weight
                   state_action:
                     action: call-service
                     service: floorplan.text_set
@@ -800,14 +800,14 @@ cards:
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
                   tap_action: false
-                - entity: switch.wifi_meross_mss305_01
-                  element: switch.wifi_meross_mss305_01
+                - entity: switch.alias_lavanderia
+                  element: switch.alias_lavanderia
                   state_action:
                     action: call-service
                     service: floorplan.image_set
                     service_data: /local/floorplan/assets/socket/socket_${entity.state}.svg
-                - entity: switch.wifi_meross_mss305_02
-                  element: switch.wifi_meross_mss305_02
+                - entity: switch.alias_aire_acondicionado
+                  element: switch.alias_aire_acondicionado
                   state_action:
                     action: call-service
                     service: floorplan.image_set

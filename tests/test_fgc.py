@@ -83,6 +83,8 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                     hass.states.get(key).attributes["latitude"], 41.51149
                 )
                 state = hass.states.get(key)
+                self.assertEqual(state.attributes["previous_sample"]["station"], "SQ")
+                self.assertEqual(state.attributes["sample_interval"], 60)
                 self.assertEqual(state.name, "SAB · S2 · 1f2cc5fd0372")
                 self.assertEqual(state.attributes["entity_picture"], "/local/fgc/SAB.svg")
                 fetch.side_effect = TimeoutError()

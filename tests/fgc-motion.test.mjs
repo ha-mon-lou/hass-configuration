@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { track, replay } from "../www/fgc/motion.js";
+const net = JSON.parse(
+  readFileSync(new URL("../www/fgc/network.json", import.meta.url)),
+);
+test("One point per station and bidirectional GTFS tracks", () => {
+  assert.equal(Object.keys(net.stations).length, 37);
+  for (const s of Object.values(net.stations)) {
+    for (const line of s.lines)
+      for (const dir of ["A", "D"]) {
+        const d = track(net.paths[line + dir]).project(s.point).error;
+        assert.ok(d < 180, s.name + " " + line + dir + " " + d);
+      }
+  }
+});
+test("Follow a bend, stop at destination and reject stale or reversed segments", () => {
+  const start = [41, 2],
+    bend = [41.001, 2],
+    end = [41.001, 2.001];
+  const routes = { S2A: track([start, bend, end]) };
+  const a = {
+    lin: "S2",
+    dir: "A",
+    desti: "PN",
+    latitude: end[0],
+    longitude: end[1],
+    previous_sample: {
+      direction: "A",
+      destination: "PN",
+      point: start,
+      time: 30,
+    },
+    sample_time: 60,
+    sample_interval: 30,
+  };
+  const move = replay(a, net, routes);
+  assert.deepEqual(move(60), start);
+  assert.equal(move(75)[1], 2);
+  assert.deepEqual(move(100), end);
+  assert.deepEqual(replay({ ...a, sample_time: 120 }, net, routes)(120), end);
+  assert.deepEqual(replay({ ...a, desti: "PC" }, net, routes)(60), end);
+  assert.deepEqual(
+    replay(
+      {
+        ...a,
+        estacionat_a: "SQ",
+        previous_sample: { ...a.previous_sample, station: "SQ" },
+      },
+      net,
+      routes,
+    )(65),
+    net.stations.SQ.point,
+  );
+});

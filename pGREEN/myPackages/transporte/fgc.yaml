@@ -1,0 +1,9 @@
+fgc:
+  scan_interval: 60
+  lines:
+    - S2
+
+recorder:
+  exclude:
+    entity_globs:
+      - geo_location.fgc_*

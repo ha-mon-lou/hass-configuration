@@ -1,0 +1,47 @@
+# Convención: la zona «Condis Express» usa la lista todo.condis_express.
+automation:
+  - id: recordatorios_espaciales
+    alias: Recordatorios espaciales
+    description: Avisa a Ramón al entrar en una zona con tareas pendientes.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: device_tracker.samsung_green
+        # Ignorar cambios de atributos GPS dentro de la misma zona.
+        to: null
+
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state is not none and
+             trigger.to_state.state not in ['home', 'not_home', 'unknown', 'unavailable'] }}
+
+    actions:
+      - variables:
+          zona: "{{ trigger.to_state.state }}"
+          lista: "{{ 'todo.' ~ (trigger.to_state.state | slugify) }}"
+
+      - condition: template
+        value_template: "{{ has_value(lista) }}"
+
+      - action: todo.get_items
+        target:
+          entity_id: "{{ lista }}"
+        data:
+          status:
+            - needs_action
+        response_variable: tareas
+
+      - variables:
+          pendientes: "{{ tareas.get(lista, {}).get('items', []) }}"
+
+      - condition: template
+        value_template: "{{ pendientes | count > 0 }}"
+
+      - action: script.notifica_alerta_movil
+        data:
+          title: "📍 {{ zona }}"
+          message: |-
+            {% for tarea in pendientes -%}
+            • {{ tarea.summary }}
+            {% endfor -%}

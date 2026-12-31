@@ -95,7 +95,7 @@ export function buffered(a, network, tracks) {
     const dt = s.time - prev.time;
     const valid =
       dt > 0 &&
-      dt <= DELAY + 5 &&
+      dt <= 2 * DELAY + 5 &&
       s.direction === prev.direction &&
       s.destination === prev.destination &&
       s.direction === a.dir &&
@@ -114,7 +114,14 @@ export function buffered(a, network, tracks) {
       network,
       tracks,
     );
-    return { start: prev.time, end: s.time, move: (t) => move(t + dt) };
+    // A late arrival finds the marker waiting at the previous endpoint.
+    // Play the entire segment from there, finishing on the normal timeline.
+    const duration = Math.min(dt, DELAY);
+    const start = s.time - duration;
+    return {
+      end: s.time,
+      move: (t) => move(s.time + (Math.max(0, t - start) * dt) / duration),
+    };
   });
   // A reversal starts a fresh trajectory. Never replay the old direction.
   const first = segments.lastIndexOf(null) + 1;

@@ -64,11 +64,24 @@ class TrainMarker(GeolocationEvent):
         self._attr_extra_state_attributes = {
             **train.attributes,
             "sample_time": stamp,
+            "last_poll_ok": stamp,
+            "poll_failures": 0,
             "sample_interval": self.interval,
             "previous_sample": self.history[-1] if self.history else None,
             "motion_samples": [*self.history, sample],
         }
         self.history = [*self.history[-4:], sample]
+
+
+    def report_poll(self, stamp, failures, train=None):
+        """Refresh connectivity without advancing the playback clock."""
+        attrs = dict(self._attr_extra_state_attributes)
+        attrs["poll_failures"] = failures
+        if not failures:
+            attrs["last_poll_ok"] = stamp
+            attrs.update(train.attributes)
+        self._attr_extra_state_attributes = attrs
+        self.async_write_ha_state()
 
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
@@ -93,6 +106,8 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
                 if failures == 1:
                     _LOGGER.warning("Geotren unavailable: %s", err)
                 if failures < 3:
+                    for marker in markers.values():
+                        marker.report_poll(time(), failures)
                     return
                 trains = {}
             else:
@@ -108,6 +123,9 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
                 for key, t in trains.items()
             }
             if snapshot == last_snapshot:
+                stamp = round(time(), 3)
+                for key, marker in markers.items():
+                    marker.report_poll(stamp, 0, trains[key])
                 return
             last_snapshot = snapshot
 

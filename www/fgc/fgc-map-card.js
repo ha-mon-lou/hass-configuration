@@ -72,22 +72,41 @@ class FgcMapCard extends HTMLElement {
       header{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap;font-size:14px}
       output{font-size:13px;color:var(--secondary-text-color)}
       button{margin-left:auto;border:1px solid currentColor;border-radius:20px;padding:5px 12px;background:none;color:var(--primary-color);cursor:pointer}
-      #map{flex:1;min-height:220px;isolation:isolate}
+      #map{flex:1;min-height:220px;isolation:isolate;background:#eef3f6}
       .stop{font:bold 12px sans-serif;padding:2px 5px}
       .train{filter:drop-shadow(0 1px 2px #0006);border-radius:50%;box-shadow:0 0 0 1px white}
       #map.close img.train{width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
     </style>
-    <div class="wrap"><header><b>Barcelona–Vallès</b><output></output><button>Ver red</button></header>
+    <div class="wrap"><header><b>Barcelona–Vallès</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
     <div id="map"></div></div>`;
     const style = document.createElement("style");
     style.textContent = css;
     el.prepend(style);
     this.status = el.querySelector("output");
     const map = (this.map = L.map(el.querySelector("#map"), { maxZoom: 19 }));
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://dadesobertes.fgc.cat/">FGC Geotren / GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
-    }).addTo(map);
+    map.attributionControl.addAttribution(
+      '<a href="https://dadesobertes.fgc.cat/">FGC Geotren / GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+    );
+    const base = L.tileLayer(
+      "https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        attribution:
+          '<a href="https://www.icgc.cat/">© ICGC</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
+      },
+    );
+    // Keep the local railway layers visible even if the basemap is unavailable.
+    let errors = 0;
+    base.on("loading", () => { errors = 0; });
+    base.on("tileerror", ({ tile }) => {
+      tile.style.visibility = "hidden";
+      if (++errors >= 3 && map.hasLayer(base)) {
+        el.querySelector("small").hidden = false;
+        base.remove();
+      }
+    });
+    base.addTo(map);
     const stops = Object.values(network.stations);
     const fit = () =>
       map.fitBounds(

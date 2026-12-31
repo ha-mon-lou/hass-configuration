@@ -87,6 +87,10 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(state.attributes["sample_interval"], 60)
                 self.assertEqual(state.name, "SAB · S2 · 1f2cc5fd0372")
                 self.assertEqual(state.attributes["entity_picture"], "/local/fgc/SAB.svg")
+                samples = state.attributes["motion_samples"]
+                self.assertEqual(len(samples), 2)
+                await refresh()
+                self.assertEqual(hass.states.get(key).attributes["motion_samples"], samples)
                 fetch.side_effect = TimeoutError()
                 await refresh()
                 self.assertIsNotNone(hass.states.get(key))

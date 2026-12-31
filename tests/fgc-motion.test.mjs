@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { track, replay } from "../www/fgc/motion.js";
+import { track, replay, buffered } from "../www/fgc/motion.js";
 const net = JSON.parse(
   readFileSync(new URL("../www/fgc/network.json", import.meta.url)),
 );
@@ -53,4 +53,30 @@ test("Follow a bend, stop at destination and reject stale or reversed segments",
     )(65),
     net.stations.SQ.point,
   );
+});
+
+test("A 1726 m update is played over its timeline, even when the next point arrives", () => {
+  const a = { lin: "S2", dir: "A", desti: "PN" };
+  const start = [41, 2],
+    end = [41.01554, 2],
+    last = [41.019, 2];
+  const routes = { S2A: track([start, end, last]) };
+  const sample = (point, time) => ({
+    point,
+    time,
+    direction: "A",
+    destination: "PN",
+  });
+  a.motion_samples = [sample(start, 0), sample(end, 90)];
+  const first = buffered(a, net, routes);
+  assert.deepEqual(first(90), start);
+  assert.ok(first(135)[0] > 41.007 && first(135)[0] < 41.008);
+  a.motion_samples.push(sample(last, 120));
+  const second = buffered(a, net, routes);
+  assert.deepEqual(first(135), second(135));
+  assert.deepEqual(second(180), end);
+  assert.deepEqual(second(260), last);
+  a.motion_samples = [sample(start, 0), sample(end, 30)];
+  const quick = buffered(a, net, routes);
+  assert.ok(quick(105)[0] > 41.007 && quick(105)[0] < 41.008);
 });

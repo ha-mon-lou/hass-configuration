@@ -62,7 +62,7 @@ export function replay(a, network, tracks) {
   if (
     Math.max(from.error, to.error) > 180 ||
     delta < 0 ||
-    delta > dt * 45 + 100
+    delta > Math.max(60, dt) * 45 + 100
   )
     return hold;
   // Blend the small offset between platform coordinates and the GTFS shape.
@@ -80,5 +80,51 @@ export function replay(a, network, tracks) {
       (v, i) =>
         v + (start[i] - p[i]) * left * (1 - t) + (end[i] - q[i]) * right * t,
     );
+  };
+}
+
+// Play received GTFS segments on one timeline, independent of the poll cadence.
+export const DELAY = 90;
+export function buffered(a, network, tracks) {
+  const samples = a.motion_samples;
+  if (!samples?.length) return replay(a, network, tracks);
+  const position = (s) => network.stations[s.station]?.point ?? s.point;
+  const last = samples.at(-1);
+  const segments = samples.slice(1).map((s, i) => {
+    const prev = samples[i];
+    const dt = s.time - prev.time;
+    const valid =
+      dt > 0 &&
+      dt <= DELAY + 5 &&
+      s.direction === prev.direction &&
+      s.destination === prev.destination &&
+      s.direction === a.dir &&
+      s.destination === a.desti;
+    if (!valid) return null;
+    const move = replay(
+      {
+        ...a,
+        previous_sample: prev,
+        sample_time: s.time,
+        sample_interval: dt,
+        latitude: s.point[0],
+        longitude: s.point[1],
+        estacionat_a: s.station,
+      },
+      network,
+      tracks,
+    );
+    return { start: prev.time, end: s.time, move: (t) => move(t + dt) };
+  });
+  // A reversal starts a fresh trajectory. Never replay the old direction.
+  const first = segments.lastIndexOf(null) + 1;
+  return (now) => {
+    const t = now - DELAY;
+    if (t <= samples[first].time) return position(samples[first]);
+    for (let i = first; i < segments.length; i++) {
+      const segment = segments[i];
+      if (t <= segment.end) return segment.move(t);
+    }
+    return position(last);
   };
 }

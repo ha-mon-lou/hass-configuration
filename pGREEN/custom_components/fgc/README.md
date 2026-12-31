@@ -36,6 +36,8 @@ Geotren se consulta una vez cada 30 segundos para las cinco líneas. Las respues
 
 Al cambiar de destino, superar 185 s entre muestras o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
 
+En la tarjeta v125 las líneas se ajustan a los puntos de estación GTFS para que los intercambios compartan un centro. La tarjeta estima pausas de hasta ocho segundos al atravesar estaciones de la línea, incluso si las lecturas no indican la hora de parada. Estas pausas son ilustrativas y pueden incluir paradas que un servicio concreto omita. Las entidades conservan los datos originales de FGC.
+
 Pulsa una estación para ver su nombre y líneas. Los nombres quedan visibles desde zoom 15. Los marcadores de tren miden 22 px y pasan a 26 px desde zoom 14. Ver red recupera el encuadre. El navegador solicita el mapa base gris del ICGC (WMTS MON3857NW). Tras tres errores en una carga se retira el fondo y se conservan las vías, los trenes y las estaciones. Recarga la página para volver a intentar cargar el fondo.
 
 ### Datos y mantenimiento

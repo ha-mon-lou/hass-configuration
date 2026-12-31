@@ -1,14 +1,14 @@
 """Run from the repository root with Home Assistant installed."""
 
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from homeassistant import loader
-from homeassistant.helpers import entity_registry
 from homeassistant.config_entries import ConfigEntries
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry
 from homeassistant.setup import async_setup_component
 
 from pGREEN.custom_components.fgc.coordinator import parse
@@ -55,17 +55,30 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
             integration = await loader.async_get_integration(hass, "fgc")
             platform = await integration.async_get_platform("geo_location")
             moved = dict(
-                ROW, desti="PN", estacionat_a=None, geo_point_2d={"lat": 41.51149, "lon": 2.095}
+                ROW,
+                desti="PN",
+                estacionat_a=None,
+                geo_point_2d={"lat": 41.51149, "lon": 2.095},
             )
             with (
                 patch.object(platform, "async_get_clientsession"),
                 patch.object(platform, "fetch") as fetch,
                 patch.object(platform, "async_track_time_interval") as timer,
             ):
+                control = "input_select.fgc_consultas"
+                hass.states.async_set(control, "Activo")
                 fetch.return_value = snapshot(ROW)
                 self.assertTrue(
                     await async_setup_component(
-                        hass, "fgc", {"fgc": {"lines": ["S2"], "scan_interval": 60}}
+                        hass,
+                        "fgc",
+                        {
+                            "fgc": {
+                                "lines": ["S2"],
+                                "scan_interval": 60,
+                                "control": control,
+                            }
+                        },
                     )
                 )
                 await hass.async_block_till_done()
@@ -75,7 +88,9 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(state.attributes["source"], "fgc_s2")
                 self.assertEqual(state.attributes["estacionat_a"], "SQ")
                 self.assertEqual(state.name, "BCN · S2 · 1f2cc5fd0372")
-                self.assertEqual(state.attributes["entity_picture"], "/local/fgc/BCN.svg")
+                self.assertEqual(
+                    state.attributes["entity_picture"], "/local/fgc/BCN.svg"
+                )
                 refresh = timer.call_args.args[1]
                 fetch.return_value = snapshot(moved)
                 await refresh()
@@ -86,18 +101,50 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(state.attributes["previous_sample"]["station"], "SQ")
                 self.assertEqual(state.attributes["sample_interval"], 60)
                 self.assertEqual(state.name, "SAB · S2 · 1f2cc5fd0372")
-                self.assertEqual(state.attributes["entity_picture"], "/local/fgc/SAB.svg")
+                self.assertEqual(
+                    state.attributes["entity_picture"], "/local/fgc/SAB.svg"
+                )
                 samples = state.attributes["motion_samples"]
                 self.assertEqual(len(samples), 2)
                 await refresh()
-                self.assertEqual(hass.states.get(key).attributes["motion_samples"], samples)
-                attrs = hass.states.get(key).attributes
-                self.assertGreaterEqual(attrs["last_poll_ok"], attrs["sample_time"])
-                self.assertEqual(attrs["poll_failures"], 0)
+                self.assertEqual(
+                    hass.states.get(key).attributes["motion_samples"], samples
+                )
+                self.assertIs(hass.states.get(key), state)
+                api = "sensor.fgc_estado_api"
+                await hass.async_block_till_done()
+                self.assertEqual(hass.states.get(api).state, "ok")
+                self.assertEqual(hass.states.get(api).attributes["trenes_activos"], 1)
+                other = dict(ROW, ut="112233")
+                fetch.return_value = snapshot(moved, other)
+                await refresh()
+                await hass.async_block_till_done()
+                self.assertIs(hass.states.get(key), state)
+                other_id = "geo_location.fgc_s2_112233"
+                self.assertIsNotNone(hass.states.get(other_id))
+                fetch.return_value = snapshot(
+                    moved, dict(other, geo_point_2d=moved["geo_point_2d"])
+                )
+                await refresh()
+                await hass.async_block_till_done()
+                self.assertIs(hass.states.get(key), state)
+                self.assertEqual(
+                    hass.states.get(other_id).attributes["latitude"], 41.51149
+                )
+                attrs = hass.states.get(api).attributes
+                self.assertEqual(attrs["trenes_activos"], 2)
                 fetch.side_effect = TimeoutError()
                 await refresh()
-                self.assertEqual(hass.states.get(key).attributes["poll_failures"], 1)
-                self.assertEqual(hass.states.get(key).attributes["last_poll_ok"], attrs["last_poll_ok"])
+                await hass.async_block_till_done()
+                self.assertIs(hass.states.get(key), state)
+                self.assertEqual(hass.states.get(api).state, "error")
+                self.assertEqual(
+                    hass.states.get(api).attributes["fallos_consecutivos"], 1
+                )
+                self.assertEqual(
+                    hass.states.get(api).attributes["ultima_consulta_ok"],
+                    attrs["ultima_consulta_ok"],
+                )
                 await refresh()
                 await refresh()
                 self.assertIsNone(hass.states.get(key))
@@ -105,9 +152,40 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 await refresh()
                 await hass.async_block_till_done()
                 self.assertIsNotNone(hass.states.get(key))
+                count = fetch.await_count
+                hass.states.async_set(control, "Apagado")
+                await hass.async_block_till_done()
+                self.assertEqual(hass.states.get(api).state, "apagado")
+                self.assertIsNone(hass.states.get(key))
+                await refresh()
+                self.assertEqual(fetch.await_count, count)
+                hass.states.async_set(control, "Activo")
+                await hass.async_block_till_done()
+                self.assertEqual(fetch.await_count, count + 1)
+                self.assertIsNotNone(hass.states.get(key))
                 fetch.return_value = snapshot()
                 await refresh()
                 self.assertIsNone(hass.states.get(key))
+
+    async def test_quota(self):
+        from unittest.mock import AsyncMock, MagicMock
+
+        from pGREEN.custom_components.fgc.coordinator import fetch
+
+        session = MagicMock()
+        response = session.get.return_value.__aenter__.return_value
+        response.status = 200
+        response.raise_for_status = MagicMock()
+        response.headers = {
+            "X-RateLimit-Limit": "5000",
+            "X-RateLimit-Remaining": "4312",
+        }
+        response.json = AsyncMock(return_value={"total_count": 1, "results": [ROW]})
+        report = {}
+        await fetch(session, ["S1", "S2"], report)
+        session.get.assert_called_once()
+        self.assertEqual(report["peticiones_restantes"], 4312)
+        self.assertEqual(report["peticiones_limite"], 5000)
 
     def test_network(self):
         from xml.etree import ElementTree
@@ -116,7 +194,9 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
 
         from pGREEN.custom_components.fgc.geo_location import TrainMarker
 
-        package = yaml.safe_load(Path("pGREEN/myPackages/transporte/fgc.yaml").read_text())
+        package = yaml.safe_load(
+            Path("pGREEN/myPackages/transporte/fgc.yaml").read_text()
+        )
         view = yaml.safe_load(
             Path("pGREEN/myDashboards/laboratorio/views/fgc.yaml").read_text()
         )
@@ -127,8 +207,12 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
             [f"fgc_{line.lower()}" for line in lines],
         )
         routes = [
-            ("S1", "NA", "TER"), ("S2", "PN", "SAB"), ("L6", "SR", "SAR"),
-            ("L7", "TB", "TIB"), ("L12", "RE", "REI"), ("S2", "PC", "BCN"),
+            ("S1", "NA", "TER"),
+            ("S2", "PN", "SAB"),
+            ("L6", "SR", "SAR"),
+            ("L7", "TB", "TIB"),
+            ("L12", "RE", "REI"),
+            ("S2", "PC", "BCN"),
             ("S2", "PC", "BCN"),
         ]
         rows = [

@@ -1,8 +1,8 @@
 """Read complete Geotren snapshots. An empty snapshot is valid."""
 
-from dataclasses import dataclass
 import math
 import re
+from dataclasses import dataclass
 
 URL = (
     "https://dadesobertes.fgc.cat/api/explore/v2.1/catalog/datasets/"
@@ -57,11 +57,19 @@ def parse(payload, lines):
     return trains
 
 
-async def fetch(session, lines):
+async def fetch(session, lines, diagnostics):
     """Fetch all requested lines in one call."""
     where = " OR ".join(f"lin='{line}'" for line in lines)
     async with session.get(
         URL, params={"where": where, "limit": 100}, timeout=15
     ) as response:
+        diagnostics["http_status"] = response.status
+        for key, header in (
+            ("peticiones_limite", "X-RateLimit-Limit"),
+            ("peticiones_restantes", "X-RateLimit-Remaining"),
+        ):
+            value = response.headers.get(header, "")
+            diagnostics[key] = int(value) if value.isdecimal() else None
+        diagnostics["reinicio_cuota"] = response.headers.get("X-RateLimit-Reset")
         response.raise_for_status()
         return parse(await response.json(), lines)

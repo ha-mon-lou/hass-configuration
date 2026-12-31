@@ -80,3 +80,23 @@ test("A 1726 m update is played over its timeline, even when the next point arri
   const quick = buffered(a, net, routes);
   assert.ok(quick(105)[0] > 41.007 && quick(105)[0] < 41.008);
 });
+
+test("Late positions resume from the stationary marker after 104 or 120 seconds", () => {
+  const start = [41, 2],
+    end = [41.02, 2],
+    routes = { S2A: track([start, end]) };
+  for (const gap of [104, 120, 150]) {
+    const samples = [
+      { point: start, time: 0 },
+      { point: end, time: gap },
+    ].map((s) => ({ ...s, direction: "A", destination: "PN" }));
+    const move = buffered(
+      { lin: "S2", dir: "A", desti: "PN", motion_samples: samples },
+      net,
+      routes,
+    );
+    assert.deepEqual(move(gap), start);
+    assert.ok(Math.abs(move(gap + 45)[0] - 41.01) < 0.00001);
+    assert.deepEqual(move(gap + 90), end);
+  }
+});

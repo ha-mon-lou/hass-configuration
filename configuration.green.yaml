@@ -5,7 +5,7 @@ default_config:
 # Load frontend themes from the themes folder 2026.12.24
 frontend:
   extra_module_url:
-    - /local/fgc/fgc-map-card.js?v=122
+    - /local/fgc/fgc-map-card.js?v=123
   themes: !include_dir_merge_named pGREEN/themes
 
 automation manual: !include_dir_merge_list pGREEN/myAutomation

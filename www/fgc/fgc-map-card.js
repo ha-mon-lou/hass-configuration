@@ -3,7 +3,7 @@ let assets;
 function load() {
   return (assets ??= Promise.all([
     import("./vendor/leaflet.js"),
-    import("./motion.js?v=122"),
+    import("./motion.js?v=123"),
     fetch(root + "network.json?v=120").then((r) => r.json()),
     fetch(root + "vendor/leaflet.css").then((r) => {
       if (!r.ok) throw Error("Leaflet CSS");
@@ -215,11 +215,17 @@ class FgcMapCard extends HTMLElement {
   frame() {
     this.timer = null;
     const now = Date.now() / 1000;
+    let poll = 0,
+      failures = 0,
+      period = 30;
     let latest = 0,
       interval = 0;
     for (const { marker, move, state } of this.trains.values()) {
       const a = state.attributes;
       latest = Math.max(latest, a.sample_time || 0);
+      poll = Math.max(poll, a.last_poll_ok || 0);
+      failures = Math.max(failures, a.poll_failures || 0);
+      period = a.sample_interval || period;
       interval = a.motion_samples?.length
         ? this.motion.DELAY
         : a.sample_interval || 0;
@@ -232,15 +238,24 @@ class FgcMapCard extends HTMLElement {
         marker.getElement().style.translate = `${point.x - Math.round(point.x)}px ${point.y - Math.round(point.y)}px`;
       }
     }
+    const age = (stamp) => Math.max(0, Math.floor(now - stamp)) + " s";
     const status = !latest
-      ? "Sin muestras recientes"
-      : now - latest > interval + 5
-        ? "Datos sin actualizar"
-        : "Diferido · " + interval + " s";
-    const age = latest
-      ? " · Lectura hace " + Math.max(0, Math.floor(now - latest)) + " s"
-      : "";
-    const text = status + " · " + this.trains.size + " trenes" + age;
+      ? "Sin trenes visibles"
+      : failures
+        ? "Error de consulta FGC"
+        : poll && now - poll > period + 20
+          ? "Sin respuesta reciente"
+          : now - latest > interval
+            ? "Esperando nuevas posiciones"
+            : "Diferido · " + interval + " s";
+    const text = [
+      status,
+      this.trains.size + " trenes",
+      poll && "Consulta OK hace " + age(poll),
+      latest && "Cambio hace " + age(latest),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     if (this.status.textContent !== text) this.status.textContent = text;
     if (latest && now < latest + interval)
       this.raf = requestAnimationFrame(this.frame);

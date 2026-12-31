@@ -5,21 +5,44 @@ variables:
 card:
   type: vertical-stack
   cards:
-    - type: markdown
+    - type: entities
       title: '[[titulo]]'
-      content: |
-        {% set dev = device_id('switch.[[switch_prefix]]') %}
-        {% set ids = device_entities(dev) if dev else [] %}
-        {% set ns = namespace(rows=[]) %}
-        {% for key, title in [('consumption','Consumo'), ('current','Corriente'), ('energy','Energía'), ('power','Potencia'), ('overtemp_enable','Protección térmica')] %}
-          {% set id = ids | select('match', '^(sensor|switch)[.].*_' ~ key ~ '$') | first | default('') %}
-          {% set raw = states(id) if id else 'unknown' %}
-          {% set value = {'on':'Activa','off':'Inactiva'}.get(raw, raw ~ ' ' ~ (state_attr(id,'unit_of_measurement') or '')) if raw not in ['unknown','unavailable'] else '—' %}
-          {% set ns.rows = ns.rows + ['| ' ~ title ~ ' | ' ~ value ~ ' |'] %}
-        {% endfor %}
-        | Medición | Valor |
-        |:---|---:|
-        {{ ns.rows | join('\n') }}
+      show_header_toggle: false
+      entities:
+        - entity: sensor.[[switch_prefix]]_power
+          name: Potencia
+          tap_action:
+            action: more-info
+        - entity: sensor.[[switch_prefix]]_energy
+          name: Energía diaria
+          tap_action:
+            action: more-info
+        - entity: sensor.[[switch_prefix]]_consumption
+          name: Consumo alternativo
+          tap_action:
+            action: more-info
+        - entity: sensor.[[switch_prefix]]_current
+          name: Corriente
+          tap_action:
+            action: more-info
+        - entity: sensor.[[switch_prefix]]_voltage
+          name: Tensión
+          tap_action:
+            action: more-info
+        - entity: sensor.[[switch_prefix]]_signal_strength
+          name: Señal WiFi
+          tap_action:
+            action: more-info
+        - entity: switch.[[switch_prefix]]_overheat_alert
+          name: Protección térmica
+          type: simple-entity
+          tap_action:
+            action: more-info
+        - entity: select.[[switch_prefix]]_overheat_alert_action
+          name: Acción por sobrecalentamiento
+          type: simple-entity
+          tap_action:
+            action: more-info
     - type: custom:button-card
       entity: switch.[[switch_prefix]]
       name: '[[titulo]]'

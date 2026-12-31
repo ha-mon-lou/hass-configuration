@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { track, replay, buffered } from "../www/fgc/motion.js";
+import { track, replay, buffered, displayTracks } from "../www/fgc/motion.js";
 const net = JSON.parse(
   readFileSync(new URL("../www/fgc/network.json", import.meta.url)),
 );
@@ -48,10 +48,10 @@ test("Follow a bend, stop at destination and reject stale or reversed segments",
         estacionat_a: "SQ",
         previous_sample: { ...a.previous_sample, station: "SQ" },
       },
-      net,
+      { stations: { SQ: { point: bend } } },
       routes,
     )(65),
-    net.stations.SQ.point,
+    bend,
   );
 });
 
@@ -98,5 +98,34 @@ test("Late positions resume from the stationary marker after 104 or 120 seconds"
     assert.deepEqual(move(gap), start);
     assert.ok(Math.abs(move(gap + 45)[0] - 41.01) < 0.00001);
     assert.deepEqual(move(gap + 90), end);
+  }
+});
+
+test("S2 stays on the displayed line through Can Feu, including holds", () => {
+  const routes = displayTracks(net.paths);
+  const line = routes.S2A;
+  const off = [41.5438, 2.1076];
+  assert.ok(line.project(off).error > 100);
+  const a = { lin: "S2", dir: "D", desti: "PC", latitude: off[0], longitude: off[1] };
+  const onRail = (p) => assert.ok(line.project(p).error < 0.01);
+  onRail(replay(a, net, routes)(0));
+  const sample = (point, time, station) => ({ point, time, station, direction: "D", destination: "PC" });
+  a.motion_samples = [sample(net.stations.PJ.point, 0, "PJ"), sample(off, 60), sample(net.stations.CF.point, 120, "CF")];
+  const move = buffered(a, net, routes);
+  for (let t = 0; t <= 250; t += 0.25) onRail(move(t));
+  assert.ok(line.project(move(90)).s > line.project(move(210)).s);
+  a.motion_samples = [sample(off, 0), sample([41.5438, 2.12], 60)];
+  onRail(buffered(a, net, routes)(180));
+});
+
+test("Every direction matches its visible line at each station", () => {
+  const routes = displayTracks(net.paths);
+  for (const [id, stop] of Object.entries(net.stations)) {
+    for (const lin of stop.lines) for (const dir of ["A", "D"]) {
+      const move = replay({ lin, dir, estacionat_a: id }, net, routes);
+      const line = routes[lin + "A"];
+      assert.ok(line.project(move(0)).error < 0.01);
+      assert.ok(line.project(stop.point).error < 180);
+    }
   }
 });

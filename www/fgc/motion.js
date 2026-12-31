@@ -37,6 +37,21 @@ export function track(points) {
   return { project, at };
 }
 
+// Both directions follow exactly the polyline drawn on the map.
+export function displayTracks(paths) {
+  const routes = {};
+  for (const [key, points] of Object.entries(paths)) {
+    if (!key.endsWith("A")) continue;
+    routes[key] = track(points);
+    routes[key.slice(0, -1) + "D"] = track([...points].reverse());
+  }
+  return routes;
+}
+
+export function snap(route, point) {
+  return route ? route.at(route.project(point).s) : point;
+}
+
 export function replay(a, network, tracks) {
   const prev = a.previous_sample;
   const route = tracks[a.lin + a.dir];
@@ -44,7 +59,8 @@ export function replay(a, network, tracks) {
     a.latitude,
     a.longitude,
   ];
-  const hold = () => end;
+  const fixed = snap(route, end);
+  const hold = () => fixed;
   const dt = a.sample_time - prev?.time;
   if (
     !route ||
@@ -65,21 +81,12 @@ export function replay(a, network, tracks) {
     delta > Math.max(60, dt) * 45 + 100
   )
     return hold;
-  // Blend the small offset between platform coordinates and the GTFS shape.
-  const p = route.at(from.s),
-    q = route.at(to.s);
   return (now) => {
     let t = clamp((now - a.sample_time) / a.sample_interval);
     if (prev.station && a.estacionat_a) t = t * t * (3 - 2 * t);
     else if (prev.station) t *= 2 * t - t * t;
     else if (a.estacionat_a) t = t + t * t - t * t * t;
-    const pos = route.at(from.s + t * delta);
-    const left = Math.max(0, 1 - (t * delta) / 200);
-    const right = Math.max(0, 1 - ((1 - t) * delta) / 200);
-    return pos.map(
-      (v, i) =>
-        v + (start[i] - p[i]) * left * (1 - t) + (end[i] - q[i]) * right * t,
-    );
+    return route.at(from.s + t * delta);
   };
 }
 
@@ -88,8 +95,10 @@ export const DELAY = 90;
 export function buffered(a, network, tracks) {
   const samples = a.motion_samples;
   if (!samples?.length) return replay(a, network, tracks);
-  const position = (s) => network.stations[s.station]?.point ?? s.point;
-  const last = samples.at(-1);
+  const route = tracks[a.lin + a.dir];
+  const positions = samples.map((s) =>
+    snap(route, network.stations[s.station]?.point ?? s.point),
+  );
   const segments = samples.slice(1).map((s, i) => {
     const prev = samples[i];
     const dt = s.time - prev.time;
@@ -127,11 +136,11 @@ export function buffered(a, network, tracks) {
   const first = segments.lastIndexOf(null) + 1;
   return (now) => {
     const t = now - DELAY;
-    if (t <= samples[first].time) return position(samples[first]);
+    if (t <= samples[first].time) return positions[first];
     for (let i = first; i < segments.length; i++) {
       const segment = segments[i];
       if (t <= segment.end) return segment.move(t);
     }
-    return position(last);
+    return positions.at(-1);
   };
 }

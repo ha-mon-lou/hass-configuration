@@ -1,0 +1,10 @@
+title: FGC
+path: fgc
+icon: mdi:train
+type: panel
+cards:
+  - type: map
+    title: S2 · Plaça Catalunya ↔ Sabadell Parc del Nord
+    geo_location_sources:
+      - fgc_s2
+    hours_to_show: 0

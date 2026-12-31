@@ -1,0 +1,91 @@
+"""Temporary map markers for FGC trains."""
+
+import asyncio
+from datetime import timedelta
+import logging
+
+from aiohttp import ClientError
+
+from homeassistant.components.geo_location import GeolocationEvent
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfLength
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.util.location import distance
+
+from .coordinator import fetch
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class TrainMarker(GeolocationEvent):
+    """Use transient entities so retired trains leave no registry entries."""
+
+    _attr_should_poll = False
+    _attr_icon = "mdi:train"
+    _attr_unit_of_measurement = UnitOfLength.KILOMETERS
+    _attr_attribution = "FGC · Geotren (CC BY 4.0)"
+
+    def __init__(self, train, home):
+        self.entity_id = f"geo_location.fgc_{train.line.lower()}_{train.unit.lower()}"
+        self._attr_source = f"fgc_{train.line.lower()}"
+        self.apply(train, home)
+
+    def apply(self, train, home):
+        """Keep the same marker when a unit moves or changes direction."""
+        destination = train.attributes["desti"] or "?"
+        self._attr_name = f"{train.line} → {destination} · {train.unit[-6:]}"
+        self._attr_latitude = train.lat
+        self._attr_longitude = train.lon
+        self._attr_distance = distance(*home, train.lat, train.lon) / 1000
+        self._attr_extra_state_attributes = train.attributes
+
+
+async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
+    """Poll independently of the number of active markers."""
+    if discovery_info is None:
+        return
+    session = async_get_clientsession(hass)
+    markers = {}
+    failures = 0
+    lock = asyncio.Lock()
+
+    async def refresh(now=None):
+        nonlocal failures
+        if lock.locked():
+            return
+        async with lock:
+            try:
+                trains = await fetch(session, discovery_info["lines"])
+            except (ClientError, TimeoutError, ValueError) as err:
+                failures += 1
+                if failures == 1:
+                    _LOGGER.warning("Geotren unavailable: %s", err)
+                if failures < 3:
+                    return
+                trains = {}
+            else:
+                if failures:
+                    _LOGGER.info("Geotren connection restored")
+                failures = 0
+
+            for key in markers.keys() - trains.keys():
+                await markers.pop(key).async_remove()
+
+            home = (hass.config.latitude, hass.config.longitude)
+            new = []
+            for key, train in trains.items():
+                if key in markers:
+                    marker = markers[key]
+                    marker.apply(train, home)
+                    marker.async_write_ha_state()
+                else:
+                    markers[key] = TrainMarker(train, home)
+                    new.append(markers[key])
+            if new:
+                async_add_entities(new)
+
+    cancel = async_track_time_interval(
+        hass, refresh, timedelta(seconds=discovery_info["scan_interval"])
+    )
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, lambda event: cancel())
+    await refresh()

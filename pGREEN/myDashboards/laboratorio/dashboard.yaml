@@ -4,3 +4,4 @@ views:
   - !include views/esphome_health.yaml
   - !include views/presencia.yaml
   - !include views/yale.yaml
+  - !include views/fgc.yaml

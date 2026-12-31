@@ -1,0 +1,9 @@
+{
+  "domain": "fgc",
+  "name": "FGC Geotren",
+  "codeowners": [],
+  "dependencies": ["geo_location"],
+  "documentation": "https://dadesobertes.fgc.cat/explore/assets/posicionament-dels-trens/",
+  "iot_class": "cloud_polling",
+  "version": "1.0.0"
+}

@@ -36,7 +36,7 @@ Geotren se consulta una vez cada 30 segundos para las cinco líneas. Cada entida
 
 Al cambiar de destino, perder una muestra o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
 
-Pulsa una estación para ver su nombre y líneas. Los nombres quedan visibles desde zoom 15. Los marcadores de tren miden 22 px y pasan a 26 px desde zoom 14. Ver red recupera el encuadre. El fondo utiliza teselas de OpenStreetMap solicitadas desde el navegador.
+Pulsa una estación para ver su nombre y líneas. Los nombres quedan visibles desde zoom 15. Los marcadores de tren miden 22 px y pasan a 26 px desde zoom 14. Ver red recupera el encuadre. El navegador solicita el mapa base gris del ICGC (WMTS MON3857NW). Tras tres errores en una carga se retira el fondo y se conservan las vías, los trenes y las estaciones. Recarga la página para volver a intentar cargar el fondo.
 
 ### Datos y mantenimiento
 

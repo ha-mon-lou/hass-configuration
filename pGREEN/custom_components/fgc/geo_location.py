@@ -3,6 +3,7 @@
 import asyncio
 from datetime import timedelta
 import logging
+from time import time
 
 from aiohttp import ClientError
 
@@ -35,7 +36,9 @@ class TrainMarker(GeolocationEvent):
     _attr_unit_of_measurement = UnitOfLength.KILOMETERS
     _attr_attribution = "FGC · Geotren (CC BY 4.0)"
 
-    def __init__(self, train, home):
+    def __init__(self, train, home, interval=60):
+        self.interval = interval
+        self.previous = None
         self.entity_id = f"geo_location.fgc_{train.line.lower()}_{train.unit.lower()}"
         self._attr_source = f"fgc_{train.line.lower()}"
         self.apply(train, home)
@@ -49,7 +52,22 @@ class TrainMarker(GeolocationEvent):
         self._attr_latitude = train.lat
         self._attr_longitude = train.lon
         self._attr_distance = distance(*home, train.lat, train.lon) / 1000
-        self._attr_extra_state_attributes = train.attributes
+        # Keep the last pair on the entity so a newly opened card can join mid-trip.
+        stamp = round(time(), 3)
+        sample = {
+            "time": stamp,
+            "point": [train.lat, train.lon],
+            "station": train.attributes["estacionat_a"],
+            "direction": train.attributes["dir"],
+            "destination": destination,
+        }
+        self._attr_extra_state_attributes = {
+            **train.attributes,
+            "sample_time": stamp,
+            "sample_interval": self.interval,
+            "previous_sample": self.previous,
+        }
+        self.previous = sample
 
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
@@ -91,7 +109,7 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
                     marker.apply(train, home)
                     marker.async_write_ha_state()
                 else:
-                    markers[key] = TrainMarker(train, home)
+                    markers[key] = TrainMarker(train, home, discovery_info["scan_interval"])
                     new.append(markers[key])
             if new:
                 async_add_entities(new)

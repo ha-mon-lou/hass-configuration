@@ -1,0 +1,6 @@
+title: FGC · Diferido
+path: fgc
+icon: mdi:train-variant
+type: panel
+cards:
+  - type: custom:fgc-map-card

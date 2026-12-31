@@ -27,3 +27,26 @@ El package pGREEN/myPackages/transporte/fgc.yaml controla las líneas y el inter
 Cada par de línea y ut identifica un marcador temporal. Una respuesta completa sustituye la anterior. Tras tres fallos seguidos se retiran los marcadores hasta recuperar datos. El límite de 100 registros protege frente a respuestas parciales. Si se supera al añadir líneas, hará falta paginación.
 
 Datos de [FGC Geotren](https://dadesobertes.fgc.cat/explore/assets/posicionament-dels-trens/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se filtran las líneas, se redondean las coordenadas y se calcula la distancia.
+
+## Vista diferida (1.2.0)
+
+Laboratorio → FGC · Diferido mantiene la ruta /dashboard-laboratorio/fgc. La pestaña FGC · Última lectura conserva la tarjeta nativa en fgc-actual. Tras actualizar, valida con `ha core check`, reinicia Core y recarga el navegador. El módulo se registra en frontend.extra_module_url de configuration.green.yaml. No requiere HACS ni otra entrada en Recursos.
+
+Geotren se consulta una vez cada 30 segundos para las cinco líneas. Cada entidad conserva la muestra anterior y la hora local de recepción. Con dos muestras compatibles la tarjeta reproduce el tramo durante el intervalo siguiente. El retardo aproximado de 30 s se suma a la latencia de FGC. La velocidad intermedia y las curvas de arranque y frenado son estimaciones. Se usa el reloj del navegador, que debe estar sincronizado con GREEN.
+
+Al cambiar de destino, perder una muestra o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
+
+Pulsa una estación para ver su nombre y líneas. Los nombres quedan visibles desde zoom 15. Los marcadores de tren miden 22 px y pasan a 26 px desde zoom 14. Ver red recupera el encuadre. El fondo utiliza teselas de OpenStreetMap solicitadas desde el navegador.
+
+### Datos y mantenimiento
+
+Los 37 puntos y diez trazados por sentido se derivan de [GTFS de FGC](https://dadesobertes.fgc.cat/explore/assets/gtfs_zip/), diciembre de 2026. Se agrupan los andenes por estación y se ordenan los puntos por secuencia. Para regenerarlos desde la raíz del repositorio:
+
+```sh
+curl -fL https://www.fgc.cat/google/google_transit.zip -o /tmp/fgc.zip
+python myTools/fgc/network.py /tmp/fgc.zip
+node --test tests/fgc-motion.test.mjs
+python -m unittest tests.test_fgc
+```
+
+La última prueba requiere Home Assistant. Al renovar datos o código, actualiza las versiones de las URL en la tarjeta y configuration.green.yaml. Leaflet 1.9.4 se sirve localmente con licencia BSD en www/fgc/vendor. El módulo procede de dist/leaflet-src.esm.js minificado con esbuild 0.28.2 (--minify --format=esm). La hoja de estilo es dist/leaflet.css.

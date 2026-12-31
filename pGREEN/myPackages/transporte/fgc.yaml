@@ -1,5 +1,5 @@
 fgc:
-  scan_interval: 60
+  scan_interval: 30
   lines:
     - S1
     - S2

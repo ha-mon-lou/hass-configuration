@@ -1,3 +1,4 @@
+import { stationOffsets } from "./offsets.js?v=126";
 const root = "/local/fgc/";
 let assets;
 function load() {
@@ -76,7 +77,7 @@ class FgcMapCard extends HTMLElement {
       .train{filter:drop-shadow(0 1px 2px #0006);border-radius:50%;box-shadow:0 0 0 1px white}
       #map.close img.train{width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
     </style>
-    <div class="wrap"><header><b>Barcelona–Vallès · v125</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
+    <div class="wrap"><header><b>Barcelona–Vallès · v126</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
     <div id="map"></div></div>`;
     const style = document.createElement("style");
     style.textContent = css;
@@ -162,7 +163,12 @@ class FgcMapCard extends HTMLElement {
         });
       }
     };
-    map.on("zoomend", labelStops);
+    // Train buttons must remain clickable above permanent station labels.
+    map.createPane("fgcTrains").style.zIndex = "660";
+    map.on("zoomend", () => {
+      labelStops();
+      this.layoutTrains();
+    });
     labelStops();
     this.resize = new ResizeObserver(() => map.invalidateSize({ pan: false }));
   }
@@ -196,6 +202,7 @@ class FgcMapCard extends HTMLElement {
         old?.marker ??
         this.L.marker(move(Date.now() / 1000), {
           icon,
+          pane: "fgcTrains",
           alt: label,
           riseOnHover: true,
         })
@@ -213,12 +220,49 @@ class FgcMapCard extends HTMLElement {
         marker.setIcon(icon);
       marker.getElement().alt = label;
       marker.getElement().title = label;
-      this.trains.set(id, { state, marker, move });
+      this.trains.set(id, { state, marker, move, leader: old?.leader });
     }
     for (const [id, obj] of this.trains) {
       if (!seen.has(id)) {
+        obj.leader?.remove();
         obj.marker.remove();
         this.trains.delete(id);
+      }
+    }
+  }
+  layoutTrains() {
+    const offsets = stationOffsets(
+      [...this.trains].map(([id, { marker }]) => {
+        const { lat, lng } = marker.getLatLng();
+        return { id, lat, lng };
+      }),
+      this.map.getZoom() >= 14 ? 26 : 22,
+    );
+    for (const [id, train] of this.trains) {
+      const marker = train.marker,
+        pos = marker.getLatLng();
+      const p = this.map.project(pos);
+      const [x, y] = offsets.get(id) ?? [0, 0];
+      // Only shift the icon. Leaflet keeps the actual anchor on the track.
+      marker.getElement().style.translate = `${x + p.x - Math.round(p.x)}px ${y + p.y - Math.round(p.y)}px`;
+      if (!offsets.has(id)) {
+        train.leader?.remove();
+        train.leader = null;
+        continue;
+      }
+      const end = this.map.unproject(p.add([x, y]));
+      const points = [pos, end];
+      if (!train.leader) {
+        train.leader = this.L.polyline(points, {
+          interactive: false,
+          weight: 2,
+          color: "#304455",
+          opacity: 0.9,
+        }).addTo(this.map);
+      } else {
+        const [start, finish] = train.leader.getLatLngs();
+        if (!start.equals(pos) || !finish.equals(end))
+          train.leader.setLatLngs(points);
       }
     }
   }
@@ -240,14 +284,9 @@ class FgcMapCard extends HTMLElement {
         ? this.motion.DELAY
         : a.sample_interval || 0;
       const next = move(now);
-      if (!marker.getLatLng().equals(next)) {
-        marker.setLatLng(next);
-        // Leaflet rounds layer points to whole pixels. Preserve fractional
-        // motion at network zoom without replacing Leaflet's own transform.
-        const point = this.map.project(next);
-        marker.getElement().style.translate = `${point.x - Math.round(point.x)}px ${point.y - Math.round(point.y)}px`;
-      }
+      if (!marker.getLatLng().equals(next)) marker.setLatLng(next);
     }
+    this.layoutTrains();
     const age = (stamp) => Math.max(0, Math.floor(now - stamp)) + " s";
     const status = !latest
       ? "Sin trenes visibles"

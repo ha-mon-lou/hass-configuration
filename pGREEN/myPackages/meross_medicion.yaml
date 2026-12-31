@@ -1,0 +1,33 @@
+# La escala 0–4 representa desde ≤1 W hasta 10 kW.
+template:
+  - sensor:
+      - name: Meross 01 potencia logarítmica
+        unique_id: wifi_meross_mss305_01_power_log
+        default_entity_id: sensor.wifi_meross_mss305_01_power_log
+        unit_of_measurement: "log₁₀(W)"
+        state: >-
+          {% set dev = device_id('switch.wifi_meross_mss305_01') %}
+          {% set ids = device_entities(dev) if dev else [] %}
+          {% set src = ids | select('match', '^sensor[.].*_power$') | first | default('') %}
+          {% set watts = states(src) | float(none) if src else none %}
+          {{ ([watts, 1] | max | log(10)) | round(2) if watts is not none else none }}
+      - name: Meross 02 potencia logarítmica
+        unique_id: wifi_meross_mss305_02_power_log
+        default_entity_id: sensor.wifi_meross_mss305_02_power_log
+        unit_of_measurement: "log₁₀(W)"
+        state: >-
+          {% set dev = device_id('switch.wifi_meross_mss305_02') %}
+          {% set ids = device_entities(dev) if dev else [] %}
+          {% set src = ids | select('match', '^sensor[.].*_power$') | first | default('') %}
+          {% set watts = states(src) | float(none) if src else none %}
+          {{ ([watts, 1] | max | log(10)) | round(2) if watts is not none else none }}
+      - name: Meross 03 potencia logarítmica
+        unique_id: wifi_meross_mss305_03_power_log
+        default_entity_id: sensor.wifi_meross_mss305_03_power_log
+        unit_of_measurement: "log₁₀(W)"
+        state: >-
+          {% set dev = device_id('switch.wifi_meross_mss305_03') %}
+          {% set ids = device_entities(dev) if dev else [] %}
+          {% set src = ids | select('match', '^sensor[.].*_power$') | first | default('') %}
+          {% set watts = states(src) | float(none) if src else none %}
+          {{ ([watts, 1] | max | log(10)) | round(2) if watts is not none else none }}

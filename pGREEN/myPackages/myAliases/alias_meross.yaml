@@ -1,0 +1,24 @@
+switch:
+  - platform: group
+    name: Alias Lavanderia
+    unique_id: alias_lavanderia
+    entities:
+      - switch.wifi_meross_mss305_01
+  - platform: group
+    name: Alias Aire Acondicionado
+    unique_id: alias_aire_acondicionado
+    entities:
+      - switch.wifi_meross_mss305_02
+  - platform: group
+    name: Alias Enchufe Despacho 01
+    unique_id: alias_enchufe_despacho_01
+    entities:
+      - switch.wifi_meross_mss305_03
+
+homeassistant:
+  customize:
+    switch.wifi_meross_mss305_03: &despacho_permanente
+      friendly_name: Enchufe Despacho 01
+      permanente: true
+      floorplan_solo_lectura: true
+    switch.alias_enchufe_despacho_01: *despacho_permanente

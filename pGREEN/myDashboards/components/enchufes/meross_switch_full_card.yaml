@@ -1,82 +1,45 @@
 variables:
   - switch_prefix: null
-  - switch_name_overtemp: Overtemp
-  - switch_name_outlet: Outlet
+  - titulo: Meross
+  - accion: none
 card:
   type: vertical-stack
   cards:
-    - type: entities
-      title: '[[switch_prefix]] - Sensors'
-      entities:
-        - entity: sensor.[[switch_prefix]]_consumption
-          name: Energy Consumption (Wh)
-        - entity: sensor.[[switch_prefix]]_current
-          name: Current (A)
-        - entity: sensor.[[switch_prefix]]_energy
-          name: Total Energy (Wh)
-        - entity: sensor.[[switch_prefix]]_power
-          name: Power (W)
-    - type: horizontal-stack
-      cards:
-        - type: custom:button-card
-          entity: switch.[[switch_prefix]]_config_overtemp_enable
-          name: '[[switch_name_overtemp]]'
-          show_name: true
-          show_state: false
-          icon: mdi:power
-          size: 20px
-          color_type: icon
-          state:
-            - value: 'on'
-              color: green
-            - value: 'off'
-              color: red
-          tap_action:
-            action: none
-          hold_action:
-            action: none
-          styles:
-            card:
-              - width: 80px
-              - height: 40px
-            name:
-              - font-size: 12px
-              - color: var(--primary-text-color)
-            icon:
-              - width: 18px
-              - height: 18px
-        - type: custom:button-card
-          entity: switch.[[switch_prefix]]_outlet
-          name: '[[switch_name_outlet]]'
-          show_name: true
-          show_state: false
-          icon: mdi:power
-          size: 20px
-          color_type: icon
-          state:
-            - value: 'on'
-              color: green
-            - value: 'off'
-              color: red
-          tap_action:
-            action: toggle
-          hold_action:
-            action: none
-          styles:
-            card:
-              - width: 80px
-              - height: 40px
-            name:
-              - font-size: 12px
-              - color: var(--primary-text-color)
-            icon:
-              - width: 18px
-              - height: 18px
+    - type: markdown
+      title: '[[titulo]]'
+      content: |
+        {% set dev = device_id('switch.[[switch_prefix]]') %}
+        {% set ids = device_entities(dev) if dev else [] %}
+        {% set ns = namespace(rows=[]) %}
+        {% for key, title in [('consumption','Consumo'), ('current','Corriente'), ('energy','Energía'), ('power','Potencia'), ('overtemp_enable','Protección térmica')] %}
+          {% set id = ids | select('match', '^(sensor|switch)[.].*_' ~ key ~ '$') | first | default('') %}
+          {% set raw = states(id) if id else 'unknown' %}
+          {% set value = {'on':'Activa','off':'Inactiva'}.get(raw, raw ~ ' ' ~ (state_attr(id,'unit_of_measurement') or '')) if raw not in ['unknown','unavailable'] else '—' %}
+          {% set ns.rows = ns.rows + ['| ' ~ title ~ ' | ' ~ value ~ ' |'] %}
+        {% endfor %}
+        | Medición | Valor |
+        |:---|---:|
+        {{ ns.rows | join('\n') }}
+    - type: custom:button-card
+      entity: switch.[[switch_prefix]]
+      name: '[[titulo]]'
+      icon: mdi:power-socket-eu
+      layout: icon_name_state
+      show_state: true
+      size: 24px
+      tap_action:
+        action: '[[accion]]'
+      hold_action:
+        action: none
+      double_tap_action:
+        action: none
     - type: gauge
       entity: sensor.[[switch_prefix]]_power_log
+      name: Potencia · escala logarítmica
+      min: 0
       max: 4
       needle: true
       severity:
-        green: 1
+        green: 0
         yellow: 2
         red: 3

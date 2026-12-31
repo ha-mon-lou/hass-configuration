@@ -28,13 +28,13 @@ Cada par de línea y ut identifica un marcador temporal. Una respuesta completa 
 
 Datos de [FGC Geotren](https://dadesobertes.fgc.cat/explore/assets/posicionament-dels-trens/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se filtran las líneas, se redondean las coordenadas y se calcula la distancia.
 
-## Vista diferida (1.2.0)
+## Vista diferida (1.2.2)
 
 Laboratorio → FGC · Diferido mantiene la ruta /dashboard-laboratorio/fgc. La pestaña FGC · Última lectura conserva la tarjeta nativa en fgc-actual. Tras actualizar, valida con `ha core check`, reinicia Core y recarga el navegador. El módulo se registra en frontend.extra_module_url de configuration.green.yaml. No requiere HACS ni otra entrada en Recursos.
 
-Geotren se consulta una vez cada 30 segundos para las cinco líneas. Cada entidad conserva la muestra anterior y la hora local de recepción. Con dos muestras compatibles la tarjeta reproduce el tramo durante el intervalo siguiente. El retardo aproximado de 30 s se suma a la latencia de FGC. La velocidad intermedia y las curvas de arranque y frenado son estimaciones. Se usa el reloj del navegador, que debe estar sincronizado con GREEN.
+Geotren se consulta una vez cada 30 segundos para las cinco líneas. Las respuestas con posiciones idénticas en toda la flota no desplazan el historial. Cada entidad conserva hasta seis muestras en memoria. La tarjeta reproduce los tramos según la hora de recepción con 90 s de retraso más la latencia de FGC. Al arrancar, espera hasta 90 s para llenar el búfer. El contador indica la antigüedad de la última lectura distinta. La velocidad intermedia y las curvas de arranque y frenado son estimaciones. Se usa el reloj del navegador, que debe estar sincronizado con GREEN.
 
-Al cambiar de destino, perder una muestra o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
+Al cambiar de destino, superar 95 s entre muestras o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
 
 Pulsa una estación para ver su nombre y líneas. Los nombres quedan visibles desde zoom 15. Los marcadores de tren miden 22 px y pasan a 26 px desde zoom 14. Ver red recupera el encuadre. El navegador solicita el mapa base gris del ICGC (WMTS MON3857NW). Tras tres errores en una carga se retira el fondo y se conservan las vías, los trenes y las estaciones. Recarga la página para volver a intentar cargar el fondo.
 

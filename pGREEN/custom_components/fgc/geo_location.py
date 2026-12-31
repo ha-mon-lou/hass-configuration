@@ -38,7 +38,7 @@ class TrainMarker(GeolocationEvent):
 
     def __init__(self, train, home, interval=60):
         self.interval = interval
-        self.previous = None
+        self.history = []
         self.entity_id = f"geo_location.fgc_{train.line.lower()}_{train.unit.lower()}"
         self._attr_source = f"fgc_{train.line.lower()}"
         self.apply(train, home)
@@ -65,9 +65,10 @@ class TrainMarker(GeolocationEvent):
             **train.attributes,
             "sample_time": stamp,
             "sample_interval": self.interval,
-            "previous_sample": self.previous,
+            "previous_sample": self.history[-1] if self.history else None,
+            "motion_samples": [*self.history, sample],
         }
-        self.previous = sample
+        self.history = [*self.history[-4:], sample]
 
 
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
@@ -76,11 +77,12 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         return
     session = async_get_clientsession(hass)
     markers = {}
+    last_snapshot = None
     failures = 0
     lock = asyncio.Lock()
 
     async def refresh(now=None):
-        nonlocal failures
+        nonlocal failures, last_snapshot
         if lock.locked():
             return
         async with lock:
@@ -97,6 +99,17 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
                 if failures:
                     _LOGGER.info("Geotren connection restored")
                 failures = 0
+
+            # Geotren can serve the same positions across several polls.
+            # Compare the complete fleet so a real station dwell is retained.
+            snapshot = {
+                key: (t.lat, t.lon, t.attributes["dir"], t.attributes["desti"],
+                      t.attributes["estacionat_a"])
+                for key, t in trains.items()
+            }
+            if snapshot == last_snapshot:
+                return
+            last_snapshot = snapshot
 
             for key in markers.keys() - trains.keys():
                 await markers.pop(key).async_remove()

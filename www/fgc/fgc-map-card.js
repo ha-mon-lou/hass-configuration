@@ -3,7 +3,7 @@ let assets;
 function load() {
   return (assets ??= Promise.all([
     import("./vendor/leaflet.js"),
-    import("./motion.js?v=120"),
+    import("./motion.js?v=122"),
     fetch(root + "network.json?v=120").then((r) => r.json()),
     fetch(root + "vendor/leaflet.css").then((r) => {
       if (!r.ok) throw Error("Leaflet CSS");
@@ -98,7 +98,9 @@ class FgcMapCard extends HTMLElement {
     );
     // Keep the local railway layers visible even if the basemap is unavailable.
     let errors = 0;
-    base.on("loading", () => { errors = 0; });
+    base.on("loading", () => {
+      errors = 0;
+    });
     base.on("tileerror", ({ tile }) => {
       tile.style.visibility = "hidden";
       if (++errors >= 3 && map.hasLayer(base)) {
@@ -173,7 +175,7 @@ class FgcMapCard extends HTMLElement {
       seen.add(id);
       const old = this.trains.get(id);
       if (old?.state === state) continue;
-      const move = this.motion.replay(a, this.network, this.tracks);
+      const move = this.motion.buffered(a, this.network, this.tracks);
       const label = a.friendly_name || id;
       const icon = this.L.icon({
         iconUrl: a.entity_picture || root + "train.svg",
@@ -218,16 +220,27 @@ class FgcMapCard extends HTMLElement {
     for (const { marker, move, state } of this.trains.values()) {
       const a = state.attributes;
       latest = Math.max(latest, a.sample_time || 0);
-      interval = a.sample_interval || 0;
+      interval = a.motion_samples?.length
+        ? this.motion.DELAY
+        : a.sample_interval || 0;
       const next = move(now);
-      if (!marker.getLatLng().equals(next)) marker.setLatLng(next);
+      if (!marker.getLatLng().equals(next)) {
+        marker.setLatLng(next);
+        // Leaflet rounds layer points to whole pixels. Preserve fractional
+        // motion at network zoom without replacing Leaflet's own transform.
+        const point = this.map.project(next);
+        marker.getElement().style.translate = `${point.x - Math.round(point.x)}px ${point.y - Math.round(point.y)}px`;
+      }
     }
     const status = !latest
       ? "Sin muestras recientes"
-      : now - latest > interval * 1.6
+      : now - latest > interval + 5
         ? "Datos sin actualizar"
         : "Diferido · " + interval + " s";
-    const text = status + " · " + this.trains.size + " trenes";
+    const age = latest
+      ? " · Lectura hace " + Math.max(0, Math.floor(now - latest)) + " s"
+      : "";
+    const text = status + " · " + this.trains.size + " trenes" + age;
     if (this.status.textContent !== text) this.status.textContent = text;
     if (latest && now < latest + interval)
       this.raf = requestAnimationFrame(this.frame);

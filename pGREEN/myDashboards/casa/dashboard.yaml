@@ -1,6 +1,7 @@
 title: Casa
 decluttering_templates:
   ventilador_climatizacion: !include ../components/ventilacion/ventilador_climatizacion.yaml
+  meross_switch_full_card: !include ../components/enchufes/meross_switch_full_card.yaml
 views:
   - !include views/floorplan.yaml
   - !include views/radiadores.yaml
@@ -8,3 +9,4 @@ views:
   - !include views/ventiladores.yaml
   - !include views/estancias.yaml
   - !include views/leak.yaml
+  - !include views/meross.yaml

@@ -1,0 +1,44 @@
+title: Meross
+path: meross
+icon: mdi:power-socket-eu
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: wifi_meross_mss305_01
+          - titulo: Lavandería
+          - accion: toggle
+      # Indicadores opcionales mientras se migra el paquete de lavadora.
+      - type: conditional
+        conditions:
+          - entity: input_boolean.washingmachine_en_uso
+            state: ['on', 'off']
+          - entity: binary_sensor.washing_machine_ciclo_en_curso
+            state: ['on', 'off']
+        card:
+          type: entities
+          title: Estado de la lavadora
+          show_header_toggle: false
+          entities:
+            - entity: input_boolean.washingmachine_en_uso
+            - entity: binary_sensor.washing_machine_ciclo_en_curso
+  - type: grid
+    cards:
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: wifi_meross_mss305_02
+          - titulo: Aire acondicionado
+          - accion: toggle
+  - type: grid
+    cards:
+      - type: custom:decluttering-card
+        template: meross_switch_full_card
+        variables:
+          - switch_prefix: wifi_meross_mss305_03
+          - titulo: Enchufe Despacho 01 · Permanente
+          - accion: none

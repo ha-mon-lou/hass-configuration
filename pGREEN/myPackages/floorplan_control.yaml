@@ -15,6 +15,7 @@ script:
           {{ entidad is defined and entidad is string
              and entidad.split('.')[0] in ['switch', 'light', 'input_boolean']
              and states(entidad) in ['on', 'off']
+             and not state_attr(entidad, 'floorplan_solo_lectura')
              and entidad not in label_entities('watchdog')
              and entidad not in label_entities('floorplan_solo_lectura') }}
       - action: homeassistant.toggle

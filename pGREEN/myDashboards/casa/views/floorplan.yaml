@@ -10,8 +10,9 @@ cards:
           - type: custom:floorplan-card
             full_height: true
             config:
-              image: /local/floorplan/canpallars/canpallar-green-v6.svg
-              stylesheet: /local/floorplan/assets/canpallars-02.css
+              # Incrementar ?v al cambiar el SVG o el CSS para renovar la caché de Companion.
+              image: /local/floorplan/canpallars/canpallar-green-v6.svg?v=20261231
+              stylesheet: /local/floorplan/assets/canpallars-02.css?v=20261231
               console_log_level: info
               defaults:
                 hover_action: hover-info
@@ -696,6 +697,14 @@ cards:
                       entity_id: script.floorplan_toggle
                       variables:
                         entidad: switch.wifi_antela_regleta_02_socket_2
+                - entity: switch.alias_enchufe_despacho_01
+                  element: switch.alias_enchufe_despacho_01
+                  state_action:
+                    action: call-service
+                    service: floorplan.image_set
+                    service_data: >-
+                      /local/floorplan/assets/socket/socket_${entity.state === 'on' ? 'on' : entity.state === 'off' ? 'off' : 'unknown'}.svg
+                  tap_action: false  # Enchufe permanente del despacho
                 - entity: switch.alias_netatmo
                   element: switch.alias_netatmo
                   state_action:

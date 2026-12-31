@@ -55,7 +55,7 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
             integration = await loader.async_get_integration(hass, "fgc")
             platform = await integration.async_get_platform("geo_location")
             moved = dict(
-                ROW, estacionat_a=None, geo_point_2d={"lat": 41.51149, "lon": 2.095}
+                ROW, desti="PN", estacionat_a=None, geo_point_2d={"lat": 41.51149, "lon": 2.095}
             )
             with (
                 patch.object(platform, "async_get_clientsession"),
@@ -74,12 +74,17 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNotNone(state)
                 self.assertEqual(state.attributes["source"], "fgc_s2")
                 self.assertEqual(state.attributes["estacionat_a"], "SQ")
+                self.assertEqual(state.name, "BCN · S2 · 1f2cc5fd0372")
+                self.assertEqual(state.attributes["entity_picture"], "/local/fgc/BCN.svg")
                 refresh = timer.call_args.args[1]
                 fetch.return_value = snapshot(moved)
                 await refresh()
                 self.assertAlmostEqual(
                     hass.states.get(key).attributes["latitude"], 41.51149
                 )
+                state = hass.states.get(key)
+                self.assertEqual(state.name, "SAB · S2 · 1f2cc5fd0372")
+                self.assertEqual(state.attributes["entity_picture"], "/local/fgc/SAB.svg")
                 fetch.side_effect = TimeoutError()
                 await refresh()
                 self.assertIsNotNone(hass.states.get(key))
@@ -93,3 +98,39 @@ class TestFGC(unittest.IsolatedAsyncioTestCase):
                 fetch.return_value = snapshot()
                 await refresh()
                 self.assertIsNone(hass.states.get(key))
+
+    def test_network(self):
+        from xml.etree import ElementTree
+
+        import yaml
+
+        from pGREEN.custom_components.fgc.geo_location import TrainMarker
+
+        package = yaml.safe_load(Path("pGREEN/myPackages/transporte/fgc.yaml").read_text())
+        view = yaml.safe_load(
+            Path("pGREEN/myDashboards/laboratorio/views/fgc.yaml").read_text()
+        )
+        lines = package["fgc"]["lines"]
+        self.assertEqual(set(lines), {"S1", "S2", "L6", "L7", "L12"})
+        self.assertCountEqual(
+            view["cards"][0]["geo_location_sources"],
+            [f"fgc_{line.lower()}" for line in lines],
+        )
+        routes = [
+            ("S1", "NA", "TER"), ("S2", "PN", "SAB"), ("L6", "SR", "SAR"),
+            ("L7", "TB", "TIB"), ("L12", "RE", "REI"), ("S2", "PC", "BCN"),
+            ("S2", "PC", "BCN"),
+        ]
+        rows = [
+            dict(ROW, lin=line, desti=code, ut=f"1f2cc{i}fd0273")
+            for i, (line, code, _) in enumerate(routes)
+        ]
+        trains = parse({"total_count": len(rows), "results": rows}, lines)
+        names = set()
+        for row, (_, _, label) in zip(rows, routes, strict=True):
+            marker = TrainMarker(trains[row["lin"], row["ut"]], (41.5, 2.1))
+            names.add(marker.name)
+            self.assertEqual(marker.entity_picture, f"/local/fgc/{label}.svg")
+            root = ElementTree.parse(f"www/fgc/{label}.svg").getroot()
+            self.assertEqual(root.find("{*}text").text, label)
+        self.assertEqual(len(names), len(rows))

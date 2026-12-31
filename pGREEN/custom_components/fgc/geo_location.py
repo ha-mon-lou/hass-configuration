@@ -17,6 +17,16 @@ from .coordinator import fetch
 _LOGGER = logging.getLogger(__name__)
 
 
+DESTINATIONS = {
+    "PC": "BCN",
+    "PN": "SAB",
+    "NA": "TER",
+    "SR": "SAR",
+    "TB": "TIB",
+    "RE": "REI",
+}
+
+
 class TrainMarker(GeolocationEvent):
     """Use transient entities so retired trains leave no registry entries."""
 
@@ -33,7 +43,9 @@ class TrainMarker(GeolocationEvent):
     def apply(self, train, home):
         """Keep the same marker when a unit moves or changes direction."""
         destination = train.attributes["desti"] or "?"
-        self._attr_name = f"{train.line} → {destination} · {train.unit[-6:]}"
+        label = DESTINATIONS.get(destination)
+        self._attr_name = f"{label or destination} · {train.line} · {train.unit}"
+        self._attr_entity_picture = f"/local/fgc/{label}.svg" if label else None
         self._attr_latitude = train.lat
         self._attr_longitude = train.lon
         self._attr_distance = distance(*home, train.lat, train.lon) / 1000

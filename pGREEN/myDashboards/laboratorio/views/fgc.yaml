@@ -4,7 +4,12 @@ icon: mdi:train
 type: panel
 cards:
   - type: map
-    title: S2 · Plaça Catalunya ↔ Sabadell Parc del Nord
+    title: FGC · Barcelona–Vallès
+    cluster: false
     geo_location_sources:
+      - fgc_s1
       - fgc_s2
+      - fgc_l6
+      - fgc_l7
+      - fgc_l12
     hours_to_show: 0

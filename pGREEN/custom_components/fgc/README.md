@@ -1,5 +1,18 @@
 # FGC en GREEN
 
+Laboratorio muestra S1, S2, L6, L7 y L12. El marcador indica el destino. Pulsa para consultar la línea y la unidad completa.
+
+| Código | Destino |
+|---|---|
+| BCN | Barcelona Plaça Catalunya |
+| SAB | Sabadell Parc del Nord |
+| TER | Terrassa Nacions Unides |
+| SAR | Sarrià |
+| TIB | Av. Tibidabo |
+| REI | Reina Elisenda |
+
+Los SVG se sirven desde www/fgc por /local/fgc. Mantén el mapa sin label_mode para mostrar las imágenes. Los destinos desconocidos conservan el código original. Si ya tienes el enlace de la versión anterior, basta con actualizar la rama, validar y reiniciar Core.
+
 Desde /config, tras incorporar la rama y antes del primer reinicio, enlaza únicamente esta integración. Si ya existe el destino, revisa el enlace antes de continuar.
 
 ```sh

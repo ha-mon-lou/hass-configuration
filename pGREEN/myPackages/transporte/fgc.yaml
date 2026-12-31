@@ -1,7 +1,11 @@
 fgc:
   scan_interval: 60
   lines:
+    - S1
     - S2
+    - L6
+    - L7
+    - L12
 
 recorder:
   exclude:

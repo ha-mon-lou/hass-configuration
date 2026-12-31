@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { track, replay, buffered, displayTracks } from "../www/fgc/motion.js";
+import {
+  track,
+  replay,
+  buffered,
+  displayTracks,
+  stationNetwork,
+} from "../www/fgc/motion.js";
 const net = JSON.parse(
   readFileSync(new URL("../www/fgc/network.json", import.meta.url)),
 );
@@ -106,11 +112,27 @@ test("S2 stays on the displayed line through Can Feu, including holds", () => {
   const line = routes.S2A;
   const off = [41.5438, 2.1076];
   assert.ok(line.project(off).error > 100);
-  const a = { lin: "S2", dir: "D", desti: "PC", latitude: off[0], longitude: off[1] };
+  const a = {
+    lin: "S2",
+    dir: "D",
+    desti: "PC",
+    latitude: off[0],
+    longitude: off[1],
+  };
   const onRail = (p) => assert.ok(line.project(p).error < 0.01);
   onRail(replay(a, net, routes)(0));
-  const sample = (point, time, station) => ({ point, time, station, direction: "D", destination: "PC" });
-  a.motion_samples = [sample(net.stations.PJ.point, 0, "PJ"), sample(off, 60), sample(net.stations.CF.point, 120, "CF")];
+  const sample = (point, time, station) => ({
+    point,
+    time,
+    station,
+    direction: "D",
+    destination: "PC",
+  });
+  a.motion_samples = [
+    sample(net.stations.PJ.point, 0, "PJ"),
+    sample(off, 60),
+    sample(net.stations.CF.point, 120, "CF"),
+  ];
   const move = buffered(a, net, routes);
   for (let t = 0; t <= 250; t += 0.25) onRail(move(t));
   assert.ok(line.project(move(90)).s > line.project(move(210)).s);
@@ -121,11 +143,46 @@ test("S2 stays on the displayed line through Can Feu, including holds", () => {
 test("Every direction matches its visible line at each station", () => {
   const routes = displayTracks(net.paths);
   for (const [id, stop] of Object.entries(net.stations)) {
-    for (const lin of stop.lines) for (const dir of ["A", "D"]) {
-      const move = replay({ lin, dir, estacionat_a: id }, net, routes);
-      const line = routes[lin + "A"];
-      assert.ok(line.project(move(0)).error < 0.01);
-      assert.ok(line.project(stop.point).error < 180);
-    }
+    for (const lin of stop.lines)
+      for (const dir of ["A", "D"]) {
+        const move = replay({ lin, dir, estacionat_a: id }, net, routes);
+        const line = routes[lin + "A"];
+        assert.ok(line.project(move(0)).error < 0.01);
+        assert.ok(line.project(stop.point).error < 180);
+      }
+  }
+});
+
+test("Stop at the exact shared station centre in both directions between reports", () => {
+  const network = stationNetwork(net),
+    routes = displayTracks(network.paths);
+  for (const [code, stop] of Object.entries(network.stations)) {
+    for (const lin of stop.lines)
+      for (const dir of ["A", "D"]) {
+        const route = routes[lin + dir],
+          p = route.project(stop.point);
+        assert.ok(p.error < 0.01, code + lin);
+        if (!["CF", "PJ", "SQ"].includes(code)) continue;
+        const sample = (s, time) => ({
+          point: route.at(s),
+          time,
+          direction: dir,
+          destination: "test",
+        });
+        const move = buffered(
+          {
+            lin,
+            dir,
+            desti: "test",
+            motion_samples: [sample(p.s - 200, 0), sample(p.s + 200, 60)],
+          },
+          network,
+          routes,
+        );
+        for (const second of [117, 120, 123])
+          assert.ok(Math.abs(route.project(move(second)).s - p.s) < 0.01);
+        assert.ok(route.project(move(110)).s < p.s);
+        assert.ok(route.project(move(130)).s > p.s);
+      }
   }
 });

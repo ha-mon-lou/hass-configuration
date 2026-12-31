@@ -3,7 +3,7 @@ let assets;
 function load() {
   return (assets ??= Promise.all([
     import("./vendor/leaflet.js"),
-    import("./motion.js?v=124"),
+    import("./motion.js?v=125"),
     fetch(root + "network.json?v=120").then((r) => r.json()),
     fetch(root + "vendor/leaflet.css").then((r) => {
       if (!r.ok) throw Error("Leaflet CSS");
@@ -61,6 +61,7 @@ class FgcMapCard extends HTMLElement {
   setup(L, motion, network, css) {
     this.L = L;
     this.motion = motion;
+    network = motion.stationNetwork(network);
     this.network = network;
     this.tracks = motion.displayTracks(network.paths);
     const el = this.shadowRoot;
@@ -75,7 +76,7 @@ class FgcMapCard extends HTMLElement {
       .train{filter:drop-shadow(0 1px 2px #0006);border-radius:50%;box-shadow:0 0 0 1px white}
       #map.close img.train{width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
     </style>
-    <div class="wrap"><header><b>Barcelona–Vallès</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
+    <div class="wrap"><header><b>Barcelona–Vallès · v125</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
     <div id="map"></div></div>`;
     const style = document.createElement("style");
     style.textContent = css;
@@ -177,7 +178,14 @@ class FgcMapCard extends HTMLElement {
       seen.add(id);
       const old = this.trains.get(id);
       if (old?.state === state) continue;
-      const move = this.motion.buffered(a, this.network, this.tracks);
+      const route = this.tracks[a.lin + "A"];
+      if (!route) {
+        seen.delete(id);
+        continue;
+      }
+      const replay = this.motion.buffered(a, this.network, this.tracks);
+      // The visible polyline is the final authority, even for an unknown direction.
+      const move = (now) => this.motion.snap(route, replay(now));
       const label = a.friendly_name || id;
       const icon = this.L.icon({
         iconUrl: a.entity_picture || root + "train.svg",

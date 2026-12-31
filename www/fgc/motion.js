@@ -52,6 +52,44 @@ export function snap(route, point) {
   return route ? route.at(route.project(point).s) : point;
 }
 
+// Use a single visible station coordinate for all lines sharing a platform.
+export function stationNetwork(network) {
+  const paths = { ...network.paths };
+  for (const [key, points] of Object.entries(paths)) {
+    if (!key.endsWith("A")) continue;
+    const line = key.slice(0, -1);
+    const route = track(points);
+    const stops = Object.values(network.stations)
+      .filter((s) => s.lines.includes(line))
+      .map((s) => ({ point: s.point, s: route.project(s.point).s }))
+      .sort((a, b) => a.s - b.s);
+    // Replace nearby vertices rather than making a detour and backtracking.
+    const vertices = points
+      .map((point) => ({ point, s: route.project(point).s }))
+      .filter((v) => stops.every((stop) => Math.abs(stop.s - v.s) > 85));
+    paths[key] = [...vertices, ...stops]
+      .sort((a, b) => a.s - b.s)
+      .map((v) => v.point);
+  }
+  return { ...network, paths };
+}
+
+const stopsByTrack = new WeakMap();
+function stationDistances(route, network, line) {
+  if (!stopsByTrack.has(route)) {
+    stopsByTrack.set(
+      route,
+      Object.values(network.stations)
+        .filter((stop) => stop.lines?.includes(line))
+        .map((stop) => route.project(stop.point))
+        .filter((p) => p.error < 1)
+        .map((p) => p.s)
+        .sort((a, b) => a - b),
+    );
+  }
+  return stopsByTrack.get(route);
+}
+
 export function replay(a, network, tracks) {
   const prev = a.previous_sample;
   const route = tracks[a.lin + a.dir];
@@ -71,8 +109,8 @@ export function replay(a, network, tracks) {
     (prev.station && prev.station === a.estacionat_a)
   )
     return hold;
-  const start = network.stations[prev.station]?.point ?? prev.point;
-  const from = route.project(start),
+  const origin = network.stations[prev.station]?.point ?? prev.point;
+  const from = route.project(origin),
     to = route.project(end);
   const delta = to.s - from.s;
   if (
@@ -81,12 +119,46 @@ export function replay(a, network, tracks) {
     delta > Math.max(60, dt) * 45 + 100
   )
     return hold;
+  if (delta < 0.01) return hold;
+  const stops = stationDistances(route, network, a.lin);
+  const middle = stops.filter((s) => s > from.s + 0.01 && s < to.s - 0.01);
+  const departure =
+    !!prev.station || stops.some((s) => Math.abs(s - from.s) < 0.01);
+  const arrival =
+    !!a.estacionat_a || stops.some((s) => Math.abs(s - to.s) < 0.01);
+  const weight = middle.length + (departure ? 0.5 : 0) + (arrival ? 0.5 : 0);
+  const dwell = Math.min(
+    8 / Math.min(a.sample_interval, DELAY),
+    0.35 / Math.max(1, weight),
+  );
+  const travel = 1 - weight * dwell;
+  let cursor = departure ? dwell / 2 : 0,
+    start = from.s;
+  const legs = [...middle, to.s].map((end, i) => {
+    const leg = {
+      start,
+      end,
+      begin: cursor,
+      duration: (travel * (end - start)) / delta,
+      accelerate: i > 0 || departure,
+      brake: i < middle.length || arrival,
+    };
+    cursor += leg.duration + dwell;
+    start = end;
+    return leg;
+  });
   return (now) => {
-    let t = clamp((now - a.sample_time) / a.sample_interval);
-    if (prev.station && a.estacionat_a) t = t * t * (3 - 2 * t);
-    else if (prev.station) t *= 2 * t - t * t;
-    else if (a.estacionat_a) t = t + t * t - t * t * t;
-    return route.at(from.s + t * delta);
+    const t = clamp((now - a.sample_time) / a.sample_interval);
+    for (const leg of legs) {
+      if (t <= leg.begin) return route.at(leg.start);
+      if (t >= leg.begin + leg.duration) continue;
+      let u = (t - leg.begin) / leg.duration;
+      if (leg.accelerate && leg.brake) u = u * u * (3 - 2 * u);
+      else if (leg.accelerate) u = u * u * (2 - u);
+      else if (leg.brake) u = u + u * u - u * u * u;
+      return route.at(leg.start + u * (leg.end - leg.start));
+    }
+    return fixed;
   };
 }
 

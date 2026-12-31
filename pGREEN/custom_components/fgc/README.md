@@ -36,7 +36,7 @@ Geotren se consulta una vez cada 30 segundos para las cinco líneas. Las respues
 
 Al cambiar de destino, superar 185 s entre muestras o encontrar coordenadas incompatibles con la vía se muestra directamente la última posición. Nunca se prolonga la trayectoria más allá de la última lectura. La ventana de detalle de Home Assistant muestra la última lectura incluso durante la reproducción.
 
-En la tarjeta v126 las líneas se ajustan a los puntos de estación GTFS para que los intercambios compartan un centro. La tarjeta estima pausas de hasta ocho segundos al atravesar estaciones de la línea, incluso si las lecturas no indican la hora de parada. Estas pausas son ilustrativas y pueden incluir paradas que un servicio concreto omita. Las entidades conservan los datos originales de FGC.
+En la tarjeta v127 las líneas se ajustan a los puntos de estación GTFS para que los intercambios compartan un centro. La tarjeta estima pausas de hasta ocho segundos al atravesar estaciones de la línea, incluso si las lecturas no indican la hora de parada. Estas pausas son ilustrativas y pueden incluir paradas que un servicio concreto omita. Las entidades conservan los datos originales de FGC.
 
 Al coincidir dos trenes se muestran encima y debajo de la posición compartida. Si hay más, se distribuyen en círculo. Las líneas cortas indican el punto común. Pulsa cada icono para consultar su unidad.
 
@@ -54,3 +54,17 @@ python -m unittest tests.test_fgc
 ```
 
 La última prueba requiere Home Assistant. Al renovar datos o código, actualiza las versiones de las URL en la tarjeta y configuration.green.yaml. Leaflet 1.9.4 se sirve localmente con licencia BSD en www/fgc/vendor. El módulo procede de dist/leaflet-src.esm.js minificado con esbuild 0.28.2 (--minify --format=esm). La hoja de estilo es dist/leaflet.css.
+
+## Control manual
+
+En FGC · Diferido, el selector input_select.fgc_consultas controla globalmente las consultas de GREEN. Activo inicia una consulta inmediata y continúa cada 30 segundos. Apagado cancela el temporizador y retira los trenes. Una solicitud ya enviada puede terminar. Las vías y estaciones siguen disponibles y el navegador puede solicitar cartografía al navegar. La primera instalación empieza activa y después recupera la última selección. Al reactivar se vuelve a llenar el búfer.
+
+## Diagnóstico compartido
+
+`sensor.fgc_estado_api` publica el resultado de cada consulta sin peticiones adicionales. Estados posibles: iniciando, ok, apagado, error y limite (HTTP 429). Se excluye de Recorder. La vista diferida usa sus tiempos incluso cuando las posiciones no cambian.
+
+- ultima_consulta y ultima_consulta_ok indican el último intento y el último éxito en hora local ISO.
+- ultima_actualizacion es el último cambio de posición, estación, sentido o composición de la flota observado en GREEN. No es la fecha de publicación de FGC.
+- latencia_ms incluye la descarga y el análisis. trenes_activos corresponde a la última respuesta válida.
+- peticiones_limite, peticiones_restantes y reinicio_cuota proceden de las cabeceras de la API. Si falla la conexión se conserva la última cuota conocida.
+- http_status, error y fallos_consecutivos ayudan a distinguir límites, fallos de red y datos inválidos.

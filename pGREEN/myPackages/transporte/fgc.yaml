@@ -1,4 +1,13 @@
+input_select:
+  fgc_consultas:
+    name: FGC Consultas
+    icon: mdi:train
+    options:
+      - Activo
+      - Apagado
+
 fgc:
+  control: input_select.fgc_consultas
   scan_interval: 30
   lines:
     - S1
@@ -9,5 +18,7 @@ fgc:
 
 recorder:
   exclude:
+    entities:
+      - sensor.fgc_estado_api
     entity_globs:
       - geo_location.fgc_*

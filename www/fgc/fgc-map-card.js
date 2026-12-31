@@ -71,18 +71,43 @@ class FgcMapCard extends HTMLElement {
       .wrap{height:100%;display:flex;flex-direction:column;background:var(--card-background-color,#fff)}
       header{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap;font-size:14px}
       output{font-size:13px;color:var(--secondary-text-color)}
+      select{color:inherit;background:var(--card-background-color,#fff);border:1px solid currentColor;border-radius:12px;padding:4px 8px}
       button{margin-left:auto;border:1px solid currentColor;border-radius:20px;padding:5px 12px;background:none;color:var(--primary-color);cursor:pointer}
       #map{flex:1;min-height:220px;isolation:isolate;background:#eef3f6}
       .stop{font:bold 12px sans-serif;padding:2px 5px}
       .train{filter:drop-shadow(0 1px 2px #0006);border-radius:50%;box-shadow:0 0 0 1px white}
       #map.close img.train{width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
     </style>
-    <div class="wrap"><header><b>Barcelona–Vallès · v126</b><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
+    <div class="wrap"><header><b>Barcelona–Vallès · v127</b><select aria-label="Consultas a FGC" hidden><option>Activo</option><option>Apagado</option></select><output></output><small hidden>Sin fondo cartográfico</small><button>Ver red</button></header>
     <div id="map"></div></div>`;
     const style = document.createElement("style");
     style.textContent = css;
     el.prepend(style);
     this.status = el.querySelector("output");
+    this.control = el.querySelector("select");
+    this.control.onchange = async () => {
+      const option = this.control.value;
+      this.control.disabled = true;
+      try {
+        await this.ha.callService("input_select", "select_option", {
+          entity_id: "input_select.fgc_consultas",
+          option,
+        });
+      } catch (error) {
+        this.control.value =
+          this.ha.states["input_select.fgc_consultas"]?.state;
+        console.error("FGC", error);
+        this.dispatchEvent(
+          new CustomEvent("hass-notification", {
+            bubbles: true,
+            composed: true,
+            detail: { message: "No se pudo cambiar el control de FGC" },
+          }),
+        );
+      } finally {
+        this.control.disabled = false;
+      }
+    };
     const map = (this.map = L.map(el.querySelector("#map"), { maxZoom: 19 }));
     map.attributionControl.addAttribution(
       '<a href="https://dadesobertes.fgc.cat/">FGC Geotren / GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
@@ -174,8 +199,12 @@ class FgcMapCard extends HTMLElement {
   }
   sync() {
     if (!this.ha) return;
+    const mode = this.ha.states["input_select.fgc_consultas"]?.state;
+    this.control.hidden = !mode;
+    if (mode && !this.control.disabled) this.control.value = mode;
     const seen = new Set();
     for (const [id, state] of Object.entries(this.ha.states)) {
+      if (mode === "Apagado") break;
       if (!id.startsWith("geo_location.fgc_") || state.state === "unavailable")
         continue;
       const a = state.attributes;
@@ -269,17 +298,16 @@ class FgcMapCard extends HTMLElement {
   frame() {
     this.timer = null;
     const now = Date.now() / 1000;
-    let poll = 0,
-      failures = 0,
-      period = 30;
-    let latest = 0,
+    const api = this.ha?.states["sensor.fgc_estado_api"]?.attributes ?? {};
+    const poll = Date.parse(api.ultima_consulta_ok) / 1000 || 0;
+    const failures = api.fallos_consecutivos || 0;
+    const period = api.intervalo_s || 30;
+    let latest = Date.parse(api.ultima_actualizacion) / 1000 || 0,
       interval = 0;
     for (const { marker, move, state } of this.trains.values()) {
       const a = state.attributes;
-      latest = Math.max(latest, a.sample_time || 0);
-      poll = Math.max(poll, a.last_poll_ok || 0);
-      failures = Math.max(failures, a.poll_failures || 0);
-      period = a.sample_interval || period;
+      if (!api.ultima_actualizacion)
+        latest = Math.max(latest, a.sample_time || 0);
       interval = a.motion_samples?.length
         ? this.motion.DELAY
         : a.sample_interval || 0;
@@ -288,25 +316,35 @@ class FgcMapCard extends HTMLElement {
     }
     this.layoutTrains();
     const age = (stamp) => Math.max(0, Math.floor(now - stamp)) + " s";
-    const status = !latest
-      ? "Sin trenes visibles"
+    const paused =
+      this.ha?.states["input_select.fgc_consultas"]?.state === "Apagado" ||
+      api.estado === "apagado";
+    const status = paused
+      ? "Consultas desactivadas"
       : failures
-        ? "Error de consulta FGC"
-        : poll && now - poll > period + 20
-          ? "Sin respuesta reciente"
-          : now - latest > interval
-            ? "Esperando nuevas posiciones"
-            : "Diferido · " + interval + " s";
+        ? api.http_status === 429
+          ? "Cuota FGC agotada"
+          : "Error de consulta FGC"
+        : !this.trains.size
+          ? "Sin trenes visibles"
+          : poll && now - poll > period + 20
+            ? "Sin respuesta reciente"
+            : now - latest > interval
+              ? "Esperando nuevas posiciones"
+              : "Diferido · " + interval + " s";
     const text = [
       status,
-      this.trains.size + " trenes",
-      poll && "Consulta OK hace " + age(poll),
-      latest && "Cambio hace " + age(latest),
+      !paused &&
+        api.peticiones_restantes != null &&
+        `Cuota restante ${api.peticiones_restantes}`,
+      this.trains.size === 1 ? "1 tren" : this.trains.size + " trenes",
+      !paused && poll && "Consulta OK hace " + age(poll),
+      !paused && latest && "Cambio hace " + age(latest),
     ]
       .filter(Boolean)
       .join(" · ");
     if (this.status.textContent !== text) this.status.textContent = text;
-    if (latest && now < latest + interval)
+    if (this.trains.size && latest && now < latest + interval)
       this.raf = requestAnimationFrame(this.frame);
     else this.timer = setTimeout(this.frame, 1000);
   }

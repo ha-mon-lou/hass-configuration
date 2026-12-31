@@ -10,9 +10,21 @@ sections:
       - type: custom:body-miscale-card
         entity: bodymiscale.ramon
         name: Ramón
+        show_always_details: true
+        show_body: true
         grid_options:
           columns: full
           rows: auto
+        card_mod:
+          style: |
+            .scroll-wrapper {
+              max-height: none !important;
+              height: auto !important;
+              overflow: visible !important;
+            }
+
+
+            
   - type: grid
     cards:
       - type: statistics-graph
@@ -58,3 +70,165 @@ sections:
         grid_options:
           columns: full
           rows: auto
+
+  - type: grid
+    cards:
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Peso y composición · 30 días
+          show_states: true
+          colorize_states: true
+        graph_span: 30d
+        span:
+          end: day
+        all_series_config:
+          type: line
+          curve: straight
+          stroke_width: 2
+          float_precision: 2
+          extend_to: false
+          group_by:
+            duration: 1d
+            func: last
+            fill: 'null'
+        apex_config:
+          chart:
+            height: 260
+          markers:
+            size: 3
+          legend:
+            show: false
+          xaxis:
+            labels:
+              format: dd/MM
+        series:
+          - entity: sensor.ramon_weight
+            name: Peso total
+            color: "#2196F3"
+            stroke_width: 3
+          - entity: sensor.ramon_muscle_mass
+            name: Masa muscular
+            color: "#4CAF50"
+          - entity: sensor.ramon_lean_body_mass
+            name: Masa magra
+            color: "#FF9800"
+        grid_options:
+          columns: full
+          rows: auto
+
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Metabolismo basal · 30 días
+          show_states: true
+          colorize_states: true
+        graph_span: 30d
+        span:
+          end: day
+        apex_config:
+          chart:
+            height: 200
+          markers:
+            size: 3
+          legend:
+            show: false
+          xaxis:
+            labels:
+              format: dd/MM
+        series:
+          - entity: sensor.ramon_basal_metabolism
+            name: Metabolismo basal
+            type: line
+            color: "#EF5350"
+            curve: straight
+            stroke_width: 2
+            float_precision: 0
+            extend_to: false
+            group_by:
+              duration: 1d
+              func: last
+              fill: 'null'
+        grid_options:
+          columns: full
+          rows: auto
+
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Agua corporal · 30 días
+          show_states: true
+          colorize_states: true
+        graph_span: 30d
+        span:
+          end: day
+        apex_config:
+          chart:
+            height: 200
+          markers:
+            size: 3
+          legend:
+            show: false
+          xaxis:
+            labels:
+              format: dd/MM
+        series:
+          - entity: sensor.ramon_water
+            name: Agua corporal
+            type: line
+            color: "#00BCD4"
+            curve: straight
+            stroke_width: 2
+            float_precision: 1
+            extend_to: false
+            group_by:
+              duration: 1d
+              func: last
+              fill: 'null'
+        grid_options:
+          columns: full
+          rows: auto
+
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Agua corporal · Datos originales
+          show_states: true
+        graph_span: 4d
+        apex_config:
+          chart:
+            height: 250
+          markers:
+            size: 5
+        series:
+          - entity: sensor.ramon_water
+            name: Agua corporal
+            type: line
+            curve: stepline
+            stroke_width: 2
+            float_precision: 1
+            extend_to: false          
+
+
+
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Agua corporal · Datos originales
+          show_states: true
+          colorize_states: true
+        graph_span: 4d
+        apex_config:
+          chart:
+            height: 250
+          markers:
+            size: 2
+        series:
+          - entity: sensor.ramon_water
+            name: Agua corporal
+            type: line
+            color: "#00BCD4"
+            curve: smooth
+            stroke_width: 2
+            float_precision: 1
+            extend_to: false

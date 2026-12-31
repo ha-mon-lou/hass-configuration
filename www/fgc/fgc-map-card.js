@@ -3,7 +3,7 @@ let assets;
 function load() {
   return (assets ??= Promise.all([
     import("./vendor/leaflet.js"),
-    import("./motion.js?v=123"),
+    import("./motion.js?v=124"),
     fetch(root + "network.json?v=120").then((r) => r.json()),
     fetch(root + "vendor/leaflet.css").then((r) => {
       if (!r.ok) throw Error("Leaflet CSS");
@@ -62,9 +62,7 @@ class FgcMapCard extends HTMLElement {
     this.L = L;
     this.motion = motion;
     this.network = network;
-    this.tracks = Object.fromEntries(
-      Object.entries(network.paths).map(([k, p]) => [k, motion.track(p)]),
-    );
+    this.tracks = motion.displayTracks(network.paths);
     const el = this.shadowRoot;
     el.innerHTML = `<style>
       :host{display:block;height:calc(100dvh - var(--header-height,56px) - 62px);min-height:320px}
@@ -109,7 +107,10 @@ class FgcMapCard extends HTMLElement {
       }
     });
     base.addTo(map);
-    const stops = Object.values(network.stations);
+    const stops = Object.values(network.stations).map((s) => ({
+      ...s,
+      point: motion.snap(this.tracks[s.lines[0] + "A"], s.point),
+    }));
     const fit = () =>
       map.fitBounds(
         stops.map((s) => s.point),
@@ -126,6 +127,7 @@ class FgcMapCard extends HTMLElement {
     };
     for (const [line, color] of Object.entries(colors)) {
       L.polyline(network.paths[line + "A"], {
+        smoothFactor: 0,
         color,
         weight: 4,
         opacity: 0.76,

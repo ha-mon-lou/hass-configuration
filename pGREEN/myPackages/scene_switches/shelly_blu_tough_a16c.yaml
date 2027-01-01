@@ -37,7 +37,4 @@ automation:
              and trigger.to_state.attributes.get('event_type') == 'double_press'
              and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0) <= 10 }}
     action:
-      - action: script.ikea_tradfri_on
-        data:
-          luz_objetivo: light.columna_led_entrada
       - action: script.abrir_puerta_principal

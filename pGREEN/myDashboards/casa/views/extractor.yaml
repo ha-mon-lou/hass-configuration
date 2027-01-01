@@ -1,6 +1,6 @@
 title: Extractor
 path: extractor
-icon: mdi:fan
+icon: mdi:fan-chevron-up
 cards:
   - type: entities
     title: Extractor Bathroom 1

@@ -3,9 +3,8 @@ decluttering_templates:
   histograma_temperatura_humedad: !include ../components/clima/histograma_temperatura_humedad.yaml
   clima_por_periodo: !include ../components/clima/clima_por_periodo.yaml
 views:
-  - !include views/calefaccion.yaml
+  - !include views/psicrometria_conjunta.yaml
+  - !include views/graficas_confort.yaml
   - !include views/clima.yaml
   - !include views/prediccion.yaml
   - !include views/confort.yaml
-  - !include views/graficas_confort.yaml
-  - !include views/psicrometria_conjunta.yaml

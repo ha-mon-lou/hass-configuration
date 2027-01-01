@@ -471,7 +471,7 @@ cards:
       hovertemplate: <b>Exterior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       visible: legendonly
       marker:
-        symbol: cross
+        symbol: circle
         color: '#718096'
         size: 14
         line:
@@ -507,7 +507,7 @@ cards:
       text: $fn ({vars}) => vars.living_2.live.map(r=>r[2])
       hovertemplate: <b>Living 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: square
+        symbol: circle
         color: '#e57913'
         size: 14
         line:
@@ -525,7 +525,7 @@ cards:
       text: $fn ({vars}) => vars.despacho.live.map(r=>r[2])
       hovertemplate: <b>Despacho</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: diamond
+        symbol: circle
         color: '#2563eb'
         size: 14
         line:
@@ -543,7 +543,7 @@ cards:
       text: $fn ({vars}) => vars.habitacion_1.live.map(r=>r[2])
       hovertemplate: <b>Habitación 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: triangle-up
+        symbol: circle
         color: '#8b42c9'
         size: 14
         line:
@@ -561,7 +561,7 @@ cards:
       text: $fn ({vars}) => vars.habitacion_2.live.map(r=>r[2])
       hovertemplate: <b>Habitación 2</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: triangle-down
+        symbol: circle
         color: '#00856b'
         size: 14
         line:
@@ -579,7 +579,7 @@ cards:
       text: $fn ({vars}) => vars.bathroom_1.live.map(r=>r[2])
       hovertemplate: <b>Baño 1</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: pentagon
+        symbol: circle
         color: '#bf9100'
         size: 14
         line:
@@ -597,7 +597,7 @@ cards:
       text: $fn ({vars}) => vars.interior.live.map(r=>r[2])
       hovertemplate: <b>Interior</b> · %{text}<br>%{x:.1f} °C · %{y:.2f} g/kg<extra></extra>
       marker:
-        symbol: star
+        symbol: circle
         color: '#172337'
         size: 14
         line:

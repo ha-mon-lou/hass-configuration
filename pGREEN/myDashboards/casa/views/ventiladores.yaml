@@ -1,6 +1,6 @@
 title: Ventiladores
 path: control-ventiladores
-icon: mdi:fan
+icon: mdi:ceiling-fan
 type: sections
 max_columns: 1
 sections:

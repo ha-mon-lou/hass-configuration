@@ -4,9 +4,9 @@ decluttering_templates:
   meross_switch_full_card: !include ../components/enchufes/meross_switch_full_card.yaml
 views:
   - !include views/floorplan.yaml
+  - !include views/estancias.yaml
   - !include views/radiadores.yaml
   - !include views/extractor.yaml
   - !include views/ventiladores.yaml
-  - !include views/estancias.yaml
   - !include views/leak.yaml
   - !include views/meross.yaml

@@ -28,6 +28,173 @@ sections:
               action: none
             double_tap_action:
               action: none
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: input_number.calefaccion_inicio_min
+      - type: custom:mushroom-chips-card
+        alignment: center
+        chips:
+          - type: template
+            entity: input_number.calefaccion_inicio_min
+            content: "15m"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 15 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_inicio_min
+              data:
+                value: 15
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_inicio_min
+            content: "30m"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 30 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_inicio_min
+              data:
+                value: 30
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_inicio_min
+            content: "60m"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 60 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_inicio_min
+              data:
+                value: 60
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_inicio_min
+            content: "120m"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 120 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_inicio_min
+              data:
+                value: 120
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: input_number.calefaccion_fin_min
+      - type: custom:mushroom-chips-card
+        alignment: center
+        chips:
+          - type: template
+            entity: input_number.calefaccion_fin_min
+            content: "2h"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 120 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_fin_min
+              data:
+                value: 120
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_fin_min
+            content: "4h"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 240 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_fin_min
+              data:
+                value: 240
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_fin_min
+            content: "6h"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 360 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_fin_min
+              data:
+                value: 360
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+          - type: template
+            entity: input_number.calefaccion_fin_min
+            content: "8h"
+            icon: "{{ 'mdi:check' if states(entity) | int(-1) == 480 else '' }}"
+            icon_color: green
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.calefaccion_fin_min
+              data:
+                value: 480
+            hold_action: {action: none}
+            double_tap_action: {action: none}
+      - type: markdown
+        content: |-
+          {% set x = states('input_number.calefaccion_inicio_min') | int(-1) %}
+          {% set y = states('input_number.calefaccion_fin_min') | int(-1) %}
+          {% if x < 0 or y < 15 %}
+          **Selectores no disponibles**
+          {% else %}
+          **Al programar** · Inicio {{ 'inmediato' if x == 0 else 'en %d h %02d min' | format(x // 60, x % 60) }} · Duración {{ '%d h %02d min' | format(y // 60, y % 60) }} · Apagado en {{ '%d h %02d min' | format((x + y) // 60, (x + y) % 60) }}
+          {% endif %}
+
+      - type: horizontal-stack
+        cards:
+          - type: button
+            icon: mdi:timer-play-outline
+            icon_height: 20px
+            tap_action:
+              action: perform-action
+              perform_action: script.calefaccion_programar
+          - type: button
+            icon: mdi:timer-off-outline
+            icon_height: 20px
+            tap_action:
+              action: perform-action
+              perform_action: script.calefaccion_cancelar
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: timer.calefaccion_inicio
+            tap_action: {action: none}
+            hold_action: {action: none}
+          - type: conditional
+            conditions:
+              - entity: timer.calefaccion_inicio
+                state: idle
+            row:
+              entity: timer.calefaccion_fin
+              name: Hasta el apagado
+              tap_action: {action: none}
+              hold_action: {action: none}
+          - entity: binary_sensor.calefaccion_permitida
+            name: Permiso efectivo
       - type: grid
         columns: 2
         square: false

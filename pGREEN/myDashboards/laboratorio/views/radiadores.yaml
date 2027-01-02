@@ -16,7 +16,7 @@ cards:
           {% set p = states('binary_sensor.calefaccion_permitida') -%}
           {% set ids = state_attr('group.lista_trvs','entity_id') or [] -%}
           {% set n = expand(ids) | selectattr('state','in',['auto','heat','off']) | list | count -%}
-          {% set avisos = 'Caldera sin respuesta' if r not in ['on','off'] else 'Orden y relé no coinciden' if o in ['on','off'] and r != o else 'Espera agotada' if is_state('binary_sensor.calefaccion_espera_agotada','on') else 'Pausa general' if is_state('input_boolean.calefaccion','off') else 'Invierno desactivado' if is_state('input_boolean.invierno','off') else 'Fuera de horario' if is_state('schedule.calefaccion_schedule','off') else 'Esperando datos' if o not in ['on','off'] else 'Permiso activo' if p == 'on' else 'Revisar permiso' -%}
+          {% set avisos = 'Caldera sin respuesta' if r not in ['on','off'] else 'Orden y relé no coinciden' if o in ['on','off'] and r != o else 'Espera agotada' if is_state('binary_sensor.calefaccion_espera_agotada','on') else 'Pausa general' if is_state('input_boolean.calefaccion','off') else 'Invierno desactivado' if is_state('input_boolean.invierno','off') else 'Sin intervalo activo' if is_state('binary_sensor.calefaccion_programada','off') else 'Esperando datos' if o not in ['on','off'] else 'Permiso activo' if p == 'on' else 'Revisar permiso' -%}
           {{ avisos }} · Orden {{ {'on':'ON','off':'OFF'}.get(o,'pendiente') }}
           {{ n }}/4 disponibles · {{ {'on':'Hay demanda','off':'Sin demanda'}.get(d,'Demanda sin datos') }}
         icon: mdi:water-boiler
@@ -44,7 +44,7 @@ cards:
             tap_action: {action: toggle}
           - type: template
             icon: mdi:calendar-clock
-            content: "{{ {'on':'En horario','off':'Fuera'}.get(states('schedule.calefaccion_schedule'),'Sin datos') }}"
+            content: "{{ {'on':'Intervalo activo','off':'Sin intervalo'}.get(states('binary_sensor.calefaccion_programada'),'Sin datos') }}"
             tap_action: {action: none}
           - type: template
             icon: mdi:calendar-edit

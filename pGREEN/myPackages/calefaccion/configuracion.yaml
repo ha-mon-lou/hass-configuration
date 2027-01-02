@@ -26,27 +26,87 @@ group:
       - climate.zigbee_sonoff_trvzb_03
       - climate.zigbee_sonoff_trvzb_04
 
-############################################################
-# HORARIO GENERAL DE CALEFACCION
-# Franjas de autorización
-############################################################
+input_number:
+  calefaccion_inicio_min:
+    name: Arranque en
+    icon: mdi:timer-play-outline
+    mode: slider
+    unit_of_measurement: min
+    min: 0
+    max: 480
+    step: 15
+    initial: 0
+  calefaccion_fin_min:
+    name: Duración desde el inicio
+    icon: mdi:timer-stop-outline
+    mode: slider
+    unit_of_measurement: min
+    min: 15
+    max: 1440
+    step: 15
+    initial: 720
 
-schedule:
-  calefaccion_schedule:
-    name: "Calefacción Schedule"
-    icon: mdi:calendar-clock
+timer:
+  calefaccion_inicio:
+    name: Hasta el inicio
+    restore: true
+  calefaccion_fin:
+    name: Hasta el apagado
+    restore: true
 
-    monday: &laborable
-      - from: "07:30:00"
-        to: "22:00:00"
+script:
+  calefaccion_programar:
+    alias: Programar calefacción
+    mode: single
+    sequence:
+      - variables:
+          inicio: "{{ states('input_number.calefaccion_inicio_min') | int(-1) }}"
+          duracion: "{{ states('input_number.calefaccion_fin_min') | int(-1) }}"
+      - if:
+          - condition: template
+            value_template: >-
+              {{ not (0 <= inicio <= 480 and 15 <= duracion <= 1440
+                      and inicio % 15 == 0 and duracion % 15 == 0) }}
+        then:
+          - stop: Inicio o duración fuera de rango o sin pasos de 15 minutos.
+            error: true
+      # Retirar el permiso anterior antes de sustituir una espera pendiente.
+      - if:
+          - condition: template
+            value_template: "{{ not is_state('timer.calefaccion_inicio', 'idle') }}"
+        then:
+          - action: timer.cancel
+            target:
+              entity_id: timer.calefaccion_fin
+      - if:
+          - condition: template
+            value_template: "{{ inicio > 0 }}"
+        then:
+          - action: timer.start
+            target:
+              entity_id: timer.calefaccion_inicio
+            data:
+              duration: "{{ inicio * 60 }}"
+        else:
+          - action: timer.cancel
+            target:
+              entity_id: timer.calefaccion_inicio
+      - action: timer.start
+        target:
+          entity_id: timer.calefaccion_fin
+        data:
+          duration: "{{ (inicio + duracion) * 60 }}"
 
-    tuesday: *laborable
-    wednesday: *laborable
-    thursday: *laborable
-    friday: *laborable
-
-    saturday: &festivo
-      - from: "08:30:00"
-        to: "22:00:00"
-
-    sunday: *festivo
+  calefaccion_cancelar:
+    alias: Cancelar calefacción programada
+    mode: single
+    sequence:
+      - action: script.turn_off
+        target:
+          entity_id: script.calefaccion_programar
+      - action: timer.cancel
+        target:
+          entity_id: timer.calefaccion_fin
+      - action: timer.cancel
+        target:
+          entity_id: timer.calefaccion_inicio

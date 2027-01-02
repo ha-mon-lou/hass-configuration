@@ -1,17 +1,24 @@
 # GREEN · El paquete activo define switch.alias_caldera. IDs históricos por compatibilidad.
 template:
   - binary_sensor:
+      - name: Calefacción programada
+        unique_id: green_calefaccion_programada
+        default_entity_id: binary_sensor.calefaccion_programada
+        state: >-
+          {{ is_state('timer.calefaccion_fin', 'active')
+             and is_state('timer.calefaccion_inicio', 'idle') }}
+
       - name: Calefacción permitida
         unique_id: green_calefaccion_permitida
         default_entity_id: binary_sensor.calefaccion_permitida
         availability: >-
           {% set p = [states('input_boolean.invierno'), states('input_boolean.calefaccion'),
-                      states('schedule.calefaccion_schedule')] %}
+                      states('binary_sensor.calefaccion_programada')] %}
           {{ 'off' in p or p == ['on','on','on'] }}
         state: >
           {{ is_state('input_boolean.invierno','on')
              and is_state('input_boolean.calefaccion','on')
-             and is_state('schedule.calefaccion_schedule','on') }}
+             and is_state('binary_sensor.calefaccion_programada','on') }}
 
       - name: Demanda calefacción
         unique_id: green_demanda_calefaccion

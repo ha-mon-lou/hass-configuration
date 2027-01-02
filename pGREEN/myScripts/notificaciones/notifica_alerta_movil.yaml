@@ -6,7 +6,7 @@ notifica_alerta_movil:
     message:
       description: "The message content"
   sequence:
-    - action: notify.mobile_app_sm_a155f_tailscale
+    - action: notify.mobile_app_sm_green_tailscale
       data:
         message: "{{ message }}"
         title: "{{ title }}"

@@ -1,5 +1,6 @@
 title: Casa
 decluttering_templates:
+  co2_panel: !include ../components/ambiente/co2_panel.yaml
   ventilador_climatizacion: !include ../components/ventilacion/ventilador_climatizacion.yaml
   meross_switch_full_card: !include ../components/enchufes/meross_switch_full_card.yaml
 views:

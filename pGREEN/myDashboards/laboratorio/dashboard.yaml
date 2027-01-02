@@ -3,6 +3,7 @@ views:
   - !include views/aliases.yaml
   - !include views/esphome_health.yaml
   - !include views/calefaccion.yaml
+  - !include views/radiadores.yaml
   - !include views/presencia.yaml
   - !include views/yale.yaml
   - !include views/fgc_diferido.yaml

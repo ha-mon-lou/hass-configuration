@@ -8,3 +8,4 @@ views:
   - !include views/clima.yaml
   - !include views/prediccion.yaml
   - !include views/confort.yaml
+  - !include views/netatmo.yaml

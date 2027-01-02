@@ -8,9 +8,8 @@ cards:
   cards:
   - type: markdown
     content: |-
-      **Estancias · 24 horas**　 Los símbolos grandes muestran el estado actual. La trayectoria une medias horarias y los puntos recientes son más intensos.
-
-      El verde representa el perfil interior común, sin ajustes por estancia. La línea de puntos marca la temperatura ideal. El contorno gris puede quedar parcialmente fuera del zoom y usa la media exterior disponible de los últimos 30 días. Las curvas indican humedad relativa.
+      **Estancias · 24 horas**　 La trayectoria une medias horarias y los puntos recientes son más intensos.
+      La línea de puntos marca la temperatura ideal. El contorno gris puede quedar parcialmente fuera del zoom y usa la media exterior disponible de los últimos 30 días. Las curvas indican humedad relativa.
   - type: custom:plotly-graph
     hours_to_show: 720
     refresh_interval: 300
@@ -643,6 +642,3 @@ cards:
       displayModeBar: true
       scrollZoom: false
       responsive: true
-  - type: markdown
-    content: Pulsa una leyenda para ocultar o mostrar su serie. Para localizar el exterior, activa **Exterior** y pulsa **Autoescala** en la barra del gráfico. Usa
-      **Restablecer ejes** para volver al encuadre interior.

@@ -1,11 +1,37 @@
-title: Termostato
+title: Termostatos
+icon: mdi:radiator
 sections:
   - type: grid
     cards:
+      - type: custom:mushroom-chips-card
+        alignment: center
+        chips:
+          - type: template
+            entity: input_boolean.invierno
+            icon: mdi:snowflake
+            icon_color: "{{ {'on': 'blue', 'off': 'grey'}.get(states(entity), 'amber') }}"
+            content: "{{ 'Invierno · ' ~ {'on': 'Sí', 'off': 'No', 'unavailable': 'Sin conexión'}.get(states(entity), 'Sin datos') }}"
+          - type: template
+            entity: input_boolean.calefaccion
+            icon: mdi:radiator
+            icon_color: "{{ {'on': 'orange', 'off': 'grey'}.get(states(entity), 'amber') }}"
+            content: "{{ 'General · ' ~ {'on': 'Sí', 'off': 'No', 'unavailable': 'Sin conexión'}.get(states(entity), 'Sin datos') }}"
+          - type: template
+            entity: switch.alias_caldera
+            icon: mdi:fire
+            icon_color: "{{ {'on': 'red', 'off': 'grey'}.get(states(entity), 'amber') }}"
+            content: "{{ 'Caldera · ' ~ {'on': 'Sí', 'off': 'No', 'unavailable': 'Sin conexión'}.get(states(entity), 'Sin datos') }}"
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+            double_tap_action:
+              action: none
       - type: grid
         columns: 2
         square: false
         cards:
+        
           - type: conditional
             conditions:
               - entity: input_boolean.invierno
@@ -135,7 +161,3 @@ sections:
           - fan_name: Regleta 2
           - second_fan_entity: input_boolean.ventilador_habitacion_running
           - second_fan_name: Ventilador techo
-type: sections
-max_columns: 4
-cards: []
-icon: mdi:home-thermometer

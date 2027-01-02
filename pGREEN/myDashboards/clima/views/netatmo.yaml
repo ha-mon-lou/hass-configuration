@@ -1,0 +1,150 @@
+type: sections
+max_columns: 2
+title: Netatmo
+path: netatmo
+icon: mdi:air-filter
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Netatmo Home Coach
+        icon: mdi:air-filter
+      - type: tile
+        entity: sensor.netatmo_coach_carbon_dioxide
+        name: CO₂
+        icon: mdi:molecule-co2
+      - type: tile
+        entity: sensor.netatmo_coach_noise
+        name: Ruido
+        icon: mdi:volume-high
+      - type: tile
+        entity: sensor.netatmo_coach_temperature
+        name: Temperatura
+        icon: mdi:thermometer
+      - type: tile
+        entity: sensor.netatmo_coach_humidity
+        name: Humedad
+        icon: mdi:water-percent
+      - type: tile
+        entity: sensor.netatmo_coach_atmospheric_pressure
+        name: Presión
+        icon: mdi:gauge
+      - type: tile
+        entity: sensor.netatmo_coach_health_index
+        name: Calidad del aire
+        icon: mdi:air-filter
+      - type: history-graph
+        title: Disponibilidad · 24 horas
+        hours_to_show: 24
+        entities:
+          - entity: binary_sensor.netatmo_coach_connectivity
+            name: Conexión
+          - entity: binary_sensor.watchdog_netatmo_sin_datos
+            name: Sin datos
+          - entity: switch.alias_netatmo
+            name: Alimentación
+  - type: grid
+    cards:
+      - type: heading
+        heading: Watchdog
+        icon: mdi:shield-refresh
+      - type: markdown
+        content: |-
+          {% set co2 = is_number(states('sensor.netatmo_coach_carbon_dioxide')) %}
+          {% set ruido = is_number(states('sensor.netatmo_coach_noise')) %}
+          **{{ 'Ambas lecturas disponibles' if co2 and ruido else 'Faltan CO₂ y ruido' if not co2 and not ruido else 'Falta la lectura de ruido' if co2 else 'Falta la lectura de CO₂' }}**
+
+          Etiqueta `watchdog` en el alias · **{{ 'Asignada' if 'switch.alias_netatmo' in label_entities('watchdog') else 'Ausente' }}**
+
+          Con el watchdog habilitado y armado, si faltan ambas lecturas durante 30 min y el alias está encendido y etiquetado, se corta la alimentación durante 15 s. El rearme requiere 10 min con ambas lecturas válidas.
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - type: simple-entity
+            entity: input_boolean.watchdog_netatmo
+            name: Watchdog habilitado
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: binary_sensor.watchdog_netatmo_sin_datos
+            name: Sin datos de CO₂ y ruido
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: input_boolean.watchdog_netatmo_ciclo_realizado
+            name: Ciclo realizado
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: input_boolean.watchdog_netatmo_reponer
+            name: Reposición pendiente
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: switch.alias_netatmo
+            name: Alimentación · alias
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: switch.wifi_antela_regleta_02_socket_3
+            name: Regleta Antela 02 · toma 3
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: section
+            label: Automatizaciones
+          - type: simple-entity
+            entity: automation.netatmo_reiniciar_una_vez_por_incidencia
+            name: Reinicio por incidencia
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: automation.netatmo_verificar_alimentacion_pendiente
+            name: Verificación de alimentación
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+          - type: simple-entity
+            entity: automation.netatmo_rearmar_tras_recuperar_ambas_lecturas
+            name: Rearme
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+  - type: grid
+    visibility:
+      - condition: numeric_state
+        entity: sensor.weather_area_temperature
+        above: -273.15
+    cards:
+      - type: entities
+        title: Netatmo Weather
+        entities:
+          - entity: sensor.weather_area_temperature
+            name: Temperatura
+          - entity: sensor.weather_area_humidity
+            name: Humedad
+          - entity: sensor.weather_area_atmospheric_pressure
+            name: Presión
+          - entity: sensor.weather_area_wind_speed
+            name: Viento
+          - entity: sensor.weather_area_precipitation
+            name: Precipitación Actual
+          - entity: sensor.weather_area_precipitation_last_hour
+            name: Última Hora
+          - entity: sensor.weather_area_precipitation_today
+            name: Hoy

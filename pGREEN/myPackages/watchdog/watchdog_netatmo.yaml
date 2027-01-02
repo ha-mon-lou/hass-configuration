@@ -10,6 +10,13 @@ input_boolean:
   watchdog_netatmo_reponer:
     name: Netatmo reposición pendiente
 
+# La primera opción se usa al crear el selector. Después se restaura la elegida.
+input_select:
+  watchdog_netatmo_espera:
+    name: Espera sin datos (min)
+    icon: mdi:timer-outline
+    options: ["30", "5", "10", "15", "20", "25", "40", "45", "60", "90", "120"]
+
 template:
   - binary_sensor:
       - name: Watchdog Netatmo sin datos
@@ -32,7 +39,8 @@ automation:
              and is_state('input_boolean.watchdog_netatmo_reponer', 'off')
              and is_state('switch.alias_netatmo', 'on')
              and is_state('binary_sensor.watchdog_netatmo_sin_datos', 'on') }}
-        for: "00:30:00"
+        for:
+          minutes: "{{ states('input_select.watchdog_netatmo_espera') | int(30) }}"
     conditions:
       - condition: template
         value_template: >-
@@ -46,7 +54,7 @@ automation:
       - action: persistent_notification.create
         data:
           notification_id: watchdog_netatmo
-          title: Netatmo sin datos durante 30 minutos
+          title: Netatmo sin datos · espera agotada
           message: >-
             Se ha solicitado un reinicio. Si persiste el fallo, revisa la toma,
             la red y la integración. No se repetirá hasta recuperar datos estables.

@@ -56,7 +56,26 @@ sections:
 
           Etiqueta `watchdog` en el alias · **{{ 'Asignada' if 'switch.alias_netatmo' in label_entities('watchdog') else 'Ausente' }}**
 
-          Con el watchdog habilitado y armado, si faltan ambas lecturas durante 30 min y el alias está encendido y etiquetado, se corta la alimentación durante 15 s. El rearme requiere 10 min con ambas lecturas válidas.
+          Con el watchdog habilitado y armado, si faltan ambas lecturas durante la espera configurada y el alias está encendido y etiquetado, se corta la alimentación durante 15 s. El rearme requiere 10 min con ambas lecturas válidas.
+
+          Los cambios de espera se aplican al iniciar la siguiente cuenta.
+
+      - type: entities
+        entities:
+          - entity: input_select.watchdog_netatmo_espera
+            name: Espera sin datos (min)
+      - type: history-graph
+        title: Intervenciones · 7 días
+        hours_to_show: 168
+        entities:
+          - entity: binary_sensor.watchdog_netatmo_sin_datos
+            name: Sin datos
+          - entity: input_boolean.watchdog_netatmo_ciclo_realizado
+            name: Ciclo hasta rearme
+          - entity: input_boolean.watchdog_netatmo_reponer
+            name: Reposición pendiente
+          - entity: switch.wifi_antela_regleta_02_socket_3
+            name: Toma 3
       - type: entities
         show_header_toggle: false
         entities:
@@ -98,29 +117,6 @@ sections:
           - type: simple-entity
             entity: switch.wifi_antela_regleta_02_socket_3
             name: Regleta Antela 02 · toma 3
-            tap_action:
-              action: none
-            hold_action:
-              action: none
-          - type: section
-            label: Automatizaciones
-          - type: simple-entity
-            entity: automation.netatmo_reiniciar_una_vez_por_incidencia
-            name: Reinicio por incidencia
-            tap_action:
-              action: none
-            hold_action:
-              action: none
-          - type: simple-entity
-            entity: automation.netatmo_verificar_alimentacion_pendiente
-            name: Verificación de alimentación
-            tap_action:
-              action: none
-            hold_action:
-              action: none
-          - type: simple-entity
-            entity: automation.netatmo_rearmar_tras_recuperar_ambas_lecturas
-            name: Rearme
             tap_action:
               action: none
             hold_action:
